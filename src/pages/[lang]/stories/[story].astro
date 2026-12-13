@@ -1,0 +1,156 @@
+---
+import { locales, stories, ui, url, type Lang } from '../../../data/site';
+import Layout from '../../../layouts/Layout.astro';
+import Actions from '../../../components/Actions.astro';
+import Icon from '../../../components/Icon.astro';
+import Water from '../../../components/Water.astro';
+import Print from '../../../components/Print.astro';
+import Voice from '../../../components/Voice.astro';
+export const getStaticPaths = () => locales.flatMap(lang => stories.map((story,i) => ({
+  params: { lang, story:story.id }, props:{ lang,i },
+})));
+interface Props { lang: Lang; i: number }
+const { lang,i } = Astro.props;
+const item = stories[i], next = stories[(i+1)%stories.length];
+const t = ui[lang];
+const number = new Intl.NumberFormat(lang, {
+  minimumIntegerDigits: 2, numberingSystem: lang === 'ckb' ? 'arab' : 'latn',
+}).format(i + 1);
+const Exhibit = {water:Water, print:Print, voice:Voice}[item.id];
+---
+<Layout {lang} path={`/stories/${item.id}/`} title={item.title[lang]} description={item.summary[lang]}>
+  <header class="ribbon ink-panel" data-story={item.id}>
+    <div class="wrap">
+      <div class="ribbon-copy">
+        <a class="kicker story-index" href={url(lang,'/#stories')}>
+          {t.stories} <span><bdi dir="ltr">{number}</bdi></span>
+        </a>
+        <h1>{item.title[lang]}</h1>
+        <p class="standfirst">{item.summary[lang]}</p>
+        <Actions {lang}/>
+      </div>
+    </div>
+    <img class="ribbon-art" src={`${import.meta.env.BASE_URL}${item.id}.svg`} width="720" height="416" alt="" fetchpriority="high"/>
+  </header>
+  <Exhibit {lang}/>
+  <aside class="wrap next-story" aria-labelledby="next-story-title">
+    <a href={url(lang,`/stories/${next.id}/`)}>
+      <div class="next-art">
+        <img src={`${import.meta.env.BASE_URL}${next.id}.svg`} width="720" height="416" alt="" loading="lazy"/>
+      </div>
+      <div class="next-copy">
+        <p class="kicker">{t.next}</p>
+        <h2 id="next-story-title">{next.title[lang]}</h2>
+        <p class="next-summary">{next.summary[lang]}</p>
+      </div>
+      <Icon name="arrow" size={28}/>
+    </a>
+  </aside>
+</Layout>
+<style>
+  .ribbon {
+    --art-reveal: to right;
+    --art-focus: 44%;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-block-size: clamp(17.25rem, 23vw, 20rem);
+    padding-block: clamp(1.5rem, 2.7vw, 2.5rem);
+    background: #0b3335;
+    color: var(--paper);
+    border-block-end: 1px solid #ffce7540;
+  }
+  .ribbon:dir(rtl) { --art-reveal: to left; }
+  .ribbon[data-story="water"] { --art-focus: 34%; }
+  .ribbon[data-story="print"] { --art-focus: 58%; }
+  .ribbon :global(:focus-visible) { outline-color: var(--sun, #ffce75); }
+  .ribbon-copy { max-inline-size: min(51%, 42rem); }
+  .story-index {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    min-block-size: 44px;
+    color: var(--sun, #ffce75);
+    text-decoration: none;
+  }
+  .story-index span { border-inline-start: 1px solid currentColor; padding-inline-start: .75rem; }
+  .story-index:is(:hover, :focus-visible) { color: var(--paper); text-decoration: underline; }
+  h1 {
+    margin-block: .1em .14em;
+    font-size: clamp(3.2rem, 5.15vw, 5.65rem);
+    line-height: 1;
+    overflow-wrap: anywhere;
+  }
+  h1:lang(ckb) { line-height: 1.28; }
+  .standfirst {
+    max-inline-size: 42ch;
+    margin-block-end: .65rem;
+    color: #eee8d8;
+    font-size: clamp(1rem, 1.5vw, 1.17rem);
+    text-wrap: pretty;
+  }
+  .standfirst:lang(ckb) { font-size: clamp(1.12rem, 1.6vw, 1.3rem); }
+  .ribbon-art {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(59%, 46rem);
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center var(--art-focus);
+    mask-image: linear-gradient(var(--art-reveal), transparent 16%, #000 48%);
+  }
+  .next-story { padding-block: clamp(2.2rem, 4.5vw, 4.5rem); }
+  .next-story a {
+    display: grid;
+    grid-template-columns: clamp(6.5rem, 16vw, 12rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.85rem, 2.6vw, 2.5rem);
+    padding: clamp(.85rem, 1.8vw, 1.5rem);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    background: var(--cream);
+    color: var(--green);
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .next-story a:is(:hover, :focus-visible) {
+    background: var(--paper);
+    border-color: var(--clay);
+    color: var(--clay);
+  }
+  .next-art { overflow: hidden; border-radius: 8px; }
+  .next-art img { inline-size: 100%; block-size: auto; transition: transform .35s ease; }
+  .next-story a:hover img { transform: scale(1.04); }
+  .next-copy h2 { margin-block: .17em .08em; font-size: clamp(1.65rem, 3.2vw, 3.3rem); }
+  .next-summary { color: var(--muted); font-size: clamp(.875rem, 1.35vw, 1rem); text-wrap: pretty; }
+  .next-summary:lang(ckb) { font-size: 1.08rem; }
+  @media (max-width: 42rem) {
+    .ribbon { min-block-size: 0; padding-block: 1rem 0; }
+    .ribbon-copy { max-inline-size: 36rem; }
+    h1 { font-size: clamp(2.45rem, 8.5vw, 4.15rem); }
+    .ribbon-art {
+      position: static;
+      justify-self: end;
+      inline-size: 100%;
+      block-size: clamp(8.5rem, 44vw, 18.5rem);
+      mask-image: linear-gradient(to bottom, transparent, #000 23%);
+    }
+  }
+  @media (max-width: 34rem) {
+    .next-story a { grid-template-columns: clamp(3.8rem, 19vw, 6.5rem) minmax(0, 1fr) auto; gap: .65rem; }
+    .next-story :global(.arrow) { inline-size: 1.3rem; }
+  }
+  @media print {
+    .ribbon { min-block-size: 0; padding-block: 0 .75rem; background: none; color: black; border-color: var(--rule); }
+    .ribbon-copy { max-inline-size: none; }
+    .ribbon-art, .next-art, .next-story :global(.arrow) { display: none; }
+    .story-index { min-block-size: 0; }
+    h1 { font-size: 28pt; }
+    .story-index, .standfirst, .next-summary { color: inherit; }
+    .next-story { padding-block: .9rem; break-inside: avoid; }
+    .next-story a { display: block; padding: .6rem 0; background: none; border: 0; border-block-start: 1px solid var(--rule); border-radius: 0; color: black; }
+  }
+</style>

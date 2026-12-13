@@ -1,0 +1,16 @@
+---
+import Field from '../../../layouts/Field.astro';
+import WordStudy from '../../../components/WordStudy.astro';
+import { locales, type Lang } from '../../../data/site';
+import { tr, type WordRow } from '../../../data/schema';
+import { words } from '../../../data/graph';
+import { wordMeaning } from '../../../data/wordLabels';
+export const getStaticPaths=()=>locales.flatMap(lang=>words.map(row=>({params:{lang,id:String(row.id)},props:{lang,row}})));
+interface Props { lang:Lang; row:WordRow }
+const {lang,row}=Astro.props;
+const title=wordMeaning(row,lang);
+const intro=tr('Compare written forms by meaning, not by their position in a list.','Awayên nivîskî li gorî wateyê berawird bike, ne li gorî rêza wan di lîsteyê de.','شێوە نووسراوەکان بە پێی واتا بەراورد بکە، نەک بە پێی ڕیزبەندییان لە لیستدا.');
+---
+<Field {lang} path={`/words/${row.id}/`} {title} intro={intro[lang]} section="words" citation={`Wiktionary contributors, Appendix:Kurdish Swadesh lists, № ${row.id} (${row.gloss}). CC BY-SA 4.0. https://en.wiktionary.org/w/index.php?title=Appendix:Kurdish_Swadesh_lists&oldid=83608605`}>
+  <WordStudy {lang} {row}/>
+</Field>

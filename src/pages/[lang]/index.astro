@@ -1,0 +1,7 @@
+---
+import Home from '../../components/Home.astro';
+import { localePaths, type Lang } from '../../data/site';
+export const getStaticPaths = localePaths;
+interface Props { lang: Lang }
+---
+<Home lang={Astro.props.lang}/>

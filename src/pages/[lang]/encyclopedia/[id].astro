@@ -1,0 +1,198 @@
+---
+import Field from '../../../layouts/Field.astro';
+import Icon from '../../../components/Icon.astro';
+import Source from '../../../components/Source.astro';
+import { dossiers, related, wordsByForm } from '../../../data/graph';
+import { edition } from '../../../data/reader';
+import { claimLabels, further, references, subjects, sections } from '../../../data/sections';
+import { locales, type Lang, worlds, url } from '../../../data/site';
+import { revisionDate, tr, type Dossier } from '../../../data/schema';
+export const getStaticPaths=()=>locales.flatMap(lang=>dossiers.map(entry=>({params:{lang,id:entry.id},props:{lang,entry}})));
+interface Props {lang:Lang;entry:Dossier}
+const {lang,entry:e}=Astro.props;
+const {entries}=edition(lang);
+const world=worlds.find(w=>w.id===e.world)!;
+const comparisons=e.kind==='word' ? new Set([e.title.en,...e.aliases].flatMap(a=>wordsByForm.get(a)??[])) : [];
+const order = new Intl.NumberFormat(lang, { minimumIntegerDigits: 2, numberingSystem: lang === 'ckb' ? 'arabext' : 'latn' });
+const indexedAs = tr('Also indexed as', 'Bi van awayan jî hatiye tomarkirin', 'بەم شێوانەش تۆمار کراوە')[lang];
+const pronunciation = tr('Pronunciation', 'Bilêvkirin', 'چۆنیەتی گوتن')[lang];
+---
+<Field {lang} path={`/encyclopedia/${e.id}/`} title={e.title[lang]} intro={e.intro[lang]} section="encyclopedia">
+  <div class="dossier">
+    <article>
+      <header class="dossier-head folio-row">
+        <div>
+          <p class="dossier-meta">
+            <span class="kicker">{subjects[e.kind][lang]}</span>
+            <bdi dir="ltr"><time datetime={revisionDate}>{revisionDate}</time></bdi>
+          </p>
+          {e.pronunciation && <p class="reading"><span class="kicker">{pronunciation}</span><bdi dir="ltr">{e.pronunciation}</bdi></p>}
+        </div>
+        {e.aliases.length > 0 && <dl class="name-index">
+          <dt class="kicker">{indexedAs}</dt>
+          <dd><ul role="list">{e.aliases.map(alias => <li><bdi>{alias}</bdi></li>)}</ul></dd>
+        </dl>}
+      </header>
+
+      {e.example && <figure class="specimen">
+        <blockquote lang={e.example.lang}><bdi>{e.example.form}</bdi></blockquote>
+        <figcaption>
+          <p class="specimen-gloss">{e.example.gloss[lang]}</p>
+          <p class="field-source"><Source {lang} source={e.example.source} /></p>
+        </figcaption>
+      </figure>}
+
+      {e.claims.map((claim, i) => <section class="claim folio-row" id={`claim-${claim.id}`} data-claim={`${e.id}.${claim.id}`}>
+        <h2 class="claim-title">
+          <a href={`#claim-${claim.id}`}>
+            <span class="claim-number" aria-hidden="true"><bdi>{order.format(i + 1)}</bdi></span>
+            <span>{claimLabels[claim.kind][lang]}</span>
+          </a>
+        </h2>
+        <p class="claim-text">{claim.text[lang]}</p>
+        <div class="margin-note">
+          <p class="kicker">{references[lang]}</p>
+          <ul class="field-source" role="list">
+            {claim.evidence.map(source => <li><Source {lang} {source} /></li>)}
+          </ul>
+        </div>
+      </section>)}
+    </article>
+
+    <aside class="further" aria-labelledby="dossier-further">
+      <h2 id="dossier-further">{further[lang]}</h2>
+      <ul class="further-links" role="list">
+        {[...related.get(e.id)!].map(d => <li><a href={url(lang,`/encyclopedia/${d.id}/`)}><bdi>{d.title[lang]}</bdi><Icon name="arrow" size={18} /></a></li>)}
+        {[...comparisons].map(row => <li><a href={url(lang,`/words/${row.id}/`)}>
+          <span><bdi lang="kmr" dir="ltr">{row.kmr[0]}</bdi> · <bdi lang="ckb" dir="rtl">{row.ckb[0]}</bdi></span>
+          <Icon name="arrow" size={18} />
+        </a></li>)}
+        {e.chapters.map(n => <li><a href={url(lang,`/library/${n}/`)}>{entries[n-1].question}<Icon name="arrow" size={18} /></a></li>)}
+        <li><a href={url(lang,`/worlds/${world.id}/`)}>{world.title[lang]}<Icon name="arrow" size={18} /></a></li>
+        <li><a href={url(lang,sections.words.path)}>{sections.words.name[lang]}<Icon name="arrow" size={18} /></a></li>
+      </ul>
+    </aside>
+  </div>
+</Field>
+<style>
+  .dossier {
+    --reading-measure:41rem;
+    max-inline-size:67rem;
+    margin-inline:auto;
+    padding-block:clamp(1.35rem,3.1vw,2.75rem) clamp(1.8rem,4vw,3.6rem);
+    overflow-wrap:anywhere;
+  }
+  .folio-row {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:.8rem clamp(1.7rem,5vw,4.5rem);
+  }
+  .dossier-head {margin-block-end:clamp(1.2rem,2.8vw,2.5rem)}
+  .dossier-meta,.reading {display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem}
+  .dossier-meta time {color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums}
+  .reading {margin-block-start:.5rem}
+  .reading bdi {color:var(--green);font:500 1.2rem/1.5 var(--sans)}
+  .name-index {
+    align-self:start;
+    padding-inline-start:1rem;
+    border-inline-start:1px solid var(--rule);
+  }
+  .name-index ul,.margin-note ul,.further-links {list-style:none;padding:0}
+  .name-index ul {
+    display:flex;
+    flex-wrap:wrap;
+    gap:.15rem .8rem;
+    margin-block-start:.25rem;
+    color:var(--green);
+    font:500 1.15rem/1.5 var(--serif);
+  }
+
+  .specimen {
+    max-inline-size:var(--reading-measure);
+    margin-block-end:clamp(1.45rem,3vw,2.6rem);
+    padding:clamp(1.05rem,3vw,2.2rem);
+    background:var(--cream);
+    border-inline-start:2px solid var(--clay);
+    border-start-end-radius:10px;
+    border-end-end-radius:10px;
+  }
+  .specimen blockquote {
+    color:var(--deep);
+    font:450 clamp(1.95rem,4.2vw,3.4rem)/1.22 var(--serif);
+  }
+  .specimen blockquote:lang(ckb) {line-height:1.55}
+  .specimen figcaption {margin-block-start:.65rem}
+  .specimen-gloss {margin-block-end:.3rem;font-weight:650}
+
+  .claim {
+    align-items:start;
+    border-block-start:1px solid var(--rule);
+    padding-block:clamp(1.25rem,3vw,2.15rem);
+    scroll-margin-block-start:calc(78px + 1.25rem);
+  }
+  .claim-title {
+    grid-column:1/-1;
+    font-size:clamp(1.75rem,3.2vw,2.8rem);
+    text-align:start;
+    text-wrap:pretty;
+  }
+  .claim-title a {
+    display:inline-flex;
+    align-items:baseline;
+    gap:.65rem;
+    padding-block:.12rem;
+    text-decoration:none;
+  }
+  .claim-title a:hover,.claim:target .claim-title a {
+    color:var(--clay);
+    text-decoration:underline;
+    text-underline-offset:.16em;
+  }
+  .claim:target {border-block-start-color:var(--clay)}
+  .claim-number {color:var(--clay);font:750 .825rem/1.2 var(--sans);font-variant-numeric:tabular-nums}
+  .claim-text {
+    max-inline-size:var(--reading-measure);
+    font:450 clamp(1.22rem,1.6vw,1.43rem)/1.6 var(--serif);
+    text-wrap:pretty;
+  }
+  .claim-text:lang(ckb) {font-size:clamp(1.35rem,2vw,1.58rem);line-height:1.8}
+  .margin-note {padding-inline-start:1rem;border-inline-start:1px solid var(--rule)}
+  .margin-note ul {margin-block-start:.25rem}
+  .margin-note li + li {margin-block-start:.42rem}
+  .margin-note :global(a:hover),.specimen :global(a:hover) {color:var(--clay)}
+
+  .further {border-block-start:1px solid var(--rule);padding-block-start:clamp(1.45rem,3vw,2.6rem)}
+  .further h2 {font-size:clamp(1.9rem,3.5vw,3rem);margin-block-end:.85rem}
+  .further-links {display:grid;column-gap:clamp(1.5rem,5vw,4rem)}
+  .further-links li {min-inline-size:0;border-block-end:1px solid var(--rule)}
+  .further-links a {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.8rem;
+    min-block-size:44px;
+    padding-block:.6rem;
+    color:var(--green);
+    text-decoration:none;
+    font-weight:650;
+  }
+  .further-links a:hover {color:var(--clay);text-decoration:underline}
+  .further-links :global(svg) {flex:none}
+
+  @media (min-width:42rem) {
+    .further-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:58rem) {
+    .folio-row {grid-template-columns:minmax(0,1fr) minmax(0,17rem)}
+  }
+  @media print {
+    .dossier {max-inline-size:none}
+    .folio-row {display:block}
+    .name-index,.margin-note {margin-block-start:.45rem}
+    .specimen,.margin-note {break-inside:avoid}
+    .specimen {background:transparent}
+    .claim-text,.specimen {max-inline-size:none}
+    .claim-title {margin-block-end:.35rem}
+    .claim {padding-block:.8rem}
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import Icon from './Icon.astro';
+import { words } from '../data/graph';
+import { tr } from '../data/schema';
+import { url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const base = import.meta.env.BASE_URL;
+// One attested form per variety; the linked record gives all alternatives and attribution.
+const scenes = [
+  { id:171, x:1244, y:248, sorani:1 },
+  { id:147, x:1049, y:249 },
+  { id:152, x:933, y:554, kurmanji:1 },
+  { id:59, x:1278, y:575, kurmanji:1 },
+  { id:162, x:917, y:164 },
+].map(({ id, x, y, kurmanji=0, sorani=0 }) => {
+  const row = words.find(word => word.id === id)!;
+  return { id, x, y, kmr:row.kmr[kurmanji], ckb:row.ckb[sorani], en:row.gloss };
+});
+---
+<div class="scene no-print" aria-hidden="true">
+  <div class="art">
+    <picture>
+      <source media="(max-width: 700px)" srcset={`${base}highlands-close.webp`}/>
+      <img src={`${base}highlands-medium.webp`} srcset={`${base}highlands-medium.webp 1700w, ${base}highlands.webp 2880w`} sizes="(max-width: 1100px) 1280px, 100vw" alt="" width="2880" height="1520" fetchpriority="high"/>
+    </picture>
+    {scenes.map(({x,y},i) => <span class="pin" hidden={i!==0} style={`--x:${x};--y:${y}`}></span>)}
+  </div>
+</div>
+<div class="caption no-print" role="group" aria-label={tr('Words in the landscape','Peyvên dîmenê','وشەکانی دیمەنەکە')[lang]}>
+  <div aria-live="polite" aria-atomic="true">
+    {scenes.map((item,i) => <a hidden={i!==0} href={url(lang,`/words/${item.id}/`)}>
+      <bdi dir="ltr" lang="kmr">{item.kmr}</bdi><span class="divider" aria-hidden="true"></span>
+      <bdi dir="rtl" lang="ckb">{item.ckb}</bdi><i aria-hidden="true"></i><span lang="en" dir="ltr">{item.en}</span>
+      <Icon name="out" size={14}/>
+    </a>)}
+  </div>
+  <div class="turns" hidden>
+    <button type="button" aria-label={tr('Previous word','Peyva berê','وشەی پێشوو')[lang]}><Icon name="arrow" size={18}/></button>
+    <button type="button" aria-label={tr('Next word','Peyva din','وشەی دواتر')[lang]}><Icon name="arrow" size={18}/></button>
+  </div>
+</div>
+<script>
+  const turns = document.querySelector<HTMLElement>('.caption .turns')!;
+  const labels = document.querySelectorAll<HTMLAnchorElement>('.caption a');
+  const pins = document.querySelectorAll<HTMLElement>('.scene .pin');
+  let cursor = 0;
+  turns.hidden = false;
+  turns.querySelectorAll('button').forEach((button, index) => {
+    button.addEventListener('click', () => {
+      labels[cursor].hidden = pins[cursor].hidden = true;
+      cursor = (cursor + (index ? 1 : -1) + labels.length) % labels.length;
+      labels[cursor].hidden = pins[cursor].hidden = false;
+    });
+  });
+</script>
+<style>
+  .scene,.art,.scene::after,.art img {position:absolute}
+  .scene {inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+  .scene:dir(rtl) {transform:scaleX(-1)}
+  .art {height:100%;aspect-ratio:36/19;min-width:100%;left:73%;transform:translateX(-73%)}
+  .art img {width:100%;height:100%;inset:0}
+  .scene::after {content:'';inset:0;background:linear-gradient(90deg,#031c23a6,#031c237d 28%,#031c2340 43%,transparent 62%),linear-gradient(to bottom,#041f25ab,transparent 23%,transparent 77%,#041a21c7)}
+  .pin {position:absolute;left:calc(var(--x)*100%/1440);top:calc(var(--y)*100%/760);transform:translate(-50%,-50%);width:13px;height:13px;border-radius:100%;border:3px solid #fff4d7;background:#8c381c;box-shadow:0 0 0 6px #051f234d,0 0 0 8px #fff2d395;opacity:0;transition:opacity .3s}
+  .scene:has(+ .caption:is(:hover,:focus-within)) .pin {opacity:1}
+  .caption,.caption a:not([hidden]),.turns:not([hidden]),.turns button {display:flex;align-items:center;justify-content:center}
+  .caption {gap:22px}
+  .caption a {gap:11px;text-decoration:none;font-size:.95rem;font-weight:550;min-height:44px}
+  .caption a:hover {color:var(--sun)}
+  bdi {font:500 1.53rem/1.3 var(--serif);color:var(--sun);padding-top:.14em}
+  bdi:lang(ckb) {font-size:1.55rem;padding-top:0}
+  .divider {width:3px;height:3px;transform:rotate(45deg);background:var(--gold)}
+  .caption i {width:26px;height:1px;background:#fff2ca88;margin-inline:3px}
+  .caption [lang=en] {text-transform:capitalize}
+  .caption :global(.out) {color:var(--sun);margin-inline-start:-6px}
+  .turns {gap:8px}
+  .turns button {width:40px;height:40px;border-radius:50%;border:1px solid #fff8df75;transition:color .2s,background .2s}
+  .turns button:first-child {transform:rotate(180deg)}
+  .turns button:hover {background:var(--sun);color:var(--deep)}
+  @media(min-width:1800px){.art{width:100%;max-width:2100px;min-width:unset;left:50%;transform:translateX(-50%)}}
+  @media(min-width:2101px){.art{mask:linear-gradient(90deg,transparent,black 10% 90%,transparent)}}
+  @media(max-width:1030px){.art{left:78%;transform:translateX(-78%)}.scene::after{background:linear-gradient(90deg,#041e25f5,#041e25a3 42%,transparent 73%),linear-gradient(#041e2596,transparent 24%,transparent 73%,#041e25e0)}}
+  @media(min-width:701px) and (max-width:870px){
+    .scene::after{background:linear-gradient(90deg,#041e25f5,#041e25b5 49%,transparent 76%),linear-gradient(#041e2596,transparent 24%,transparent 73%,#041e25e0)}
+  }
+  @media(max-width:700px){
+    .scene {top:auto;height:var(--painting)}
+    .art {aspect-ratio:789/760;min-width:100%;left:50%;transform:translateX(-50%)}
+    .pin {left:calc((var(--x) - 608)*100%/789)}
+    .scene::after {background:linear-gradient(to bottom,#062128,#062128ab 8%,transparent 25%,transparent 72%,#041c23 98%)}
+    .caption {width:100%;gap:10px;justify-content:space-between}
+    .caption a {gap:9px;font-size:.83rem}
+    bdi,bdi:lang(ckb) {font-size:1.34rem}
+    .caption i {width:18px;margin:0}
+  }
+  @media(max-width:380px){.caption a{gap:7px}.caption i{width:12px}.turns {gap:6px}.turns button{width:36px;height:36px}.caption :global(.out){display:none}}
+</style>

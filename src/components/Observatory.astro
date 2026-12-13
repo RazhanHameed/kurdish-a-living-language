@@ -1,0 +1,412 @@
+---
+import { words } from '../data/graph';
+import { tr } from '../data/schema';
+import { stories, url, type Lang } from '../data/site';
+import WordCredit from './WordCredit.astro';
+import { originLanguages, originRelations, wordMeaning, wordVarieties } from '../data/wordLabels';
+import { dictionary, listCaution, listNotes, routes, sourceForms } from '../data/usage';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const limit = 4;
+const numbers = new Intl.NumberFormat(lang);
+const copy = {
+  desk: tr('The comparison desk', 'Maseya berawirdkirinê', 'مێزی بەراوردکردن'),
+  directions: tr('Search by meaning, spelling, pronunciation or word history. Leave off accents if your keyboard doesn’t have them.', 'Li gorî wate, nivîsîn, bilêvkirin an dîroka peyvê bigere. Heke nîşanên ser tîpan li klavyeya te tune ne, bê wan binivîse.', 'بە واتا، ڕێنووس، بێژە یان مێژووی وشە بگەڕێ. ئەگەر نیشانەکانی سەر پیتەکان لە تەختەکلیلەکەتدا نەبن، بێ ئەوان بنووسە.'),
+  fallback: tr('Browse the meanings in list order. Open an entry to see its forms and any dictionary notes.', 'Wateyan li gorî rêza lîsteyê bibîne. Rêzekê veke da ku form û têbîniyên ferhengê bibînî.', 'واتاکان بە پێی ڕیزبەندیی لیستەکە ببینە. تۆمارێک بکەرەوە بۆ بینینی شێوەکان و تێبینییەکانی فەرهەنگ.'),
+  query: tr('Search the list', 'Di lîsteyê de bigere', 'لە لیستەکەدا بگەڕێ'),
+  filter: tr('Dictionary origin notes', 'Têbîniyên ferhengê li ser kokê', 'تێبینییەکانی فەرهەنگ سەبارەت بە ڕەچەڵەک'),
+  all: tr('All entries', 'Hemû rêz', 'هەموو تۆمارەکان'),
+  none: tr('No origin note listed', 'Têbîniya kokê tune ye', 'تێبینیی ڕەچەڵەک تۆمار نەکراوە'),
+  language: tr('Source language', 'Zimanê çavkanî', 'زمانی سەرچاوە'),
+  relation: tr('Type of origin', 'Cureyê têkiliya dîrokî', 'جۆری پەیوەندیی مێژوویی'),
+  go: tr('Search', 'Bigere', 'بگەڕێ'),
+  reset: tr('Reset all', 'Hemûyan ji nû ve saz bike', 'هەمووی بگەڕێنەوە بۆ سەرەتا'),
+  clear: tr('Clear search and filter', 'Lêgerînê û parzûnê paqij bike', 'گەڕان و پاڵێوەر بسڕەوە'),
+  count: tr('{shown} of {total} meanings shown', '{shown} ji {total} wateyan tên nîşandan', '{shown} واتا لە کۆی {total} واتا پیشان دەدرێت'),
+  noMatch: tr('No entries match. Try a shorter search or change the origin filter.', 'Tu rêz li lêgerînê nayê. Peyveke kurttir biceribîne an parzûna kokê biguhere.', 'هیچ تۆمارێک ناگونجێت. دەقێکی کورتتر بنووسە یان پاڵێوەری ڕەچەڵەک بگۆڕە.'),
+  pinIntro: tr('Pin up to four meanings to keep them side by side, even when you change the search.', 'Heta çar wateyan nîşan bike da ku li kêleka hev bimînin, heta dema ku tu lêgerînê diguherînî.', 'تا چوار واتا جێگیر بکە تا لەتەنیشت یەک بمێننەوە، تەنانەت کاتێک گەڕانەکە دەگۆڕیت.'),
+  pinned: tr('Pinned meanings', 'Wateyên nîşankirî', 'واتا جێگیرکراوەکان'),
+  pinCount: tr('{shown} of {total} meanings pinned', '{shown} ji {total} wateyan hatine nîşankirin', '{shown} واتا لە {total} واتای ڕێگەپێدراو جێگیر کراوە'),
+  full: tr('Four meanings are pinned. Remove one before adding another.', 'Çar wate hatine nîşankirin. Berî ku yekê zêde bikî, yekê rake.', 'چوار واتا جێگیر کراون. پێش زیادکردنی واتایەکی تر، یەکێک لاببە.'),
+  pin: tr('Pin', 'Nîşan bike', 'جێگیر بکە'),
+  remove: tr('Remove', 'Rake', 'لاببە'),
+  clearPins: tr('Clear pins', 'Nîşanan rake', 'جێگیرکراوەکان لاببە'),
+  seePins: tr('See pinned', 'Nîşankiriyan bibîne', 'جێگیرکراوەکان ببینە'),
+  entries: tr('List of meanings', 'Lîsteya wateyan', 'لیستی واتاکان'),
+  sourceGloss: tr('Source gloss', 'Wateya di çavkaniyê de', 'واتا لە سەرچاوەدا'),
+  more: tr('Beyond the list', 'Li derveyî lîsteyê', 'لە دەرەوەی لیستەکە'),
+  qewl: tr('How a genre name changes with context', 'Navê cureyekî çawa li gorî cih û civakê diguhere?', 'ناوی ژانرێک چۆن بە پێی چوارچێوە دەگۆڕێت؟'),
+};
+const allCount = copy.count[lang].replace('{shown}', numbers.format(words.length)).replace('{total}', numbers.format(words.length));
+---
+<word-observatory class="observatory" data-count={copy.count[lang]} data-pin-count={copy.pinCount[lang]} data-remove={copy.remove[lang]} data-limit={limit}>
+  <section class="field-sheet search-desk" id="search" aria-labelledby="word-desk-heading">
+    <h2 id="word-desk-heading" tabindex="-1">{copy.desk[lang]}</h2>
+    <p data-enhanced hidden>{copy.directions[lang]}</p>
+    <p data-browse>{copy.fallback[lang]}</p>
+    <form class="field-tools no-print" role="search" aria-labelledby="word-desk-heading" hidden>
+      <label class="query-field">
+        {copy.query[lang]}
+        <input type="search" name="q" dir="auto" autocomplete="off" />
+      </label>
+      <label class="origin-field">
+        {copy.filter[lang]}
+        <select name="origin">
+          <option value="">{copy.all[lang]}</option>
+          <option value="none">{copy.none[lang]}</option>
+          <optgroup label={copy.relation[lang]}>
+            {Object.entries(originRelations).map(([relation, name]) => <option value={relation}>{name[lang]}</option>)}
+          </optgroup>
+          <optgroup label={copy.language[lang]}>
+            {Object.entries(originLanguages).map(([code, name]) => <option value={code}>{name[lang]}</option>)}
+          </optgroup>
+        </select>
+      </label>
+      <div class="tool-buttons">
+        <button type="submit">{copy.go[lang]}</button>
+        <button type="button" data-clear>{copy.clear[lang]}</button>
+        <button type="button" data-reset>{copy.reset[lang]}</button>
+      </div>
+    </form>
+    <p class="field-source no-print" data-enhanced hidden>{copy.pinIntro[lang]}</p>
+    <nav class="field-trail" aria-label={copy.more[lang]}>
+      <a href={url(lang, '/stories/water/')}>{stories[0].title[lang]}</a>
+      <a href={url(lang, '/encyclopedia/qewl/')}><bdi lang="kmr" dir="ltr">qewl</bdi> · {copy.qewl[lang]}</a>
+    </nav>
+  </section>
+
+  <p class="sr-only no-print" data-pin-feedback role="status" aria-atomic="true"></p>
+  <section class="comparison" aria-labelledby="word-comparison-heading" hidden>
+    <div class="comparison-top">
+      <div>
+        <h2 id="word-comparison-heading" tabindex="-1">{copy.pinned[lang]}</h2>
+        <p data-pin-status class="field-source"></p>
+      </div>
+      <button class="field-choice no-print" type="button" data-clear-pins>{copy.clearPins[lang]}</button>
+    </div>
+    <p data-limit-note class="limit-note no-print" hidden>{copy.full[lang]}</p>
+    <ul class="pinned-list" role="list" data-pinned></ul>
+  </section>
+
+  <section class="results" aria-labelledby="word-results-heading">
+    <div class="results-top">
+      <h2 id="word-results-heading">{copy.entries[lang]}</h2>
+      <p class="field-source" role="status" aria-atomic="true" data-result-count>{allCount}</p>
+    </div>
+    <p class="no-match" data-no-match hidden>{copy.noMatch[lang]}</p>
+    <p class="field-source">{sourceForms[lang]} · <bdi dir="ltr">Wiktionary, Appendix:Kurdish Swadesh lists</bdi></p>
+    <ol class="word-list" role="list">
+      {words.map(row => {
+        const meaning = wordMeaning(row, lang);
+        return (
+          <li id={`word-${row.id}`} data-row={row.id}>
+            <article class="entry">
+              <div class="meaning">
+                <small class="number" aria-hidden="true">{numbers.format(row.id)}</small>
+                <h3><a href={url(lang, `/words/${row.id}/`)} data-term>{meaning}</a></h3>
+                {listNotes[row.id] && <a class="field-source" href={url(lang,`/words/${row.id}/#usage`)}>{listCaution[lang]}</a>}
+                {meaning !== row.gloss && <p class="evidence" data-evidence hidden>{copy.sourceGloss[lang]}: <bdi dir="ltr" lang="en" data-term>{row.gloss}</bdi></p>}
+              </div>
+              <dl class="varieties">
+                <div>
+                  <dt>{wordVarieties.kmr[lang]}</dt>
+                  <dd class="specimens">{[...new Set(row.kmr)].map(form => <bdi lang="kmr" dir="ltr" data-term>{form}</bdi>)}</dd>
+                </div>
+                <div>
+                  <dt>{wordVarieties.ckb[lang]}</dt>
+                  <dd>
+                    <ul class="central-forms" role="list">
+                      {row.ckb.map((form, i) => <li><bdi lang="ckb" dir="rtl" data-term>{form}</bdi> <bdi class="latin" lang="ckb-Latn" dir="ltr" data-term>{row.latin[i]}</bdi></li>)}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
+              {row.readings.length > 0 && (
+                <ul class="reading-notes" role="list" data-notes hidden>
+                  {row.readings.map(({form, ipa, origin}) => (
+                    <li class="evidence" data-evidence data-language={origin?.language} data-relation={origin?.relation} hidden>
+                      {dictionary[lang]} · <bdi lang="kmr" dir="ltr" data-term>{form}</bdi>
+                      {ipa.length > 0 && <span> · {wordVarieties.ipa[lang]}: {ipa.map(value => <bdi class="evidence-value" dir="ltr" data-term>{value}</bdi>)}</span>}
+                      {origin && <span> · <span data-term>{originRelations[origin.relation][lang]}</span> · <span data-term>{originLanguages[origin.language][lang]}</span> <bdi class="evidence-value" dir="auto" data-term>{origin.form}</bdi></span>}
+                      {origin && routes[form] && <span> · {routes[form][lang]}</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div class="pin-actions no-print">
+                <button type="button" class="pin-button" data-pin={row.id} aria-pressed="false" aria-label={`${copy.pin[lang]}: ${meaning}`} hidden><span aria-hidden="true" class="pin-dot"></span><span data-pin-label>{copy.pin[lang]}</span></button>
+                <a class="pin-jump" href="#word-comparison-heading">{copy.seePins[lang]}</a>
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+  <WordCredit {lang}/>
+</word-observatory>
+
+<script>
+  function fold(value: string) {
+    return value.normalize('NFD').toLowerCase()
+      .replace(/\p{M}/gu, mark => /[\u0653-\u0655]/u.test(mark) ? mark : '')
+      .replace(/[\u0640\u200c\u200d]/gu, '').replace(/[يى]/gu, 'ی').replace(/ك/gu, 'ک')
+      .trim().replace(/\s+/gu, ' ');
+  }
+
+  class WordObservatory extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      this.setAttribute('data-ready', '');
+      const form = this.querySelector<HTMLFormElement>('form')!;
+      const query = form.querySelector<HTMLInputElement>('input')!;
+      const origin = form.querySelector<HTMLSelectElement>('select')!;
+      const strip = this.querySelector<HTMLUListElement>('[data-pinned]')!;
+      const comparison = strip.closest<HTMLElement>('section')!;
+      const pinStatus = this.querySelector<HTMLElement>('[data-pin-status]')!;
+      const pinFeedback = this.querySelector<HTMLElement>('[data-pin-feedback]')!;
+      const limitNote = this.querySelector<HTMLElement>('[data-limit-note]')!;
+      const resultCount = this.querySelector<HTMLElement>('[data-result-count]')!;
+      const noMatch = this.querySelector<HTMLElement>('[data-no-match]')!;
+      const number = new Intl.NumberFormat(this.closest('[lang]')?.getAttribute('lang') ?? undefined);
+      const limit = Number(this.dataset.limit);
+      const records = new Map(Array.from(this.querySelectorAll<HTMLLIElement>('[data-row]'), item => {
+        const article = item.querySelector<HTMLElement>('article')!;
+        const button = article.querySelector<HTMLButtonElement>('[data-pin]')!;
+        const heading = article.querySelector<HTMLHeadingElement>('h3')!;
+        const terms = Array.from(article.querySelectorAll<HTMLElement>('[data-term]'), element => ({ element, key: fold(element.textContent ?? '') }));
+        const evidence = Array.from(article.querySelectorAll<HTMLElement>('[data-evidence]'), element => ({
+          element,
+          terms: terms.filter(term => element.contains(term.element)),
+        }));
+        const notes = article.querySelector<HTMLUListElement>('[data-notes]');
+        const id = item.dataset.row!;
+        button.hidden = false;
+        return [id, { item, article, heading, button, terms, evidence, notes }] as const;
+      }));
+      const categories = new Set(Array.from(origin.options, option => option.value));
+      let pins: string[] = [];
+      let typing = false;
+      let drawnPins: string | undefined;
+      let drawnFilters: string | undefined;
+      const resultPattern = this.dataset.count!;
+      const pinPattern = this.dataset.pinCount!;
+      const removeLabel = this.dataset.remove!;
+      const formatCount = (pattern: string, shown: number, total: number) => pattern
+        .replace('{shown}', number.format(shown)).replace('{total}', number.format(total));
+
+      function drawResults() {
+        const words = fold(query.value).split(' ').filter(Boolean);
+        const filter = origin.value;
+        const signature = JSON.stringify([words, filter]);
+        if (signature === drawnFilters) return;
+        drawnFilters = signature;
+        let count = 0;
+        for (const { item, terms, evidence, notes } of records.values()) {
+          const hasOrigin = evidence.some(({element}) => element.hasAttribute('data-language'));
+          const hasFacet = (element: HTMLElement) => element.dataset.language === filter || element.dataset.relation === filter;
+          const passes = !filter || (filter === 'none' ? !hasOrigin : evidence.some(({element}) => hasFacet(element)));
+          const matches = passes && words.every(word => terms.some(term => term.key.includes(word)));
+          item.hidden = !matches;
+          if (!matches) continue;
+          count++;
+          for (const { element, key } of terms) element.toggleAttribute('data-match', words.some(word => key.includes(word)));
+          let notesVisible = false;
+          for (const { element, terms: evidenceTerms } of evidence) {
+            element.hidden = !hasFacet(element) && !evidenceTerms.some(({element: term}) => term.hasAttribute('data-match'));
+            if (!element.hidden && notes?.contains(element)) notesVisible = true;
+          }
+          if (notes) notes.hidden = !notesVisible;
+        }
+        resultCount.textContent = formatCount(resultPattern, count, records.size);
+        noMatch.hidden = count !== 0;
+      }
+
+      function drawPins() {
+        if (!limitNote.hidden) {
+          limitNote.hidden = true;
+          pinFeedback.textContent = '';
+        }
+        const signature = pins.join(',');
+        if (signature === drawnPins) return;
+        const announce = drawnPins !== undefined || pins.length > 0;
+        drawnPins = signature;
+        const selected = new Set(pins);
+        for (const [id, {button}] of records) button.setAttribute('aria-pressed', String(selected.has(id)));
+        const cards = pins.map(id => {
+          const {item, article, heading} = records.get(id)!;
+          const card = article.cloneNode(true) as HTMLElement;
+          for (const mark of card.querySelectorAll('[data-match]')) mark.removeAttribute('data-match');
+          for (const note of card.querySelectorAll<HTMLElement>('[data-notes], [data-notes] [data-evidence]')) note.hidden = false;
+          const gloss = card.querySelector<HTMLElement>('.meaning [data-evidence]');
+          if (gloss) gloss.hidden = true;
+          const remove = card.querySelector<HTMLButtonElement>('[data-pin]')!;
+          remove.removeAttribute('aria-pressed');
+          remove.setAttribute('aria-label', `${removeLabel}: ${heading.textContent?.trim()}`);
+          remove.querySelector<HTMLElement>('[data-pin-label]')!.textContent = removeLabel;
+          const listItem = item.cloneNode(false) as HTMLLIElement;
+          listItem.removeAttribute('id');
+          listItem.removeAttribute('data-row');
+          listItem.hidden = false;
+          listItem.append(card);
+          return listItem;
+        });
+        strip.replaceChildren(...cards);
+        comparison.hidden = pins.length === 0;
+        const count = formatCount(pinPattern, pins.length, limit);
+        pinStatus.textContent = count;
+        if (announce) pinFeedback.textContent = count;
+      }
+
+      function restore() {
+        const params = new URLSearchParams(location.search);
+        query.value = params.get('q') ?? '';
+        const category = params.get('origin') ?? '';
+        origin.value = categories.has(category) ? category : '';
+        pins = [...new Set((params.get('pins') ?? '').split(',').filter(id => records.has(id)))].slice(0, limit);
+        typing = false;
+        drawResults();
+        drawPins();
+      }
+
+      function save(replace = false) {
+        const next = new URL(location.href);
+        for (const [key, value] of [['q', query.value.trim()], ['origin', origin.value], ['pins', pins.join(',')]]) {
+          if (value) next.searchParams.set(key, value);
+          else next.searchParams.delete(key);
+        }
+        const changed = next.href !== location.href;
+        if (changed) {
+          if (replace) history.replaceState(history.state, '', next);
+          else history.pushState(history.state, '', next);
+        }
+        drawResults();
+        drawPins();
+        return changed;
+      }
+
+      function saveDraft() {
+        typing = save(typing) || typing;
+      }
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        save(typing);
+        typing = false;
+      });
+      query.addEventListener('input', event => {
+        if (!(event instanceof InputEvent && event.isComposing)) saveDraft();
+      });
+      query.addEventListener('compositionend', saveDraft);
+      query.addEventListener('blur', () => { typing = false; });
+      origin.addEventListener('change', () => { typing = false; save(); });
+      this.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLButtonElement>('button');
+        if (!button) return;
+        if (button.hasAttribute('data-reset') || button.hasAttribute('data-clear')) {
+          typing = false;
+          query.value = '';
+          origin.value = '';
+          if (button.hasAttribute('data-reset')) pins = [];
+          save();
+          query.focus();
+        } else if (button.hasAttribute('data-clear-pins')) {
+          pins = [];
+          save();
+          query.focus();
+        } else if (button.dataset.pin) {
+          const id = button.dataset.pin;
+          const index = pins.indexOf(id);
+          const inStrip = strip.contains(button);
+          if (index >= 0) pins = pins.filter(pin => pin !== id);
+          else if (pins.length < limit) pins = [...pins, id];
+          else {
+            limitNote.hidden = false;
+            pinFeedback.textContent = limitNote.textContent;
+            return;
+          }
+          save();
+          if (inStrip) {
+            const next = strip.querySelectorAll<HTMLButtonElement>('[data-pin]');
+            const original = records.get(id)!;
+            (next[Math.min(index, next.length - 1)] ?? (original.item.hidden ? query : original.button)).focus();
+          }
+        }
+      });
+      window.addEventListener('popstate', restore);
+      window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
+      restore();
+      form.hidden = false;
+      for (const hint of this.querySelectorAll<HTMLElement>('[data-enhanced]')) hint.hidden = false;
+      this.querySelector<HTMLElement>('[data-browse]')!.hidden = true;
+    }
+  }
+  customElements.define('word-observatory', WordObservatory);
+</script>
+
+<style>
+  .observatory {display:block;margin-block-start:clamp(1.4rem,3vw,3rem)}
+  .observatory [hidden] {display:none!important}
+  .search-desk h2 {margin-block-start:0}
+  .search-desk p {max-inline-size:66ch}
+  .search-desk .field-trail {padding-block:1rem 0;border-block-start:1px solid var(--rule);margin-block-start:1.15rem}
+  .field-tools {align-items:end;gap:.8rem;margin-block:1.25rem .8rem}
+  .field-tools label {display:grid;gap:.3rem;min-inline-size:0;font-weight:650}
+  .query-field {flex:1 1 14rem}
+  .origin-field {flex:1 1 11rem}
+  .field-tools :is(input, select) {inline-size:100%}
+  .tool-buttons {display:flex;flex-wrap:wrap;gap:.45rem}
+  .comparison {margin-block:1.4rem 2rem;padding:clamp(.65rem,2.4vw,1.5rem);border:1px solid var(--rule);border-block-start:3px solid var(--gold);background:var(--cream)}
+  .comparison-top,.results-top {display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.5rem 1rem;margin-block-end:1rem}
+  .comparison-top h2,.results-top h2 {font-size:clamp(1.65rem,3vw,2.65rem)}
+  .limit-note,.no-match {color:var(--clay);font-weight:650;margin-block:.6rem}
+  .pinned-list,.word-list,.central-forms,.reading-notes {list-style:none;padding:0}
+  .pinned-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .pinned-list>li {background:var(--paper);border-block-start:1px solid var(--rule);padding:clamp(.55rem,1.8vw,1.1rem);min-inline-size:0}
+  .pinned-list .entry,.pinned-list .varieties {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.6rem}
+  .pinned-list .reading-notes {grid-column:1}
+  .pinned-list .pin-actions {justify-items:start}
+  .pinned-list .pin-dot {display:none}
+  .results {margin-block:2rem}
+  .word-list {border-block-start:1px solid var(--rule)}
+  .word-list>li {border-block-end:1px solid var(--rule)}
+  .word-list>li:target {border-block-color:var(--gold);background:var(--cream)}
+  .entry {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;align-items:start;gap:.65rem 1rem;padding-block:1rem;overflow-wrap:anywhere}
+  .pinned-list .entry {padding-block:0}
+  .word-list .pin-actions {grid-column:3;grid-row:1}
+  .number {display:block;color:var(--clay);font-size:.75rem;font-weight:750;font-variant-numeric:tabular-nums}
+  .meaning h3 {font-size:clamp(1.22rem,2vw,1.72rem);margin-block:.22rem}
+  .meaning a {display:inline-block;padding-block:.2rem}
+  .varieties {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}
+  .varieties dt {font-size:.79rem;font-weight:750;color:var(--muted);margin-block-end:.18rem}
+  .varieties dd {font:500 clamp(1.28rem,2.5vw,1.85rem)/1.25 var(--serif);color:var(--green)}
+  .specimens {display:flex;flex-wrap:wrap;gap:.1rem .7rem}
+  .central-forms {display:flex;align-items:baseline;gap:.2rem .8rem;flex-wrap:wrap}
+  .central-forms bdi[dir="rtl"] {font-family:'Noto Naskh Arabic Variable',serif}
+  .latin {font:650 .76rem/1.5 var(--sans);color:var(--muted)}
+  .reading-notes {grid-column:2;display:grid;gap:.25rem}
+  .evidence {font-size:.82rem;color:var(--muted)}
+  .evidence-value {margin-inline-end:.28em}
+  [data-match] {background:#f3d09e;color:var(--ink);box-decoration-break:clone}
+  .pin-actions {display:grid;justify-items:end;gap:.2rem}
+  .pin-jump {display:none;color:var(--green);font-weight:650;font-size:.78rem}
+  .pin-button[aria-pressed="true"] + .pin-jump {display:inline-flex;align-items:center;min-block-size:32px}
+  .pin-button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-block-size:44px;padding:.32rem .62rem;border:1px solid var(--rule);border-radius:4px;color:var(--green);font-size:.82rem;font-weight:750;max-inline-size:100%}
+  .pin-button:hover,.pin-button[aria-pressed="true"] {background:var(--green);color:var(--paper);border-color:var(--green)}
+  .pin-dot {inline-size:.63rem;block-size:.63rem;flex:none;border:1px solid currentColor;border-radius:50%}
+  .pin-button[aria-pressed="true"] .pin-dot {background:currentColor}
+  @media (min-width:880px) {.pinned-list:has(>li:nth-child(3)) {grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (max-width:660px) {
+    .entry {grid-template-columns:minmax(0,1fr) auto}
+    .word-list .pin-actions {grid-column:2}
+    .varieties,.reading-notes {grid-column:1/-1}
+    .pinned-list .entry {grid-template-columns:minmax(0,1fr)}
+  }
+  @media print {
+    .search-desk [data-enhanced],.search-desk .field-trail {display:none!important}
+    .comparison,.pinned-list>li {background:transparent}
+    .word-list>li,.pinned-list>li {break-inside:avoid}
+    [data-match] {background:none}
+  }
+</style>

@@ -1,0 +1,27 @@
+---
+import { tr } from '../data/schema';
+import type { Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const title = tr('Sources and reuse', 'Çavkanî û bikaranîna ji nû ve', 'سەرچاوە و بەکارهێنانەوە');
+const copy = {
+  forms: tr('We selected and reformatted word forms from the appendix compiled by Wiktionary contributors:', 'Me ji pêveka ku beşdarên Wiktionary amade kirine hin formên peyvan hilbijartin û bi awayekî din rêz kirin:', 'هەندێک شێوەی وشەمان لە پاشکۆی بەشدارانی ویکیفەرهەنگ هەڵبژاردووە و بە شێوازێکی تر ڕیزمان کردوون:'),
+  history: tr('revision history', 'dîroka guhertinan', 'مێژووی دەستکارییەکان'),
+  readings: tr('The Northern Kurdish IPA and word histories are selections from English Wiktionary contributors, extracted with Wiktextract (Tatu Ylonen) and arranged here by form:', 'Me hin bilêvkirinên IPA û dîrokên peyvên kurdiya bakur ji berhema beşdarên Wiktionary ya îngilîzî hilbijartin. Ew bi Wiktextract (Tatu Ylonen) hatine derxistin û li vir li gorî forma peyvê hatine rêzkirin:', 'هەندێک بێژەی IPA و مێژووی وشەکانی کوردیی باکوورمان لە تۆمارەکانی بەشدارانی ویکیفەرهەنگی ئینگلیزی هەڵبژاردووە. بە Wiktextract (Tatu Ylonen) دەرهێنراون و لێرە بە پێی شێوەی وشە ڕیز کراون:'),
+  license: tr('License for the adapted lexical data:', 'Lîsansa daneyên peyvan ên hatine amadekirin:', 'مۆڵەتی داتای وشەیی دەستکاری‌کراو:'),
+  limits: tr('These entries come from an open community dictionary, not the handbook’s speaker samples. Each row groups forms by meaning; the list is not a map of regular sound changes or a way to convert between varieties or scripts.', 'Ev navnîş ji ferhengeke vekirî ya ku beşdar bi hev re amade dikin tên, ne ji nimûneyên axêveran ên di pirtûkê de. Her rêz formên peyvan li gorî wateyê kom dike; lîste ne nexşeya guhertinên rêkûpêk ên dengî ye, ne jî rêbaza veguhastina ji zaravayekî bo yê din an ji nivîsekê bo ya din.', 'ئەو تۆمارانە لە فەرهەنگێکی کراوەی بەشداریدارەوەن، نە لە نموونەکانی ئاخێوەرانی کتێبەکە. هەر ڕیزێک شێوەکان بە پێی واتا کۆ دەکاتەوە؛ لیستەکە نە نەخشەی گۆڕانی ڕێکوپێکی دەنگە و نە ڕێگای گۆڕینە لە نێوان زاراوە یان نووسینەکاندا.'),
+};
+---
+<aside class="word-credit field-source" aria-labelledby="word-credit-heading">
+  <h2 id="word-credit-heading">{title[lang]}</h2>
+  <p>{copy.forms[lang]} <a href="https://en.wiktionary.org/w/index.php?title=Appendix:Kurdish_Swadesh_lists&amp;oldid=83608605" rel="external"><bdi lang="en" dir="ltr"><cite>Appendix:Kurdish Swadesh lists</cite></bdi></a> · <a href="https://en.wiktionary.org/w/index.php?title=Appendix:Kurdish_Swadesh_lists&amp;action=history" rel="external">{copy.history[lang]}</a>.</p>
+  <p>{copy.readings[lang]} <a href="https://kaikki.org/dictionary/Northern%20Kurdish/index.html" rel="external"><bdi lang="en" dir="ltr"><cite>Northern Kurdish machine-readable dictionary</cite></bdi></a>.</p>
+  <p>{copy.license[lang]} <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license"><bdi dir="ltr">CC BY-SA 4.0</bdi></a>.</p>
+  <p>{copy.limits[lang]}</p>
+</aside>
+<style>
+  .word-credit {margin-block:2rem 1rem;padding-block:1.2rem;border-block:1px solid var(--rule);max-inline-size:84ch}
+  h2 {font-size:clamp(1.45rem,2.4vw,2rem);color:var(--ink)}
+  p {margin-block-start:.55rem}
+  @media print {.word-credit {break-inside:avoid}}
+</style>

@@ -1,0 +1,205 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { tr } from '../../data/schema';
+import { localePaths, book, doi, publisher, editors, ui, url, type Lang } from '../../data/site';
+
+export const getStaticPaths = localePaths;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const site = ui[lang];
+const copy = {
+  reading: tr('Many ways to read a language', 'Gelek rê hene ji bo naskirina zimanekî', 'چەندین ڕێگا بۆ ناسینی زمانێک'),
+  routes: tr(
+    'Start with a word, a magazine or a definition that leaves something out. Each story opens into a world of related questions, then into a chapter of the research behind it. This independent exhibition is neither an official Oxford publication nor a replacement for the book.',
+    'Ji peyvekê, kovarekê an pênaseyeke ku tiştekî li derve dihêle dest pê bike. Her çîrok deriyê cîhaneke ji pirsên girêdayî hev vedike û ji wir rê dide beşeke pirtûka lêkolînê. Ev pêşangeha serbixwe ne weşaneke fermî ya Oxfordê ye, ne jî cihê pirtûkê digire.',
+    'لە وشەیەک، گۆڤارێک یان پێناسەیەکەوە دەست پێ بکە کە شتێک لەبەرچاو ناگرێت. هەر چیرۆکێک دەرگای جیهانێک لە پرسیاری پەیوەندیدار دەکاتەوە و لەوێشەوە دەگەیتە بەشێک لە توێژینەوەکە. ئەم پێشانگایە سەربەخۆیە؛ نە بڵاوکراوەیەکی فەرمیی ئۆکسفۆردە و نە جێی کتێبەکە دەگرێتەوە.',
+  ),
+  groups: tr(
+    'We use the handbook’s six groups to help readers find their way. How these groups are related is debated. A portrait cannot assign an identity to a speaker, and a sample from one place cannot establish how everyone there speaks.',
+    'Ji bo ku xwendevan rêya xwe bibînin, em şeş komên pirtûkê bi kar tînin. Li ser têkiliya di navbera van koman de nîqaş hene. Nasandina komekê nasnameyekê nade axêverekî; nimûneyeke ji cihekî jî nîşan nade ku hemû mirovên wir çawa diaxivin.',
+    'شەش گرووپەکەی کتێبەکە ڕێنیشاندەری خوێنەرن. پەیوەندیی نێوانیان بابەتی مشتومڕە. ناساندنی گرووپێک ناسنامەی ئاخێوەرێک دیاری ناکات؛ نموونەی شوێنێکیش شێوازی قسەکردنی هەموو خەڵکی ئەوێ ناسەلمێنێت.',
+  ),
+  portraits: tr('Meet the six varieties', 'Şeş cureyên kurdî nas bike', 'شەش شێوەکەی کوردی بناسە'),
+  evidence: tr('How to follow the evidence', 'Çawa li pey belgeyan herin?', 'چۆن بەدوای بەڵگەکاندا بگەڕێین؟'),
+  method: tr(
+    'Source notes use the book’s printed page numbers. Each guide pairs an original explanation with a particular example and explains what that example cannot establish. The publisher link leads to the volume’s record, not a scan of a page.',
+    'Di nîşeyên çavkaniyan de hejmarên rûpelên çapa pirtûkê tên dayîn. Her rêber ravekirineke nû li gel nimûneyeke diyarkirî dide û dibêje ku ji wê nimûneyê çi nayê derxistin. Girêdana weşanxaneyê diçe rûpela danasîna pirtûkê, ne wêneya rûpelekê.',
+    'تێبینییەکانی سەرچاوە بە ژمارەی لاپەڕەکانی چاپی کتێبەکە ئاماژە دەکەن. هەر ڕێبەرێک ڕوونکردنەوەیەکی نوێ دەخاتە پاڵ نموونەیەکی دیاریکراو و دەڵێت ئەو نموونەیە چی ناسەلمێنێت. بەستەری بڵاوکەرەوە دەچێتە تۆماری کتێبەکە، نەک وێنەی لاپەڕەیەک.',
+  ),
+  distinctions: tr(
+    'A form documented in speech, a scholar’s proposed reconstruction and an editorial illustration do different jobs. A chapter guide identifies the evidence; an illustration helps explain an idea but is not itself evidence.',
+    'Şêwazeke di axaftinê de tomarkirî, şêwazeke ku lêkolînerek ji bo demên berê ji nû ve ava dike û wêneyeke raveker ne heman tişt in. Rêberê beşê belgeyê dide naskirin; wêne têgihiştinê hêsan dike, lê bixwe ne belge ye.',
+    'شێوەیەکی تۆمارکراو لە قسەکردندا، شێوەیەکی کۆن کە توێژەرێک بنیات دەنێتەوە، و وێنەیەکی ڕوونکەرەوە یەک شت نین. ڕێبەری بەشەکە بەڵگەکە دەستنیشان دەکات؛ وێنە یارمەتیی تێگەیشتن دەدات، بەڵام خۆی بەڵگە نییە.',
+  ),
+  editors: tr('editors', 'edîtor', 'سەرنووسەران'),
+  publisher: tr('Publisher’s record', 'Rûpela pirtûkê li weşanxaneyê', 'تۆماری کتێب لای بڵاوکەرەوە'),
+  credits: tr('Other sources and credits', 'Çavkaniyên din û spas', 'سەرچاوەکانی دیکە و پێزانین'),
+  words: tr(
+    'The word comparisons draw on this list by Wiktionary contributors. Here the entries are organized for browsing by meaning, with additional notes where cited.',
+    'Berawirdkirinên peyvan li ser bingeha vê lîsteya beşdarên Wiktionary ne. Li vir peyv li gorî wateyê tên rêzkirin û, li cihên ku çavkanî hatiye dayîn, nîşeyên din jî hene.',
+    'بەراوردەکانی وشە پشت بە لیستەکەی بەشدارانی ویکیشەنەری دەبەستن. لێرە وشەکان بەپێی مانا ڕێک خراون؛ لەو شوێنانەی سەرچاوە دیاریکراوە، تێبینیی زیاتر هەیە.',
+  ),
+  map: tr(
+    'The base map uses these public-domain data. Its boundaries provide geographic context; they do not show where each variety is spoken.',
+    'Nexşeya bingehîn van daneyên di qada giştî de bi kar tîne. Sînorên wê erdnîgariyê didin naskirin; nîşan nadin ku her cure li ku tê axaftin.',
+    'نەخشەی بنەڕەتی بەو داتایانە دروست کراوە کە لە بوارە گشتییەکەدان. سنوورەکانی چوارچێوەی جوگرافی دەخەنە ڕوو، بەڵام نیشان نادەن هەر شێوەیەک لە کوێدا بە کار دێت.',
+  ),
+  scripts: tr(
+    'The Library of Congress table is a further reference for comparing Hawar Latin, Cyrillic and Arabic-script letters. It is not a record of how every writer spells.',
+    'Tabloya Pirtûkxaneya Kongreyê çavkaniyeke din e ji bo berawirdkirina tîpên latînî yên Hawarê bi tîpên kîrîlî û erebî. Ew nîşan nade ku her nivîskar çawa dinivîse.',
+    'خشتەی کتێبخانەی کۆنگرێس سەرچاوەیەکی دیکەیە بۆ بەراوردی پیتە لاتینییەکانی هاوار لەگەڵ پیتە سیریلی و عەرەبییەکان. خشتەکە ڕێنووسی هەموو نووسەرێک نیشان نادات.',
+  ),
+  edition: tr('About this edition', 'Derbarê vê weşanê de', 'دەربارەی ئەم وەشانە'),
+  review: tr(
+    'This research preview uses AI for writing, translation, illustration and editorial review. Its review decisions are not endorsements by speakers, contributors or researchers. The listening room uses credited recordings, not simulated voices. Landscape illustrations evoke places rather than document them.',
+    'Di vê pêşdîtina lêkolînê de ji bo nivîsandin, wergerandin, wênekirin û nirxandina edîtorî ji zîrekiya destkirî sûd hatiye wergirtin. Biryarên nirxandinê ne pejirandina axêver, beşdar an lêkolîneran in. Dengên odeya guhdarkirinê tomarên bi çavkanî ne, ne dengên çêkirî. Wêneyên xwezayê cihan tînin bîra mirov, lê belgeyên wan cihan nînin.',
+    'لەم وەشانە سەرەتاییەی توێژینەوەدا بۆ نووسین، وەرگێڕان، وێنەکێشان و پێداچوونەوەی دەستکاری سوود لە زیرەکیی دەستکرد وەرگیراوە. بڕیارەکانی پێداچوونەوە بە مانای پەسەندکردنی ئاخێوەران، بەشداران یان توێژەران نین. دەنگەکانی ژووری گوێگرتن تۆمارن و سەرچاوەیان دیارە، دەنگی دەستکرد نین. وێنەکانی دیمەن یادی شوێنەکان دەخەنەوە، بەڵام بەڵگەی هیچ شوێنێکی دیاریکراو نین.',
+  ),
+  license: tr('The handbook lists this license:', 'Destûra ku di pirtûkê de hatiye ragihandin ev e:', 'مۆڵەتەکەی ناو کتێبەکە ئەمەیە:'),
+  rights: tr(
+    'The notice excludes some third-party material. The license does not automatically clear an adaptation or an individual image. This preview does not distribute the handbook. Any future recordings made for the exhibition require specific permission, attribution choices, contributor review and a way to withdraw.',
+    'Ev destûr hin berhemên aliyên din nagire nav xwe. Ji bo adaptasyonekê an wêneyeke taybet, destûra pirtûkê bixwe bes nake. Di vê weşanê de pirtûk nayê belavkirin. Ji bo tomarên nû yên pêşangehê, destûra taybet, bijartina awayê dayîna nav, nirxandina beşdaran û rêyeke vekişandina tomarê pêwîst in.',
+    'هەندێک ماددەی لایەنی سێیەم لە مۆڵەتەکە بەدەرن. مۆڵەتەکە بەخۆی ڕێگە بە دەستکاریکردنی بەرهەم یان بەکارهێنانی وێنەیەکی دیاریکراو نادات. کتێبەکە لەم وەشانەدا دابەش ناکرێت. هەر تۆمارێکی نوێ بۆ پێشانگاکە پێویستی بە ڕەزامەندیی تایبەت، هەڵبژاردنی شێوازی ناوهێنان، پێداچوونەوەی بەشدار و ڕێگایەک بۆ پاشگەزبوونەوە هەیە.',
+  ),
+  correction: tr('Suggest a correction', 'Sererastkirinekê pêşniyar bike', 'پێشنیاری ڕاستکردنەوە بکە'),
+  help: tr(
+    'A note for the project editor can include the page or story, the wording you would change, and a source or context. The form does not send the note. You can copy it manually and share it outside this page.',
+    'Di nîşeya ji bo edîtorê projeyê de dikarî navê rûpel an çîrokê, nivîsa ku dixwazî biguherînî û çavkaniyekê an agahiyên li ser mijarê binivîsî. Ev form nîşeyê naşîne. Tu dikarî wê bi destê xwe kopî bikî û li derveyî vê rûpelê bişînî.',
+    'تێبینییەکە بۆ سەرنووسەری پڕۆژەیە و دەتوانێت ناوی لاپەڕە یان چیرۆکەکە، ئەو دەقەی دەتەوێت بیگۆڕیت و سەرچاوە یان بارودۆخی بابەتەکە لەخۆ بگرێت. فۆڕمەکە تێبینییەکە نانێرێت. دەتوانیت بە دەستی کۆپی بکەیت و لە دەرەوەی ئەم لاپەڕەیە هاوبەشی بکەیت.',
+  ),
+  label: tr('Correction or source note', 'Sererastkirin an nîşeya li ser çavkaniyê', 'ڕاستکردنەوە یان تێبینی لەسەر سەرچاوە'),
+  copy: tr('Copy review note', 'Nîşeyê kopî bike', 'تێبینییەکە کۆپی بکە'),
+  empty: tr('Add a correction before copying.', 'Berî kopîkirinê sererastkirinekê binivîse.', 'پێش کۆپیکردن ڕاستکردنەوەیەک بنووسە.'),
+  copied: tr('Note copied. It is ready to share with the editor.', 'Nîşe hat kopîkirin. Tu dikarî wê ji edîtor re bişînî.', 'تێبینییەکە کۆپی کرا. دەتوانیت بۆ سەرنووسەر بینێریت.'),
+  selected: tr('Automatic copying was unavailable. The note is selected for manual copying.', 'Kopîkirina bixweber ne gengaz bû. Nîşe hatiye hilbijartin ku tu bikaribî bi destê xwe kopî bikî.', 'کۆپیکردنی خۆکار بەردەست نەبوو. دەقەکە بۆ کۆپیکردنی دەستی هەڵبژێردراوە.'),
+};
+---
+<Layout {lang} path="/about/" title={site.about}>
+  <article class="wrap about">
+    <header class="field-head">
+      <p class="kicker">{site.name} · {site.title}</p>
+      <h1>{site.about}</h1>
+      <p class="lede">{site.intro}</p>
+    </header>
+
+    <section aria-labelledby="about-reading">
+      <h2 id="about-reading">{copy.reading[lang]}</h2>
+      <p>{copy.routes[lang]}</p>
+      <p>{copy.groups[lang]}</p>
+      <a class="text-link" href={url(lang, '/library/#portraits')}>{copy.portraits[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+    </section>
+
+    <section aria-labelledby="about-evidence">
+      <h2 id="about-evidence">{copy.evidence[lang]}</h2>
+      <p>{copy.method[lang]}</p>
+      <p>{copy.distinctions[lang]}</p>
+      <div class="field-sheet volume">
+        <p><cite lang="en" dir="ltr">{book}</cite></p>
+        <p class="field-source">{copy.editors[lang]}: <bdi dir="ltr">{editors}</bdi>. <bdi lang="en" dir="ltr">Oxford University Press, © 2027. ISBN 978-0-19-778893-6.</bdi></p>
+        <p class="field-source"><a href={publisher} rel="external">{copy.publisher[lang]}</a> · <bdi dir="ltr">DOI: {doi.slice('https://doi.org/'.length)}</bdi></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="about-credits">
+      <h2 id="about-credits">{copy.credits[lang]}</h2>
+      <ul class="field-list" role="list">
+        <li>
+          <a href="https://en.wiktionary.org/wiki/Appendix:Kurdish_Swadesh_lists" rel="external"><cite lang="en" dir="ltr">Appendix:Kurdish Swadesh lists</cite></a>
+          · <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="external"><bdi dir="ltr">CC BY-SA 4.0</bdi></a>
+          <p>{copy.words[lang]}</p>
+        </li>
+        <li>
+          <a href="https://www.naturalearthdata.com/about/terms-of-use/" rel="external"><bdi lang="en" dir="ltr">Natural Earth</bdi></a>
+          <p>{copy.map[lang]}</p>
+        </li>
+        <li>
+          <a href="https://www.loc.gov/catdir/cpso/romanization/kurdish.pdf" rel="external"><cite lang="en" dir="ltr">Kurdish Romanization Table</cite></a>
+          <p>{copy.scripts[lang]}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="about-edition">
+      <h2 id="about-edition">{copy.edition[lang]}</h2>
+      <p>{copy.review[lang]}</p>
+      <p>{copy.license[lang]} <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="external"><bdi dir="ltr">CC BY-NC-ND 4.0</bdi></a>. {copy.rights[lang]}</p>
+    </section>
+
+    <section class="field-sheet correction no-print" aria-labelledby="correction">
+      <h2 id="correction">{copy.correction[lang]}</h2>
+      <p id="correction-help">{copy.help[lang]}</p>
+      <form data-correction data-locale-root={url(lang)} novalidate>
+        <label for="note">{copy.label[lang]}</label>
+        <textarea id="note" dir="auto" rows="5" required aria-describedby="correction-help"></textarea>
+        <button class="btn" type="submit" hidden>{copy.copy[lang]}</button>
+        <p class="copy-status" role="status" data-empty={copy.empty[lang]} data-copied={copy.copied[lang]} data-selected={copy.selected[lang]}></p>
+      </form>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-correction]');
+  const note = form?.querySelector('textarea');
+  const button = form?.querySelector('button');
+  const status = form?.querySelector<HTMLElement>('[role="status"]');
+  if (form && note && button && status) {
+    const from = new URLSearchParams(location.search).get('from');
+    if (from && /^\/(?:[a-z0-9-]+\/)*$/.test(from)) {
+      note.defaultValue = `${form.dataset.localeRoot!.slice(0, -1)}${from}\n`;
+    }
+
+    let attempt = 0;
+    note.addEventListener('input', () => {
+      attempt++;
+      status.textContent = '';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const current = ++attempt;
+      const text = note.value.trim();
+      if (!text || text === note.defaultValue.trim()) {
+        status.textContent = status.dataset.empty ?? '';
+        note.focus();
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(note.value);
+        if (current === attempt) status.textContent = status.dataset.copied ?? '';
+      } catch {
+        if (current !== attempt) return;
+        note.focus();
+        note.select();
+        status.textContent = status.dataset.selected ?? '';
+      }
+    });
+    button.hidden = false;
+  }
+</script>
+
+<style>
+  .about { max-inline-size: 52rem; padding-block-end: clamp(2.5rem, 7vw, 6rem); }
+  .field-head { display: block; }
+  section { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
+  h2 { font-size: clamp(1.8rem, 3vw, 2.7rem); margin-block-end: .65rem; }
+  section p { text-wrap: pretty; }
+  section > p + p { margin-block-start: .8rem; }
+  section .text-link { margin-block-start: .6rem; min-block-size: 44px; }
+  .volume { margin-block-start: 1.1rem; }
+  .volume > p:first-child { font: 520 clamp(1.25rem, 2vw, 1.7rem)/1.35 var(--serif); }
+  cite { unicode-bidi: isolate; }
+  .field-list a, .about section > p a { color: var(--green); }
+  .field-list a:hover, .about section > p a:hover { color: var(--clay); }
+  .field-list li p { margin-block-start: .3rem; }
+  .correction h2 { margin-block-start: 0; }
+  form { margin-block-start: 1rem; }
+  label { font-weight: 720; }
+  textarea { display: block; inline-size: 100%; margin-block: .45rem .8rem; padding: .8rem; background: var(--paper); border: 1px solid var(--muted); resize: vertical; unicode-bidi: plaintext; }
+  button[hidden] { display: none; }
+  .copy-status:not(:empty) { margin-block-start: .65rem; color: var(--deep); font-weight: 650; }
+  @media print {
+    .about { padding-block-end: 0; }
+    .field-head { padding-block: 0 .75rem; }
+    .volume { break-inside: avoid; }
+  }
+</style>

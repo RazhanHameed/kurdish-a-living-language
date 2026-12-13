@@ -1,0 +1,294 @@
+---
+import ScriptDesk from './ScriptDesk.astro';
+import { tr } from '../data/schema';
+import { editors, url, type Lang, type Text } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const scripts = [
+  { id: 'hawar', name: tr('Hawar Latin', 'Latînî ya Hawarê', 'لاتینیی هاوار'), language: 'kmr-Latn', dir: 'ltr' },
+  { id: 'cyrillic', name: tr('Kurdish Cyrillic', 'Kîrîlî ya kurdî', 'سیریلیی کوردی'), language: 'kmr-Cyrl', dir: 'ltr' },
+  { id: 'arabic', name: tr('Modified Perso-Arabic', 'Xeta farisî-erebî ya guhertî', 'خەتی فارسی-عەرەبیی گۆڕدراو'), language: 'ku-Arab', dir: 'rtl' },
+] as const;
+
+type Specimen = readonly [letters: readonly string[], note: Text];
+interface Comparison {
+  id: string;
+  heading: Text;
+  kind: Text;
+  specimens: readonly [Specimen, Specimen, Specimen];
+  reading: Text;
+  signs: readonly (readonly [letter: string, script: 0 | 1 | 2])[];
+}
+
+const short = tr('Short vowel', 'Dengdêra kurt', 'بزوێنی کورت');
+const vowel = tr('Vowel letter', 'Tîpa dengdêr', 'پیتی بزوێن');
+const separate = tr('Short vowel · consonant', 'Dengdêra kurt · bêdeng', 'بزوێنی کورت · نەبزوێن');
+
+const comparisons: Comparison[] = [
+  {
+    id: 'waw',
+    kind: tr('A vowel or a consonant', 'Dengdêr an jî bêdeng', 'بزوێن یان نەبزوێن'),
+    heading: tr('One shape, two jobs', 'Yek şêwe, du kar', 'یەک شێوە، دوو ئەرک'),
+    specimens: [
+      [['u', 'w'], separate],
+      [['ӧ', 'w'], separate],
+      [['و', 'ئو'], tr('Vowel or consonant · initial vowel', 'Dengdêr an bêdeng · dengdêra destpêkê', 'بزوێن یان نەبزوێن · بزوێن لە سەرەتای وشەدا')],
+    ],
+    reading: tr(
+      'Hawar separates the vowel {0} from the consonant {1}. The Kurdish Cyrillic convention shown here does the same with {2} and a Latin-shaped {3}. In modified Perso-Arabic, {4} can fill either role; the shape alone won’t tell you which.',
+      'Di Hawarê de dengdêra {0} û bêdenga {1} bi du tîpên cuda tên nivîsîn. Di rêbaza kîrîlî ya li vir de jî {2} û {3} ji hev cuda ne; {3} dişibe tîpa latînî. Di xeta farisî-erebî ya guhertî de {4} dikare her du karan bike. Ji şêweya wê bi tenê nayê zanîn ka kîjan kar dike.',
+      'لە هاواردا بزوێنی {0} و نەبزوێنی {1} بە دوو پیتی جیاواز دەنووسرێن. لە شێوازی سیریلیی ئەم نموونەیەشدا {2} و {3} جیاوازن؛ {3} شێوەی پیتە لاتینییەکەی هەیە. لە خەتی فارسی-عەرەبیی گۆڕدراودا {4} هەردوو ئەرکەکە دەبینێت. لە شێوەکەیەوە بە تەنیا نازانرێت کامیان دەبینێت.',
+    ),
+    signs: [['u', 0], ['w', 0], ['ӧ', 1], ['w', 1], ['و', 2]],
+  },
+  {
+    id: 'e',
+    kind: tr('Position in the word', 'Cihê tîpê di peyvê de', 'شوێنی پیت لە وشەدا'),
+    heading: tr('At the beginning, a carrier', 'Li destpêkê, nîşana hilgir', 'لە سەرەتادا هەڵگری بزوێن'),
+    specimens: [
+      [['ê'], vowel],
+      [['е'], vowel],
+      [['ئێ', 'ێ'], tr('With carrier · without carrier', 'Bi hilgir · bê hilgir', 'لەگەڵ هەڵگر · بەبێ هەڵگر')],
+    ],
+    reading: tr(
+      'The carrier {0} goes before a vowel at the start of a word, as in {1}, and also before a vowel that directly follows another vowel. The vowel is the same in {1} and {2}; only the carrier differs.',
+      'Hilgirê {0} li destpêka peyvê berî dengdêrê tê, wek di {1} de. Ew berî dengdêreke ku rasterast li pey dengdêreke din tê jî tê nivîsîn. Di {1} û {2} de dengdêr yek e; ferq tenê hebûn an nebûna hilgir e.',
+      'هەڵگری {0} لە سەرەتای وشەدا پێش بزوێن دێت، وەک لە {1}دا. هەروەها پێش ئەو بزوێنە دێت کە ڕاستەوخۆ دوای بزوێنێکی تر دێت. بزوێنەکە لە {1} و {2}دا هەمانە؛ جیاوازییەکە تەنها هەبوون یان نەبوونی هەڵگرە.',
+    ),
+    signs: [['ئ', 2], ['ئێ', 2], ['ێ', 2]],
+  },
+  {
+    id: 'i',
+    kind: tr('A vowel left unwritten', 'Dengdêreke nenivîsî', 'بزوێنێک کە نانووسرێت'),
+    heading: tr('Not every vowel gets a letter', 'Ji bo her dengdêrê tîpek tune ye', 'هەموو بزوێنێک پیتی بۆ دانەنراوە'),
+    specimens: [
+      [['i'], short],
+      [['ь'], short],
+      [[], tr('No regular standalone letter', 'Tîpeke serbixwe ya asayî tune ye', 'پیتی سەربەخۆی باوی نییە')],
+    ],
+    reading: tr(
+      'Hawar {0} and Kurdish Cyrillic {1} write the short vowel as a letter. In modified Perso-Arabic it usually goes unwritten, though a mark below a letter can show it. The dash on the plate marks an absence; it is not part of the spelling.',
+      'Hawar {0} û kîrîlî ya kurdî {1} dengdêra kurt bi tîpekê dinivîsin. Di xeta farisî-erebî ya guhertî de ev deng bi gelemperî nayê nivîsîn, lê nîşanek li bin tîpê dikare wî nîşan bide. Xêza li ser panelê dibêje ku li vir tîp tune ye; ew ne beşek ji rastnivîsê ye.',
+      'لە هاواردا {0} و لە سیریلیی کوردیدا {1} بزوێنە کورتەکە بە پیت دەنووسن. لە خەتی فارسی-عەرەبیی گۆڕدراودا زۆرجار نانووسرێت، بەڵام دەکرێت بە نیشانەیەک لە ژێر پیتدا دیاری بکرێت. هێڵەکەی سەر تەختەکە واتە لێرەدا پیت نییە؛ بەشێک نییە لە ڕێنووس.',
+    ),
+    signs: [['i', 0], ['ь', 1]],
+  },
+  {
+    id: 'k',
+    kind: tr('A consonant contrast', 'Cudahiya du bêdengan', 'جیاوازیی دوو نەبزوێن'),
+    heading: tr('The puff of air you can’t see', 'Pifeka hewayê ku xuya nake', 'پفە هەوایەک کە نابینرێت'),
+    specimens: [
+      [['k'], tr('Standard Hawar spelling', 'Rastnivîsa Hawarê ya standard', 'ڕێنووسی ستانداردی هاوار')],
+      [['к', 'к’'], tr('Distinguished here', 'Li vir tên cihêkirin', 'لێرە جیا دەکرێنەوە')],
+      [['ک'], tr('No distinction here', 'Li vir nayên cihêkirin', 'لێرە جیا ناکرێنەوە')],
+    ],
+    reading: tr(
+      'In Northern Kurdish, a {0} released with a puff of air can contrast with one released without it. The Kurdish Cyrillic forms shown here mark this contrast with an apostrophe. Standard Hawar {0} and modified Perso-Arabic {1} leave it unmarked.',
+      'Di kurdiya bakur de {0} ya bi pif derdikeve dikare ji ya bê pif cuda be. Di tîpên kîrîlî yên li vir de apostrof vê cudahiyê nîşan dide. Di Hawara standard de {0} û di xeta farisî-erebî ya guhertî de {1} vê cudahiyê nîşan nadin.',
+      'لە کوردیی باکووریدا {0} کە بە پفێکی هەوا دەردەچێت، دەکرێت لە {0}ی بێ پف جیاواز بێت. لە شێوازە سیریلییەکانی ئێرەدا ئەپۆسترۆف ئەو جیاوازییە دیاری دەکات. لە هاواری ستاندارددا {0} و لە خەتی فارسی-عەرەبیی گۆڕدراودا {1} ئەو جیاوازییە دیاری ناکەن.',
+    ),
+    signs: [['k', 0], ['ک', 2]],
+  },
+];
+
+const evidence = tr('Evidence & limits', 'Belge û sînor', 'بەڵگە و سنوور');
+---
+
+<section class="alphabet section" aria-labelledby="alphabet-title" data-alphabet>
+  <header class="exhibit-heading">
+    <p class="kicker">{tr('An exhibit in type', 'Pêşangeha tîpan', 'پێشانگای پیتەکان')[lang]}</p>
+    <h2 id="alphabet-title">{tr('Alphabet Machine', 'Makîneya Alfabeyê', 'ماشێنی ئەلفوبێ')[lang]}</h2>
+    <p class="lede">{tr('Three alphabets can make different choices about the same sound. See what each one writes, and what it leaves to the reader.', 'Sê alfabe dikarin heman deng bi awayên cuda binivîsin. Binêre ka her yek çi dinivîse û çi dihêle ji bo xwendevan.', 'سێ ئەلفوبێ دەتوانن هەمان دەنگ بە شێوازی جیاواز بنووسن. ببینە هەریەکەیان چی دەنووسێت و چی بۆ خوێنەر دەهێڵێتەوە.')[lang]}</p>
+  </header>
+
+  <div class="chooser" data-alphabet-picker hidden>
+    <label for="alphabet-letter">{tr('Choose a letter to compare', 'Ji bo berawirdkirinê tîpekê hilbijêre', 'پیتێک بۆ بەراوردکردن هەڵبژێرە')[lang]}</label>
+    <select id="alphabet-letter" name="letter" aria-controls="alphabet-comparisons">
+      {scripts.map((script, index) => (
+        <optgroup label={script.name[lang]}>
+          {comparisons.map(({ id, specimens }, exampleIndex) => specimens[index][0].map((letter, letterIndex) => (
+            <option value={`${index}-${id}-${letterIndex}`} data-example={id} lang={script.language} dir={script.dir} selected={index === 0 && exampleIndex === 0 && letterIndex === 0}>{letter}</option>
+          )))}
+        </optgroup>
+      ))}
+    </select>
+  </div>
+  <p class="sr-only" role="status" data-alphabet-status></p>
+
+  <div id="alphabet-comparisons">
+    {comparisons.map(({ id, heading, kind, specimens, reading, signs }, exampleIndex) => (
+      <article class="comparison" data-comparison={id} data-showing={tr(`Showing: ${heading.en}`, `Tê nîşandan: ${heading.kmr}`, `پیشان دەدرێت: ${heading.ckb}`)[lang]}>
+        <div class="plate">
+          <p class="plate-label">{tr('Specimen', 'Nimûne', 'نموونە')[lang]} <bdi dir="ltr">{String(exampleIndex + 1).padStart(2, '0')}</bdi> <span>·</span> {kind[lang]}</p>
+          <dl class="specimens">
+            {specimens.map(([letters, note], index) => {
+              const script = scripts[index];
+              return (
+                <div class="specimen">
+                  <dt>{script.name[lang]}</dt>
+                  <dd>
+                    <div class="letters" class:list={{ arabic: script.dir === 'rtl' }}>
+                      {letters.length ? letters.map((letter, letterIndex) => (
+                        <>
+                          {letterIndex > 0 && <span class="divider" aria-hidden="true">/</span>}
+                          <bdi lang={script.language} dir={script.dir}>{letter}</bdi>
+                        </>
+                      )) : <span class="absence" aria-hidden="true">—</span>}
+                    </div>
+                    <span class="specimen-note">{note[lang]}</span>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        </div>
+        <div class="reading">
+          <h3>{heading[lang]}</h3>
+          <p>{reading[lang].split(/(\{\d+\})/).map((part, i) => {
+            if (i % 2 === 0) return part;
+            const [letter, index] = signs[Number(part.slice(1, -1))];
+            return <bdi lang={scripts[index].language} dir={scripts[index].dir}>{letter}</bdi>;
+          })}{id === 'e' && <> <a href="https://www.loc.gov/catdir/cpso/romanization/kurdish.pdf"><bdi lang="en" dir="ltr">Library of Congress</bdi>{tr(', p. 2, note 3', ', r. 2, nota 3', '، ل. ٢، تێبینیی ٣')[lang]}</a>.</>}{id === 'k' && <> <a href={url(lang, '/library/16/')}><bdi lang="en" dir="ltr">Akin</bdi>{tr(', ch. 16, p. 471', ', beşa 16, r. 471', '، بەشی ١٦، ل. ٤٧١')[lang]}</a>.</>}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <aside class="source-note" aria-label={evidence[lang]}>
+    <p class="kicker">{evidence[lang]}</p>
+    <p><a href={url(lang, '/library/1/')}><bdi lang="en" dir="ltr">{editors}, “Introduction”</bdi>{tr(', ch. 1, pp. 6–8', ', beşa 1, r. 6–8', '، بەشی ١، ل. ٦–٨')[lang]}</a>. {tr('The handbook compares writing conventions used by different Kurdish communities. The plates isolate a few correspondences; they do not give parallel spellings of whole words or instructions for pronunciation or conversion.', 'Destpirtûk rêbazên nivîsê yên ku civakên cuda yên kurd bi kar anîne dide ber hev. Panel tenê çend lihevhatinan nîşan didin; ne heman peyvan bi çend xetan didin, ne jî rêya bilêvkirinê an guhertina xetê hîn dikin.', 'دەستنامەکە شێوازەکانی نووسین لە کۆمەڵە کوردییە جیاوازەکاندا بەراورد دەکات. تەختەکان تەنها چەند هاوتایییەک نیشان دەدەن؛ نە نووسینی وشەی تەواو بە هەر خەتێکن، نە ڕێنمایی تەلەفوز یان گۆڕینی خەت.')[lang]}</p>
+  </aside>
+  <ScriptDesk {lang} {scripts} />
+</section>
+
+<script>
+  for (const exhibit of document.querySelectorAll<HTMLElement>('[data-alphabet]')) {
+    const picker = exhibit.querySelector<HTMLElement>('[data-alphabet-picker]')!;
+    const select = picker.querySelector('select')!;
+    const comparisons = exhibit.querySelectorAll<HTMLElement>('[data-comparison]');
+    const status = exhibit.querySelector<HTMLElement>('[data-alphabet-status]')!;
+
+    function update(announce: boolean) {
+      const example = select.selectedOptions.item(0)!.dataset.example;
+      for (const comparison of comparisons) {
+        comparison.hidden = comparison.dataset.comparison !== example;
+        if (announce && !comparison.hidden) {
+          status.textContent = comparison.dataset.showing ?? '';
+        }
+      }
+    }
+
+    select.addEventListener('change', () => update(true));
+    update(false);
+    picker.hidden = false;
+  }
+</script>
+
+<style>
+  .alphabet { border-block-start: 1px solid var(--rule); }
+  .exhibit-heading { display: grid; justify-items: start; gap: .65rem; margin-block-end: 2rem; }
+  .exhibit-heading h2 { color: var(--green); }
+  .chooser:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem 1.5rem;
+    padding-block: .8rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .chooser label { font-size: .9rem; font-weight: 750; }
+  .chooser select {
+    inline-size: min(100%, 15rem);
+    min-block-size: 44px;
+    padding: .35rem .7rem;
+    border: 1px solid var(--green);
+    border-radius: 0;
+    background: var(--paper);
+    font-weight: 700;
+  }
+  .comparison + .comparison:not([hidden]) { margin-block-start: 1.75rem; }
+  .comparison[hidden] + .comparison:not([hidden]) { margin-block-start: 0; }
+  .plate {
+    background: var(--deep);
+    color: var(--paper);
+    padding: clamp(1.1rem, 3.2vw, 3rem);
+    border-block-start: 3px solid var(--gold);
+  }
+  .plate-label {
+    color: #efcf97;
+    font-size: .72rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .plate-label span { margin-inline: .25rem; }
+  .plate-label:lang(ckb) { font-size: 1rem; }
+  .specimen-note:lang(ckb) { font-size: 1rem; }
+  .specimens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-block-start: clamp(1rem, 2.3vw, 2rem);
+    border-block: 1px solid #87a299;
+  }
+  .specimen {
+    padding: 1.2rem clamp(.8rem, 2vw, 2rem);
+    min-inline-size: 0;
+  }
+  .specimen + .specimen { border-inline-start: 1px solid #87a299; }
+  .specimen dt { font-weight: 750; font-size: .86rem; }
+  .letters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 .11em;
+    min-block-size: 1.28em;
+    font: 450 clamp(2.6rem, 8.5vw, 8rem)/1.12 var(--serif);
+  }
+  .letters.arabic { font-family: 'Noto Naskh Arabic Variable', serif; }
+  .divider, .absence { color: #efcf97; font-size: .55em; }
+  .specimen-note { display: block; font-size: .79rem; }
+  .reading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: .75rem clamp(1.5rem, 5vw, 5rem);
+    padding-block: clamp(1.25rem, 3vw, 2.5rem);
+    border-block-end: 1px solid var(--rule);
+  }
+  .reading h3 { color: var(--green); }
+  .reading p { max-inline-size: 62ch; }
+  .source-note {
+    display: grid;
+    gap: .45rem;
+    margin-block-start: 1.5rem;
+    max-inline-size: 76ch;
+    padding-inline-start: 1rem;
+    border-inline-start: 2px solid var(--gold);
+    color: var(--muted);
+    font-size: .89rem;
+  }
+  .source-note a, .reading a { color: var(--green); }
+  .source-note a:hover, .reading a:hover { color: var(--clay); }
+  @media (max-width: 39rem) {
+    .reading, .specimens { grid-template-columns: minmax(0, 1fr); }
+    .specimen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+      gap: .55rem;
+      padding-inline: 0;
+      padding-block: .55rem;
+    }
+    .specimen + .specimen { border-inline-start: 0; border-block-start: 1px solid #87a299; }
+    .letters { font-size: clamp(2.45rem, 10vw, 4.5rem); }
+  }
+  @media print {
+    .chooser:not([hidden]) { display: none; }
+    .comparison[hidden] { display: block; }
+    .comparison + .comparison { margin-block-start: 1rem !important; }
+    .plate { background: none; color: var(--ink); break-inside: avoid; }
+    .plate-label, .divider, .absence { color: var(--green); }
+  }
+</style>

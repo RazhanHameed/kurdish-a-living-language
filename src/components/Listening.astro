@@ -1,0 +1,421 @@
+---
+import { recordingArchive, recordings } from '../data/recordings';
+import { tr } from '../data/schema';
+import { url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (...text: Parameters<typeof tr>) => tr(...text)[lang];
+const numberLocale = lang === 'ckb' ? 'ar-IQ-u-nu-arabext' : lang;
+const number = new Intl.NumberFormat(numberLocale);
+const serial = new Intl.NumberFormat(numberLocale, { minimumIntegerDigits: 2 });
+const decimal = new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 2 });
+const clipName = t('Clip', 'Tomar', 'تۆمار');
+const seconds = t('s', 'çirke', 'چرکە');
+const show = t('Show transcript', 'Nivîsa peyvê nîşan bide', 'دەقی وشەکە پیشان بدە');
+const hide = t('Hide transcript', 'Nivîsa peyvê veşêre', 'دەقی وشەکە بشارەوە');
+const clips = recordings.map((recording, index) => ({
+  recording,
+  cue: recording.cues[0],
+  ordinal: serial.format(index + 1),
+  href: url(lang, `/listen/?clip=${recording.id}#${recording.id}`),
+  dictionary: `https://en.wiktionary.org/wiki/${encodeURIComponent(recording.transcript)}#Northern_Kurdish`,
+}));
+---
+<div class="listening" data-listening
+  data-selected={t('Selected:', 'Tomara hilbijartî:', 'تۆماری هەڵبژێردراو:')}
+  data-loading={t('Loading audio:', 'Deng tê barkirin:', 'دەنگەکە بار دەبێت:')}
+  data-playing={t('Playing:', 'Deng tê lêdan:', 'دەنگەکە لێ دەدرێت:')}
+  data-paused={t('Paused:', 'Deng rawestiya:', 'دەنگەکە وەستێنرا:')}
+  data-ended={t('Clip finished:', 'Tomar bi dawî bû:', 'تۆمارەکە تەواو بوو:')}
+  data-complete={t('End of the sequence.', 'Lêdana tomaran bi rêzê bi dawî bû.', 'لێدانی زنجیرەی تۆمارەکان تەواو بوو.')}
+  data-start={t('At the start of the word:', 'Li destpêka peyvê:', 'لە سەرەتای وشەکە:')}
+  data-error={t('The audio could not play. Try the player or the link to the audio file. The transcript is still available.', 'Deng lê neket. Ji bo dengî amûra lêdanê an girêdana pelê biceribîne. Nivîsa peyvê li vir e.', 'دەنگەکە لێ نەدرا. ئامێری لێدان یان بەستەری پەڕگەی دەنگەکە تاقی بکەوە. دەقی وشەکە هەر بەردەستە.')}
+>
+  <nav class="reel no-print" aria-label={t('Recording index', 'Pêrista tomaran', 'پێڕستی تۆمارەکان')}>
+    <div class="reel-label">
+      <p class="kicker">{t('Word index', 'Pêrista peyvan', 'پێڕستی وشەکان')}</p>
+      <p>{t('Listen for what changes from word to word.', 'Guh bide ka ji peyvekê heta ya din çi diguhere.', 'گوێ بگرە و ببینە لە وشەیەکەوە بۆ وشەیەکی تر چی دەگۆڕێت.')}</p>
+    </div>
+    <ol class="reel-list">
+      {clips.map(({ recording, ordinal, href }) => (
+        <li><a href={href} data-select={recording.id}>
+          <span class="ordinal" aria-hidden="true"><bdi>{ordinal}</bdi></span>
+          <bdi lang={recording.lang} dir="ltr">{recording.transcript}</bdi>
+        </a></li>
+      ))}
+    </ol>
+  </nav>
+
+  <div class="transport no-print" data-transport hidden>
+    <div class="transport-player" data-player></div>
+    <div class="transport-tools field-tools">
+      <button type="button" data-sequence aria-pressed="false" aria-describedby="sequence-notice">{t('Play in order', 'Bi rêzê lêxe', 'بە ڕیز لێ بدە')}</button>
+      <button type="button" data-replay>{t('Replay clip', 'Tomarê ji nû ve lêxe', 'تۆمارەکە دووبارە لێ بدە')}</button>
+      <button type="button" data-cue>{t('Go to word start', 'Here destpêka peyvê', 'بڕۆ بۆ سەرەتای وشەکە')}</button>
+      <label class="speed">
+        {t('Speed', 'Lez', 'خێرایی')}
+        <select data-speed>
+          {[0.5, 0.75, 1, 1.25].map(rate => (
+            <option value={rate} selected={rate === 1}>{decimal.format(rate)}×</option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <p id="sequence-notice" class="sr-only">{t('Starts at the first clip and stops after the last.', 'Ji tomara yekem dest pê dike û piştî ya dawî disekine.', 'لە تۆماری یەکەم دەست پێ دەکات و دوای تۆماری کۆتایی دەوەستێت.')}</p>
+    <p class="status" role="status" aria-atomic="true"><span data-message></span>{' '}<bdi data-status-word lang="ku" dir="ltr"></bdi></p>
+  </div>
+
+  {clips.map(({ recording, cue, ordinal, href, dictionary }) => (
+    <article id={recording.id} class="listening-panel" data-clip
+      data-start-time={cue.start} data-end-time={cue.end} data-word={recording.transcript}
+      aria-labelledby={`${recording.id}-audio-label`}>
+      <div class="transcript-sheet field-sheet">
+        <header class="slip-header">
+          <p class="kicker"><span>{clipName}</span> <bdi>{ordinal} / {serial.format(clips.length)}</bdi></p>
+          <a class="clip-link no-print" href={href}>{t('Link to this clip', 'Girêdana vê tomarê', 'بەستەری ئەم تۆمارە')}</a>
+        </header>
+        <p id={`${recording.id}-audio-label`} class="sr-only">{clipName}: <bdi lang={recording.lang} dir="ltr">{recording.transcript}</bdi></p>
+        <div class="transcript" id={`${recording.id}-text`} data-transcript>
+          <p class="transcript-label">{t('Transcript · one word', 'Peyva nivîskî · yek peyv', 'دەق · یەک وشە')}</p>
+          <h2 class="specimen"><span data-highlight><bdi lang={recording.lang} dir="ltr">{recording.title[lang]}</bdi></span></h2>
+          <p class="gloss"><span>{t('Meaning', 'Wate', 'واتا')}</span> <span>{cue.text[lang]}</span></p>
+        </div>
+        <div class="timing">
+          <progress data-progress class="no-print" hidden max={cue.end} value="0" aria-label={t('Clip progress', 'Pêşveçûna lêdanê', 'پێشکەوتنی لێدانی تۆمار')}></progress>
+          <p class="time-label">{t('Full clip', 'Tevahiya tomarê', 'تۆماری تەواو')} <bdi>{number.format(cue.start)}–{decimal.format(cue.end)}</bdi> {seconds}</p>
+        </div>
+        <audio class="native-audio no-print" controls preload="none" src={recording.audio} aria-labelledby={`${recording.id}-audio-label`}>
+          {t('This browser does not support the audio player. The audio file and transcript are available on this page.', 'Ev gerok piştgiriyê nade amûra lêdana dengî. Pelê dengî û nivîsa peyvê li vê rûpelê ne.', 'ئەم وێبگەڕە پاڵپشتی ئامێری لێدانی دەنگ ناکات. پەڕگەی دەنگ و دەقی وشەکە لە هەمان لاپەڕەدا بەردەستن.')}
+        </audio>
+        <button type="button" class="transcript-toggle field-choice no-print" data-toggle data-show={show} data-hide={hide}
+          aria-controls={`${recording.id}-text`} aria-expanded="true" hidden>{hide}</button>
+      </div>
+      <div class="marginalia">
+        <p class="kicker">{t('Listen for', 'Guh bide', 'گوێ بگرە')}</p>
+        <p class="prompt">{recording.description[lang]}</p>
+        <ul class="field-source clip-sources">
+          <li>{t('Meaning:', 'Wate:', 'واتا:')} <a href={dictionary}><bdi lang="en" dir="ltr">Wiktionary</bdi> · <bdi lang={recording.lang} dir="ltr">{recording.transcript}</bdi></a></li>
+          <li>{t('Matching source transcription:', 'Nivîsa peyva heman a li çavkaniyê:', 'دەقی هاوتا لە سەرچاوە:')} <a href={recording.source}><bdi dir="ltr">{recording.credit}</bdi> · <bdi lang="en" dir="ltr">Wikimedia Commons</bdi></a></li>
+          <li>{t('Archive row:', 'Rêza arşîvê:', 'ڕیزی ئەرشیف:')} <bdi dir="ltr">{recording.id}</bdi> · <a href={recording.licenseUrl} rel="license"><bdi dir="ltr">{recording.license}</bdi></a></li>
+          <li class="no-print"><a href={recording.audio}>{t('Open audio file', 'Pelê dengî veke', 'پەڕگەی دەنگ بکەرەوە')}</a> <bdi dir="ltr">(Opus)</bdi></li>
+        </ul>
+      </div>
+    </article>
+  ))}
+
+  <aside class="provenance field-source" aria-labelledby="recording-provenance">
+    <h2 id="recording-provenance">{t('Where the recordings come from', 'Tomar ji ku derê ne?', 'تۆمارەکان لە کوێوە هاتوون؟')}</h2>
+    <p>{t('These are recordings of isolated Kurdish words, not performances or recordings from the handbook. The audio comes from the Kurdish subset of', 'Di her tomarê de tenê peyveke kurdî heye. Ev ne performans in û ne jî tomarên destpirtûkê ne. Deng ji beşa kurdî ya vê berhevokê ye:', 'لە هەر تۆمارێکدا تەنیا یەک وشەی کوردی هەیە. ئەمانە پێشکەشکردنی هونەری نین و لە ڕێبەرەکەوە وەرنەگیراون. دەنگەکان لە بەشی کوردیی ئەم کۆمەڵەداتایەن:')}
+      <a href={recordingArchive}><bdi dir="ltr">vnahata/LinguaLibre-word-retrieval</bdi></a> (<bdi dir="ltr">MTEB · kur.parquet</bdi>).
+      {t('The archive converted the audio to Opus and did not retain the original file IDs.', 'Arşîvê formatê dengî kir Opus û nasnameyên pelên eslî neparastin.', 'ئەرشیفەکە دەنگی گۆڕیوە بۆ فۆرماتی ئۆپوس و ناسنامەی پەڕگە ڕەسەنەکانی نەپاراستووە.')}
+    </p>
+    <p>{t('The linked source records with matching transcriptions credit', 'Di qeydên çavkaniyê yên ku nivîsa heman peyvan di wan de ye, ev nav hatiye dayîn:', 'لە تۆمارە بەستراوەکانی سەرچاوە کە دەقی هاوتایان هەیە، ئەم ناوە هاتووە:')}
+      <bdi dir="ltr">Dildadil</bdi> (<bdi lang="fr" dir="ltr">Lingua Libre</bdi> · <time datetime="2020-10-20">{t('20 October 2020', '20ê Cotmeha 2020an', '٢٠ی تشرینی یەکەمی ٢٠٢٠')}</time>).
+      {t('The archive has not verified who speaks in each clip. We make no claim about the speaker’s identity or where the recording was made.', 'Arşîvê piştrast nekiriye ku di her tomarê de kî diaxive. Em îdia nakin ku em dizanin axêver kî ye an tomar li ku derê hatiye kirin.', 'ئەرشیفەکە پشتڕاستی نەکردووەتەوە لە هەر تۆمارێکدا کێ قسە دەکات. ئێمە ناڵێین دەزانین ئاخێوەر کێیە یان تۆمارەکە لە کوێ کراوە.')}
+    </p>
+  </aside>
+</div>
+
+<script>
+  for (const desk of document.querySelectorAll<HTMLElement>('[data-listening]')) {
+    const clips = Array.from(desk.querySelectorAll<HTMLElement>('[data-clip]'), panel => {
+      const audio = panel.querySelector('audio')!;
+      return {
+        panel, audio, source: audio.src,
+        link: desk.querySelector<HTMLAnchorElement>(`[data-select="${panel.id}"]`)!,
+        transcript: panel.querySelector<HTMLElement>('[data-transcript]')!,
+        toggle: panel.querySelector<HTMLButtonElement>('[data-toggle]')!,
+        highlight: panel.querySelector<HTMLElement>('[data-highlight]')!,
+        progress: panel.querySelector('progress')!,
+        start: Number(panel.dataset.startTime), end: Number(panel.dataset.endTime),
+      };
+    });
+    type Clip = typeof clips[number];
+    type Message = 'selected' | 'loading' | 'playing' | 'paused' | 'ended' | 'complete' | 'start' | 'error';
+    const transport = desk.querySelector<HTMLElement>('[data-transport]')!;
+    const sequenceButton = transport.querySelector<HTMLButtonElement>('[data-sequence]')!;
+    const speed = transport.querySelector<HTMLSelectElement>('[data-speed]')!;
+    const message = transport.querySelector<HTMLElement>('[data-message]')!;
+    const statusWord = transport.querySelector<HTMLElement>('[data-status-word]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+
+    function clipFromLocation() {
+      const key = new URLSearchParams(location.search).get('clip') ?? location.hash.slice(1);
+      return clips.find(clip => clip.panel.id === key) ?? clips[0];
+    }
+
+    let active = clipFromLocation();
+    // Keep the same native player across clips so a user-initiated sequence can continue in it.
+    const audio = active.audio;
+    transport.querySelector('[data-player]')!.append(audio);
+    let inSequence = false;
+    let transcriptOpen = true;
+    let requested = !audio.paused;
+    let sounding = requested && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA;
+    let frame = 0;
+    let request = 0;
+
+    function announce(state: Message, clip?: Clip) {
+      const label = desk.dataset[state]!;
+      const word = clip?.panel.dataset.word ?? '';
+      if (message.textContent !== label) message.textContent = label;
+      if (statusWord.textContent !== word) statusWord.textContent = word;
+    }
+
+    function showTranscript(clip: Clip) {
+      clip.transcript.hidden = !transcriptOpen;
+      clip.toggle.setAttribute('aria-expanded', String(transcriptOpen));
+      clip.toggle.textContent = (transcriptOpen ? clip.toggle.dataset.hide : clip.toggle.dataset.show)!;
+    }
+
+    function setSelection(clip: Clip, selected: boolean) {
+      clip.panel.hidden = !selected;
+      if (selected) clip.link.setAttribute('aria-current', 'true');
+      else clip.link.removeAttribute('aria-current');
+    }
+
+    function highlight(clip: Clip, on: boolean) {
+      if (clip.panel.hasAttribute('data-audible') === on) return;
+      clip.panel.toggleAttribute('data-audible', on);
+      clip.link.toggleAttribute('data-audible', on);
+      if (on) clip.highlight.setAttribute('aria-current', 'true');
+      else clip.highlight.removeAttribute('aria-current');
+    }
+
+    function sync() {
+      const time = audio.currentTime;
+      active.progress.value = audio.ended ? active.end : time;
+      highlight(active, sounding && !audio.paused && !audio.ended && !audio.seeking && time >= active.start && time < active.end);
+    }
+
+    function tick() {
+      frame = 0;
+      sync();
+      if (sounding && !audio.paused && !audio.ended && !motion.matches) frame = requestAnimationFrame(tick);
+    }
+
+    function clock(on: boolean) {
+      sounding = on;
+      cancelAnimationFrame(frame);
+      tick();
+    }
+
+    function setSequence(on: boolean) {
+      inSequence = on;
+      sequenceButton.setAttribute('aria-pressed', String(on));
+    }
+
+    function stopPlayback() {
+      request++;
+      requested = false;
+      audio.pause();
+      clock(false);
+    }
+
+    function activate(clip: Clip, historyMode?: 'push' | 'replace') {
+      if (clip !== active) {
+        if (active.panel.contains(document.activeElement)) sequenceButton.focus({ preventScroll: true });
+        stopPlayback();
+        setSelection(active, false);
+        active = clip;
+        active.progress.value = 0;
+        audio.setAttribute('aria-labelledby', `${clip.panel.id}-audio-label`);
+        audio.src = clip.source;
+        setSelection(clip, true);
+        showTranscript(clip);
+      }
+      if (historyMode) {
+        const next = new URL(location.href);
+        next.searchParams.set('clip', clip.panel.id);
+        next.hash = clip.panel.id;
+        if (next.href !== location.href) {
+          if (historyMode === 'push') history.pushState(null, '', next);
+          else history.replaceState(null, '', next);
+        }
+      }
+    }
+
+    function playbackError() {
+      stopPlayback();
+      setSequence(false);
+      transcriptOpen = true;
+      showTranscript(active);
+      announce('error');
+    }
+
+    function playFromStart() {
+      const attempt = ++request;
+      if (audio.error) audio.load();
+      if (audio.currentTime !== active.start) audio.currentTime = active.start;
+      void audio.play().catch((error: unknown) => {
+        if (attempt === request && !(error instanceof DOMException && error.name === 'AbortError')) playbackError();
+      });
+    }
+
+    for (const clip of clips) {
+      if (clip.audio !== audio) {
+        clip.audio.pause();
+        clip.audio.hidden = true;
+      }
+      setSelection(clip, clip === active);
+      clip.progress.hidden = false;
+      clip.toggle.hidden = false;
+      clip.toggle.addEventListener('click', () => {
+        transcriptOpen = !transcriptOpen;
+        showTranscript(clip);
+      });
+      clip.link.addEventListener('click', event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setSequence(false);
+        activate(clip, 'push');
+        if (audio.paused) announce('selected', clip);
+      });
+    }
+
+    sequenceButton.addEventListener('click', () => {
+      if (inSequence) {
+        setSequence(false);
+        stopPlayback();
+        announce('paused', active);
+      } else {
+        setSequence(true);
+        activate(clips[0], 'push');
+        playFromStart();
+      }
+    });
+    transport.querySelector('[data-replay]')!.addEventListener('click', () => {
+      setSequence(false);
+      playFromStart();
+    });
+    transport.querySelector('[data-cue]')!.addEventListener('click', () => {
+      audio.currentTime = active.start;
+      sync();
+      if (audio.paused) announce('start', active);
+    });
+    speed.addEventListener('change', () => {
+      audio.defaultPlaybackRate = audio.playbackRate = Number(speed.value);
+    });
+    window.addEventListener('popstate', () => {
+      const clip = clipFromLocation();
+      if (clip === active) return;
+      setSequence(false);
+      activate(clip);
+      announce('selected', clip);
+    });
+
+    audio.addEventListener('play', () => {
+      if (audio.paused) return;
+      requested = true;
+      if (audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) announce('loading', active);
+    });
+    audio.addEventListener('playing', () => {
+      if (audio.paused) return;
+      clock(true);
+      announce('playing', active);
+    });
+    audio.addEventListener('waiting', () => {
+      clock(false);
+      if (requested && !audio.paused) announce('loading', active);
+    });
+    audio.addEventListener('pause', () => {
+      if (!requested || !audio.paused || audio.ended || audio.error) return;
+      requested = false;
+      clock(false);
+      announce('paused', active);
+    });
+    for (const type of ['timeupdate', 'seeking', 'seeked']) audio.addEventListener(type, sync);
+    audio.addEventListener('ended', () => {
+      requested = false;
+      clock(false);
+      const next = clips[clips.indexOf(active) + 1];
+      if (inSequence && next) {
+        activate(next, 'replace');
+        playFromStart();
+      } else if (inSequence) {
+        setSequence(false);
+        announce('complete');
+      } else {
+        announce('ended', active);
+      }
+    });
+    audio.addEventListener('error', () => {
+      if (audio.error) playbackError();
+    });
+    motion.addEventListener('change', () => clock(sounding));
+    transport.hidden = false;
+    if (audio.error) playbackError();
+    else announce(sounding ? 'playing' : requested ? 'loading' : 'selected', active);
+    clock(sounding);
+  }
+</script>
+
+<style>
+  .listening { padding-block:clamp(1.75rem,4vw,3.8rem) 1.8rem; }
+  .listening [hidden] { display:none !important; }
+  .reel { margin-block-end:1.15rem; }
+  .reel-label { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem 1.1rem; margin-block-end:.65rem; }
+  .reel-label > :last-child { color:var(--muted); font-size:.9rem; }
+  .reel-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.1rem),1fr)); gap:.45rem; list-style:none; padding:0; }
+  .reel-list li { min-inline-size:0; }
+  .reel-list a { display:flex; align-items:baseline; gap:.4rem .7rem; flex-wrap:wrap; min-block-size:48px; align-content:center; padding:.45rem .65rem; border:1px solid var(--rule); border-block-end:3px solid var(--rule); background:var(--cream); color:var(--green); text-decoration:none; }
+  .reel-list a > :last-child { font:550 1.23rem/1.1 var(--serif); overflow-wrap:anywhere; }
+  .reel-list .ordinal { font-size:.72rem; color:var(--muted); }
+  .reel-list a:hover { border-color:var(--green); }
+  .reel-list a[aria-current] { border-color:var(--green); background:var(--green); color:var(--paper); }
+  .reel-list a[aria-current] .ordinal { color:var(--paper); }
+  .reel-list a[data-audible] { border-block-end-color:var(--gold); }
+  .transport { display:grid; grid-template-columns:minmax(0,20rem) minmax(0,1fr); align-items:center; gap:.55rem 1.15rem; padding:clamp(.65rem,2vw,1.3rem); background:var(--deep); color:var(--paper); }
+  .transport-player { display:grid; min-inline-size:0; }
+  .native-audio { display:block; inline-size:100%; min-inline-size:0; max-inline-size:100%; }
+  .transcript-sheet .native-audio { max-inline-size:22rem; margin-block-start:.8rem; }
+  .transport-tools { margin:0; }
+  .transport-tools button { padding-inline:.65rem; }
+  .transport-tools :is(button:enabled:hover,button[aria-pressed='true']) { background:#f3d09e; color:var(--ink); border-color:#f3d09e; }
+  .transport-tools :focus-visible { outline-color:#ffd39d; }
+  .speed { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; font-size:.88rem; font-weight:650; }
+  .speed select { padding-inline:.45rem; }
+  .status { grid-column:1 / -1; min-block-size:1.5em; font-size:.9rem; }
+  .status bdi { color:#ffd39d; font-weight:700; }
+  .listening-panel { display:grid; grid-template-columns:minmax(0,1.6fr) minmax(15rem,1fr); border-block-end:1px solid var(--rule); align-items:stretch; scroll-margin-block-start:min(30vh,12rem); }
+  .listening-panel:not([hidden]) + .listening-panel { margin-block-start:1rem; }
+  .transcript-sheet { border-block-start:0; }
+  .slip-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem .8rem; border-block-end:1px solid var(--rule); }
+  .slip-header .kicker { line-height:1.6; display:flex; gap:.5em; }
+  .clip-link { color:var(--green); font-size:.82rem; display:inline-flex; align-items:center; min-block-size:44px; }
+  .transcript { margin-block-start:clamp(1rem,3vw,2.4rem); }
+  .transcript-label { color:var(--muted); font-size:.875rem; }
+  .transcript-sheet h2.specimen { margin-block:.16em .08em; font-size:clamp(2.4rem,7.2vw,6.8rem); line-height:1.1; text-align:start; }
+  .specimen span { box-decoration-break:clone; }
+  [data-audible] .specimen span { background:#f3d09e; text-decoration:underline .045em var(--clay); text-underline-offset:.13em; }
+  .gloss { display:flex; flex-wrap:wrap; gap:.12em .65em; align-items:baseline; }
+  .gloss > :first-child { color:var(--muted); font-weight:700; font-size:.78em; }
+  .timing { margin-block-start:1.35rem; }
+  .timing progress { display:block; appearance:none; inline-size:100%; block-size:.45rem; border:0; border-radius:1rem; background:var(--rule); color:var(--green); }
+  .timing progress::-webkit-progress-bar { background:var(--rule); border-radius:1rem; }
+  .timing progress::-webkit-progress-value { background:var(--green); border-radius:1rem; }
+  .timing progress::-moz-progress-bar { background:var(--green); border-radius:1rem; }
+  .timing .time-label { margin-block-start:.45rem; font-size:.78rem; color:var(--muted); }
+  .transcript-toggle { margin-block-start:.8rem; font-size:.86rem; }
+  .transcript-toggle:hover { border-color:var(--green); text-decoration:underline; }
+  .marginalia { align-self:center; padding:clamp(1rem,3vw,3rem); overflow-wrap:anywhere; }
+  .prompt { font:470 clamp(1.24rem,2vw,1.68rem)/1.35 var(--serif); margin-block:.4rem 1.1rem; }
+  .prompt:lang(ckb) { line-height:1.7; }
+  .clip-sources { padding:0; list-style:none; border-block-start:1px solid var(--rule); padding-block-start:.75rem; }
+  .clip-sources li + li { margin-block-start:.28rem; }
+  .provenance { padding-block-start:1.55rem; max-inline-size:88ch; }
+  .provenance h2 { font-size:clamp(1.35rem,2.2vw,1.8rem); margin-block-end:.5rem; color:var(--ink); }
+  .provenance p + p { margin-block-start:.55rem; }
+  @media (max-width:760px) {
+    .transport,.listening-panel { grid-template-columns:minmax(0,1fr); }
+    .marginalia { padding-inline:0; }
+  }
+  @media print {
+    .listening .listening-panel { display:grid !important; grid-template-columns:1fr 1fr; break-inside:avoid; margin-block-start:.8rem; }
+    .listening .transcript[hidden] { display:block !important; }
+    .transcript-sheet,.marginalia { margin:0; padding:0 .7rem .75rem; }
+    .transcript-sheet h2.specimen { font-size:2rem; }
+    [data-audible] .specimen span { background:none; text-decoration:none; }
+  }
+</style>

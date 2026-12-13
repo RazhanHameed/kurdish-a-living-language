@@ -1,0 +1,633 @@
+---
+import Icon from './Icon.astro';
+import { chapters } from '../data/handbook';
+import { byId, dossiers, words } from '../data/graph';
+import { edition } from '../data/reader';
+import { wordMeaning } from '../data/wordLabels';
+import { listCaution, listNotes } from '../data/usage';
+import { recordings } from '../data/recordings';
+import { timelineEras } from '../data/timeline';
+import { tr, type Dossier } from '../data/schema';
+import { claimLabels, sections, subjects } from '../data/sections';
+import { locales, stories, ui, url, worlds, type Lang, type Text } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = (path: string) => url(lang, path);
+const t = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const { entries, varieties, definitions } = edition(lang);
+const copy = {
+  query: t('Word, name or topic', 'Peyv, nav an mijar', 'وشە، ناو یان بابەت'),
+  hint: t('Search in Latin or Arabic script. Try qewl, Hawar or هەولێر.', 'Bi tîpên latînî an erebî bigere. Mînak: qewl, Hawar an هەولێر.', 'بە پیتی لاتینی یان عەرەبی بگەڕێ. بۆ نموونە: qewl، Hawar یان هەولێر.'),
+  kind: t('Entry type', 'Cureyê madeyê', 'جۆری بابەت'),
+  all: t('All entries', 'Hemû made', 'هەموو بابەتەکان'),
+  reset: t('Clear search', 'Lêgerînê paqij bike', 'گەڕان بسڕەوە'),
+  script: t('Search needs JavaScript. You can still browse the collection below.', 'Ji bo lêgerînê JavaScript pêwîst e. Tu dikarî li jêr li berhevokê binêrî.', 'گەڕان پێویستی بە جاڤاسکریپت هەیە. بەڵام دەتوانیت لە خوارەوە بە کۆکراوەکەدا بگەڕێیت.'),
+  featured: t('From the collection', 'Ji berhevokê', 'لە کۆکراوەکەوە'),
+  rooms: t('Exhibition rooms', 'Odeyên pêşangehê', 'ژوورەکانی پێشانگا'),
+  wordRoom: t('Compare forms across Northern and Central Kurdish, one meaning at a time.', 'Ji bo her wateyekê, awayên peyvan di kurdiya bakur û ya navendî de berawird bike.', 'بۆ هەر واتایەک، شێوەی وشەکان لە کوردیی باکوور و ناوەندیدا بەراورد بکە.'),
+  listenRoom: t('Hear five words and follow each sound through its spelling.', 'Guh bide pênc peyvan û di nivîsê de li pey dengên wan here.', 'گوێ لە پێنج وشە بگرە و لە نووسینەکەیاندا شوێن دەنگەکان بکەوە.'),
+  directory: t('Browse the collection', 'Li berhevokê binêre', 'گەڕان بە کۆکراوەکەدا'),
+  dossiers: t('Encyclopedia entries', 'Madeyên ansîklopediyê', 'بابەتەکانی ئینسایکڵۆپیدیا'),
+  results: t('Search results', 'Encamên lêgerînê', 'ئەنجامەکانی گەڕان'),
+  more: t('Show more results', 'Zêdetir encaman nîşan bide', 'ئەنجامی زیاتر پیشان بدە'),
+  count: t('Results: {total}', 'Encam: {total}', 'ئەنجام: {total}'),
+  partial: t('{shown} of {total} results shown', 'Ji {total} encaman {shown} tên nîşandan', '{shown} لە {total} ئەنجام پیشان دراون'),
+  empty: t('No matches. Try a shorter search or choose a different entry type.', 'Tiştek nehat dîtin. Bi peyveke kurtir bigere an cureyeke din hilbijêre.', 'هیچ ئەنجامێک نەدۆزرایەوە. بە وشەیەکی کورتتر بگەڕێ یان جۆرێکی تر هەڵبژێرە.'),
+};
+const kindNames = {
+  ...subjects,
+  comparison: t('Word comparisons', 'Berawirdkirina peyvan', 'بەراوردی وشەکان'),
+  guide: sections.guides.name,
+  recording: sections.listen.name,
+  event: t('Timeline','Dîrok','هێڵی کات'),
+  glossary: sections.glossary.name,
+  portrait: t('Variety portraits', 'Nasandina cureyên zimanî', 'ناساندنی شێوەکانی زمان'),
+  world: ui[lang].worlds,
+  story: ui[lang].stories,
+} satisfies Record<string, Text | string>;
+type Kind = keyof typeof kindNames;
+const kinds = Object.keys(kindNames) as Kind[];
+const kindLabel = (kind: Kind) => {
+  const label = kindNames[kind];
+  return typeof label === 'string' ? label : label[lang];
+};
+const matchLabels = {
+  alias: t('Also indexed as', 'Navê din', 'ناوی تری تۆمارکراو'),
+  author: t('Author', 'Nivîskar', 'نووسەر'),
+  chapter: t('Chapter title', 'Sernavê beşê', 'ناونیشانی بەش'),
+  keyword: t('Search term', 'Peyva lêgerînê', 'کلیلەوشە'),
+  form: t('Form in the list', 'Forma di lîsteyê de', 'شێوەی ناو لیستەکە'),
+  latin: t('Latin transcription', 'Transkrîpsiyona latînî', 'گواستنەوە بە پیتی لاتینی'),
+  meaning: t('Meaning', 'Wate', 'واتا'),
+  original: t('Original term', 'Têgeha resen', 'زاراوەی سەرەکی'),
+  text: t('In the text', 'Di deqê de', 'لە دەقەکەدا'),
+};
+const label = (value: string, language?: string) => ({ value, language });
+const field = (value: string, reason: string, language?: string, show = false, anchor?: string) =>
+  ({ ...label(value, language), reason, show, anchor });
+const dossierPath = (d: Dossier) => h(`/encyclopedia/${d.id}/`);
+const featureArt: Readonly<Record<string, string>> = {
+  qewl: `${import.meta.env.BASE_URL}voice.svg`,
+  hawar: `${import.meta.env.BASE_URL}print.svg`,
+  'mem-u-zin': `${import.meta.env.BASE_URL}water.svg`,
+};
+const featured = Object.keys(featureArt).map(id => byId.get(id))
+  .filter((d): d is Dossier => d !== undefined);
+const featuredSet = new Set(featured);
+const collator = new Intl.Collator(lang);
+const dossierOrder = [...featured, ...dossiers.filter(d => !featuredSet.has(d))
+  .sort((a, b) => collator.compare(a.title[lang], b.title[lang]))];
+const directory = (Object.keys(subjects) as Dossier['kind'][]).map(kind => ({
+  kind, records: dossierOrder.filter(d => d.kind === kind),
+})).filter(group => group.records.length);
+const localTitle = (value: string) => label(value, lang);
+const rows = [
+  ...dossierOrder.map(d => ({
+    kind: d.kind, href: dossierPath(d), title: localTitle(d.title[lang]), notes: [],
+    fields: [
+      ...d.aliases.map(alias => field(alias, matchLabels.alias, undefined, true)),
+      ...Object.entries(d.title).filter(([l, value]) => l !== lang && value !== d.title[lang])
+        .map(([l, value]) => field(value, matchLabels.alias, l, true)),
+      field(d.intro[lang], matchLabels.text, lang),
+      ...d.claims.map(c => field(c.text[lang], claimLabels[c.kind][lang], lang, false, `#claim-${c.id}`)),
+    ],
+  })),
+  ...entries.map(g => ({
+    kind: 'guide', href: h(`/library/${g.id}/`), title: localTitle(g.question), notes: [label(g.author)],
+    fields: [field(g.title, matchLabels.chapter, lang, true),
+      ...(g.title === chapters[g.id - 1].title ? [] : [field(chapters[g.id - 1].title, matchLabels.chapter, 'en', true)]),
+      field(g.author, matchLabels.author),
+      ...g.keywords.map(value => field(value, matchLabels.keyword, undefined, true)),
+      field(g.answer, matchLabels.text, lang, false, '#answer'),
+      field(g.example, matchLabels.text, lang, false, '#example'),
+      field(g.limit, matchLabels.text, lang, false, '#limit'),
+    ],
+  })),
+  ...varieties.map(p => ({
+    kind: 'portrait', href: h(`/portraits/${p.id}/`), title: localTitle(p.name), notes: [],
+    fields: [...p.labels.map(value => field(value, matchLabels.alias, undefined, true)), field(p.region, matchLabels.text, lang)],
+  })),
+  ...definitions.map(d => ({
+    kind: 'glossary', href: h(`/glossary/#${d.id}`), title: localTitle(d.term), notes: [],
+    fields: [
+      ...(d.term === d.original ? [] : [field(d.original, matchLabels.original, 'en', true)]),
+      field(d.definition, matchLabels.text, lang),
+    ],
+  })),
+  ...worlds.map(w => ({
+    kind: 'world', href: h(`/worlds/${w.id}/`), title: localTitle(w.title[lang]), notes: [],
+    fields: Object.entries(w.title).filter(([l]) => l !== lang).map(([l, value]) => field(value, matchLabels.alias, l, true)),
+  })),
+  ...stories.map(s => ({
+    kind: 'story', href: h(`/stories/${s.id}/`), title: localTitle(s.title[lang]), notes: [],
+    fields: Object.entries(s.title).filter(([l]) => l !== lang).map(([l, value]) => field(value, matchLabels.alias, l, true)),
+  })),
+  ...timelineEras.flatMap(era=>era.stops.map(event=>({
+    kind:'event', href:h(`/worlds/history/#timeline-${event.id}`), title:localTitle(event.title[lang]),
+    notes:[localTitle(typeof event.year==='string'?event.year:event.year[lang]),localTitle(event.place[lang])],
+    fields:[field(typeof event.year==='string'?event.year:event.year[lang],matchLabels.keyword),
+      field(event.place[lang],matchLabels.keyword),field(event.observation[lang],matchLabels.text,lang)],
+  }))),
+  ...recordings.map(r => ({
+    kind:'recording', href:h(`/listen/?clip=${r.id}`), title:label(r.transcript,'ku'), notes:[localTitle(r.cues[0].text[lang])],
+    fields:Object.entries(r.cues[0].text).map(([l,value])=>field(value,matchLabels.meaning,l,true)),
+  })),
+  ...words.map(row => ({
+    kind: 'comparison', href: h(`/words/${row.id}/`),
+    title: localTitle(wordMeaning(row,lang)),
+    notes: listNotes[row.id] ? [localTitle(listCaution[lang])] : [label(row.kmr[0], 'kmr'), label(row.ckb[0], 'ckb')].filter(note => note.language !== lang),
+    fields: [
+      ...row.kmr.map(value => field(value, matchLabels.form, 'kmr', true)),
+      ...row.ckb.map(value => field(value, matchLabels.form, 'ckb', true)),
+      ...row.latin.map(value => field(value, matchLabels.latin, 'ckb-Latn', true)),
+      ...row.readings.flatMap(r=>[...r.ipa,...(r.origin?[r.origin.form]:[])].map(value=>field(value,matchLabels.form,undefined,true))),
+      ...locales.filter(l=>l!==lang).map(l=>field(wordMeaning(row,l),matchLabels.meaning,l,true)),
+      ...(wordMeaning(row,'en') === row.gloss ? [] : [field(row.gloss, matchLabels.meaning, 'en', true)]),
+    ],
+  })),
+];
+const rooms = [[sections.words, copy.wordRoom], [sections.listen, copy.listenRoom]] as const;
+const index = JSON.stringify({ rows, labels: Object.fromEntries(kinds.map(kind => [kind, kindLabel(kind)])), copy: {
+  count: copy.count, partial: copy.partial, empty: copy.empty,
+} }).replace(/</g, '\\u003c');
+---
+<div class="concordance" data-concordance>
+  <form class="search-sheet no-print" role="search" aria-label={ui[lang].search} action={h('/encyclopedia/')} method="get" hidden>
+    <div class="search-fields">
+      <div class="search-field">
+        <label for="search">{copy.query}</label>
+        <div class="query-control">
+          <div class="query-input">
+            <Icon name="search" size={19} />
+            <input id="search" name="q" type="search" dir="auto" aria-describedby="concordance-hint" spellcheck="false" />
+          </div>
+          <button type="submit">{ui[lang].search}</button>
+        </div>
+      </div>
+      <div class="search-field">
+        <label for="concordance-kind">{copy.kind}</label>
+        <select id="concordance-kind" name="kind">
+          <option value="">{copy.all}</option>
+          {kinds.filter(kind => rows.some(row => row.kind === kind)).map(kind => <option value={kind}>{kindLabel(kind)}</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="search-foot">
+      <p id="concordance-hint" class="field-source">{copy.hint.split(/(qewl|Hawar|هەولێر)/g).map((part, i) => i % 2 ? <bdi>{part}</bdi> : part)}</p>
+      <button class="clear" type="reset">{copy.reset}</button>
+    </div>
+  </form>
+  <noscript><p class="field-source no-print">{copy.script}</p></noscript>
+
+  <section class="result-shelf" aria-labelledby="concordance-results" data-results hidden>
+    <div class="result-head">
+      <h2 id="concordance-results">{copy.results}</h2>
+      <p class="field-source" data-count></p>
+    </div>
+    <ul class="result-list" data-list role="list" hidden></ul>
+    <button class="more-results no-print" type="button" data-more hidden>{copy.more}</button>
+  </section>
+  <p class="sr-only" role="status" data-status></p>
+  <template data-result>
+    <li class="result">
+      <p class="kicker" data-kind></p>
+      <h3><a data-link><bdi data-title></bdi><Icon name="arrow" size={17} /></a></h3>
+      <p class="field-source" data-notes hidden><bdi></bdi><span aria-hidden="true"> · </span><bdi></bdi></p>
+      <p class="field-source" data-match hidden><span data-reason></span><bdi data-value></bdi></p>
+    </li>
+  </template>
+
+  <div data-discovery>
+    {featured.length > 0 && <section class="collection" aria-labelledby="concordance-featured">
+      <h2 id="concordance-featured">{copy.featured}</h2>
+      <div class="feature-spread">
+        {featured.map(d => <article class="feature" data-entry={d.id}>
+          <div class="feature-picture">
+            <img src={featureArt[d.id]} alt="" width="720" height="416" decoding="async" />
+          </div>
+          <div class="feature-copy">
+            <p class="kicker">{kindLabel(d.kind)}</p>
+            <h3><a href={dossierPath(d)}><bdi>{d.title[lang]}</bdi><Icon name="arrow" /></a></h3>
+            <p>{d.intro[lang]}</p>
+          </div>
+        </article>)}
+      </div>
+    </section>}
+    <section class="room-shelf" aria-labelledby="concordance-rooms">
+      <h2 id="concordance-rooms">{copy.rooms}</h2>
+      <div class="room-spread">
+        {rooms.map(([room, description]) => <article class="room">
+          <h3><a href={h(room.path)}>{room.name[lang]} <Icon name="arrow" /></a></h3>
+          <p>{description}</p>
+        </article>)}
+      </div>
+    </section>
+  </div>
+
+  <section class="directory" aria-labelledby="concordance-directory">
+    <h2 id="concordance-directory">{copy.directory}</h2>
+    <div class="directory-spread">
+      {directory.length > 0 && <div class="directory-dossiers">
+        <h3>{copy.dossiers}</h3>
+        {directory.map(({kind, records}) => <details>
+          <summary>{kindLabel(kind)}</summary>
+          <ul class="index-links" role="list">
+            {records.map(d => <li><a href={dossierPath(d)}><bdi>{d.title[lang]}</bdi></a></li>)}
+          </ul>
+        </details>)}
+      </div>}
+      <div class="directory-entry">
+        <h3>{ui[lang].worlds}</h3>
+        <ul class="index-links" role="list">
+          {worlds.map(w => <li><a href={h(`/worlds/${w.id}/`)}>{w.title[lang]}</a></li>)}
+        </ul>
+        <h3>{ui[lang].stories}</h3>
+        <ul class="index-links" role="list">
+          {stories.map(s => <li><a href={h(`/stories/${s.id}/`)}>{s.title[lang]}</a></li>)}
+        </ul>
+      </div>
+      <div class="directory-entry">
+        <h3>{kindLabel('portrait')}</h3>
+        <ul class="index-links" role="list">
+          {varieties.map(p => <li><a href={h(`/portraits/${p.id}/`)}><bdi>{p.name}</bdi></a></li>)}
+        </ul>
+        <p class="library-links"><a href={h(sections.guides.path)}>{sections.guides.name[lang]}</a><a href={h(sections.glossary.path)}>{sections.glossary.name[lang]}</a></p>
+      </div>
+    </div>
+  </section>
+  <script type="application/json" data-index is:inline set:html={index}></script>
+</div>
+
+<script>
+  type Label = { value: string; language?: string };
+  type Field = Label & { reason: string; show: boolean; anchor?: string };
+  type Row = { kind: string; href: string; title: Label; notes: Label[]; fields: Field[] };
+  type Payload = { rows: Row[]; labels: Record<string, string>; copy: Record<'count' | 'partial' | 'empty', string> };
+
+  const root = document.querySelector<HTMLElement>('[data-concordance]')!;
+  const form = root.querySelector<HTMLFormElement>('form')!;
+  const query = form.querySelector<HTMLInputElement>('#search')!;
+  const kind = form.querySelector<HTMLSelectElement>('select')!;
+  const results = root.querySelector<HTMLElement>('[data-results]')!;
+  const discovery = root.querySelector<HTMLElement>('[data-discovery]')!;
+  const count = root.querySelector<HTMLElement>('[data-count]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const list = root.querySelector<HTMLUListElement>('[data-list]')!;
+  const template = root.querySelector<HTMLTemplateElement>('[data-result]')!;
+  const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+  const { rows, labels, copy } = JSON.parse(root.querySelector('[data-index]')!.textContent!) as Payload;
+  const lang = document.documentElement.lang;
+  const format = new Intl.NumberFormat(lang, lang === 'ckb' ? { numberingSystem: 'arabext' } : undefined);
+  const pageSize = 16;
+
+  const tokenize = (value: string) => value.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  function keys(value: string) {
+    const literal = value.normalize('NFC').toLowerCase().trim().replace(/\s+/gu, ' ');
+    // Search keys only. Keep the published spelling, script and punctuation intact.
+    const variant = literal.normalize('NFKC').normalize('NFD')
+      .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+      .normalize('NFC')
+      .replace(/[\u061c\u0640\u064b-\u0652\u0670\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069]/gu, '')
+      .replace(/ك/g, 'ک').replace(/[يى]/g, 'ی').replace(/[ہھ]/g, 'ه');
+    const loose = variant.replace(/[هەة]/g, 'ە').replace(/ڕ/g, 'ر').replace(/ڵ/g, 'ل')
+      .replace(/ۆ/g, 'و').replace(/ێ/g, 'ی').replace(/[أإآٱ]/g, 'ا');
+    return { literal, phrases: [tokenize(literal), tokenize(variant), tokenize(loose)] };
+  }
+  type Keys = ReturnType<typeof keys>;
+  type Indexed = { row: Row; title: Keys; fields: { field: Field; key: Keys }[] };
+  type Hit = { row: Row; score: number; field?: Field };
+  let indexed: Indexed[] | undefined;
+  let hits: Hit[] = [];
+  let shown = 0;
+
+  // Prefer complete matches; use prefixes for typing and the looser keys for spelling variants.
+  function phraseMatch(value: string, phrase: string) {
+    let prefix = false;
+    for (let i = value.indexOf(phrase); i !== -1; i = value.indexOf(phrase, i + 1)) {
+      if (i !== 0 && value[i - 1] !== ' ') continue;
+      const end = i + phrase.length;
+      if (end === value.length || value[end] === ' ') return 2;
+      prefix = true;
+    }
+    return prefix ? 1 : 0;
+  }
+  function rank(key: Keys, needle: Keys, primary: boolean) {
+    const fieldPenalty = Number(!primary);
+    if (key.literal === needle.literal) return fieldPenalty;
+    let prefix = Infinity;
+    for (let tier = 0; tier < needle.phrases.length; tier++) {
+      const phrase = needle.phrases[tier];
+      if (!phrase) continue;
+      const value = key.phrases[tier];
+      const base = 2 + tier * 4 + fieldPenalty;
+      if (value === phrase) return base;
+      const match = phraseMatch(value, phrase);
+      if (match === 2) return base + 2;
+      if (match === 1 && prefix === Infinity) prefix = 14 + tier * 2 + fieldPenalty;
+    }
+    return prefix;
+  }
+  function find(value: string, filter: string): Hit[] {
+    if (!value) return rows.filter(row => !filter || row.kind === filter).map(row => ({ row, score: 0 }));
+    const needle = keys(value);
+    const terms = needle.phrases[2].split(' ').filter(Boolean);
+    indexed ??= rows.map(row => ({ row, title: keys(row.title.value), fields: row.fields.map(field => ({ field, key: keys(field.value) })) }));
+    const matches: Hit[] = [];
+    for (const { row, title, fields } of indexed) {
+      if (filter && row.kind !== filter) continue;
+      let score = rank(title, needle, true);
+      let matched: Field | undefined;
+      if (score !== 0) for (const { field, key } of fields) {
+        const candidate = rank(key, needle, false);
+        if (candidate < score) {
+          score = candidate;
+          matched = field;
+        }
+        if (score === 1) break;
+      }
+      if (score === Infinity && terms.length > 1 && terms.every(term =>
+        phraseMatch(title.phrases[2], term) || fields.some(({ key }) => phraseMatch(key.phrases[2], term)))) score = 20;
+      if (score < Infinity) matches.push({ row, score, field: matched });
+    }
+    return matches.sort((a, b) => a.score - b.score);
+  }
+
+  function writeLabel(node: HTMLElement, label: Label) {
+    node.textContent = label.value;
+    if (label.language) node.lang = label.language;
+  }
+  function appendPage(moveFocus: boolean) {
+    const batch = document.createDocumentFragment();
+    const end = Math.min(shown + pageSize, hits.length);
+    for (; shown < end; shown++) {
+      const { row, field } = hits[shown];
+      const item = template.content.cloneNode(true) as DocumentFragment;
+      const link = item.querySelector<HTMLAnchorElement>('[data-link]')!;
+      link.href = row.href + (field?.anchor ?? '');
+      writeLabel(link.querySelector('bdi')!, row.title);
+      item.querySelector('[data-kind]')!.textContent = labels[row.kind];
+      if (row.notes.length) {
+        const notes = item.querySelector<HTMLElement>('[data-notes]')!;
+        const tags = notes.querySelectorAll('bdi');
+        row.notes.forEach((note, i) => writeLabel(tags[i], note));
+        if (row.notes.length === 1) notes.querySelector('span')!.hidden = true;
+        notes.hidden = false;
+      }
+      if (field) {
+        const match = item.querySelector<HTMLElement>('[data-match]')!;
+        match.querySelector('[data-reason]')!.textContent = field.reason + (field.show ? ': ' : '');
+        if (field.show) writeLabel(match.querySelector('bdi')!, field);
+        match.hidden = false;
+      }
+      batch.append(item);
+    }
+    const first = batch.querySelector('a');
+    list.append(batch);
+    if (moveFocus) first?.focus();
+    more.hidden = shown >= hits.length;
+    list.hidden = !hits.length;
+    count.textContent = !hits.length ? copy.empty : (more.hidden ? copy.count : copy.partial)
+      .replace('{total}', format.format(hits.length)).replace('{shown}', format.format(shown));
+    status.textContent = count.textContent;
+  }
+
+  let renderedQuery: string | undefined;
+  let renderedKind: string | undefined;
+  function render() {
+    const value = query.value.trim();
+    const filter = kind.value;
+    if (value === renderedQuery && filter === renderedKind) return;
+    renderedQuery = value;
+    renderedKind = filter;
+    const active = Boolean(value || filter);
+    results.hidden = !active;
+    discovery.hidden = active;
+    list.replaceChildren();
+    shown = 0;
+    if (!active) {
+      hits = [];
+      status.textContent = '';
+      return;
+    }
+    hits = find(value, filter);
+    appendPage(false);
+  }
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get('q') ?? '';
+    kind.value = params.get('kind') ?? '';
+    if (kind.selectedIndex < 0) kind.selectedIndex = 0;
+    render();
+  }
+  function save() {
+    const next = new URL(location.href);
+    for (const { name, value } of [query, kind]) {
+      const clean = value.trim();
+      if (clean) next.searchParams.set(name, clean);
+      else next.searchParams.delete(name);
+    }
+    if (next.href !== location.href) history.replaceState(history.state, '', next);
+    render();
+  }
+  function focusSearch() {
+    if (location.hash === '#search') query.focus();
+  }
+  form.hidden = false;
+  restore();
+  focusSearch();
+  window.addEventListener('popstate', restore);
+  window.addEventListener('hashchange', focusSearch);
+  query.addEventListener('input', event => { if (!(event as InputEvent).isComposing) save(); });
+  query.addEventListener('compositionend', save);
+  kind.addEventListener('change', save);
+  form.addEventListener('submit', event => { event.preventDefault(); save(); });
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    query.value = kind.value = '';
+    save();
+    query.focus();
+  });
+  more.addEventListener('click', () => appendPage(true));
+</script>
+
+<style>
+  .concordance {padding-block:clamp(1.4rem,3vw,2.5rem) 1rem;overflow-wrap:anywhere}
+  .concordance [hidden] {display:none}
+  .concordance h2 {font-size:clamp(1.9rem,3.6vw,3.15rem);text-align:start;text-wrap:pretty}
+  .concordance a {color:var(--green)}
+  .concordance a:hover {color:var(--clay)}
+
+  .search-sheet {
+    padding:clamp(.85rem,2.35vw,1.55rem);
+    margin-block-end:clamp(2rem,4.5vw,3.65rem);
+    background:var(--cream);
+    border-radius:10px;
+  }
+  .search-fields {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(11rem,17rem);
+    gap:.8rem clamp(.8rem,2vw,1.4rem);
+    align-items:end;
+  }
+  .search-field {display:grid;gap:.3rem;min-inline-size:0}
+  .search-field label {font-weight:750;font-size:.94rem}
+  .query-control,.query-input {display:flex;align-items:stretch;min-inline-size:0}
+  .query-input {
+    flex:1;
+    align-items:center;
+    padding-inline-start:.7rem;
+    color:var(--muted);
+    background:var(--paper);
+    border:1px solid var(--muted);
+    border-inline-end:0;
+    border-start-start-radius:8px;
+    border-end-start-radius:8px;
+  }
+  .query-input :global(svg) {flex:none}
+  .query-input input {
+    flex:1;
+    align-self:stretch;
+    inline-size:100%;
+    min-inline-size:0;
+    min-block-size:46px;
+    padding:.3rem .6rem;
+    color:var(--ink);
+    background:transparent;
+    border:0;
+    scroll-margin-block-start:calc(78px + 1.5rem);
+  }
+  .query-input input:focus-visible {outline-offset:-3px}
+  .search-field select,.query-control button,.more-results {
+    min-block-size:48px;
+    font-weight:750;
+    padding:.4rem clamp(.65rem,1.4vw,1rem);
+  }
+  .query-control button {
+    border-start-end-radius:8px;
+    border-end-end-radius:8px;
+    color:var(--paper);
+    background:var(--green);
+  }
+  .query-control button:hover {background:var(--deep)}
+  .search-field select {
+    inline-size:100%;
+    min-inline-size:0;
+    border:1px solid var(--muted);
+    border-radius:8px;
+    background:var(--paper);
+    color:var(--ink);
+    padding-inline-end:1.5rem;
+  }
+  .search-foot {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1.5rem;margin-block-start:.3rem}
+  .search-foot p {flex:1 1 16rem;padding-block:.35rem}
+  .search-foot bdi {color:var(--ink);font-weight:700}
+  .clear {min-block-size:44px;color:var(--green);font-weight:750;text-decoration:underline;text-underline-offset:.23em}
+  .clear:hover {color:var(--clay)}
+
+  .collection,.room-shelf,.result-shelf {margin-block-end:clamp(2.5rem,5vw,4.75rem)}
+  .collection h2,.room-shelf h2 {
+    display:flex;
+    align-items:center;
+    gap:clamp(.8rem,2.5vw,2rem);
+    margin-block-end:clamp(.9rem,2vw,1.5rem);
+  }
+  .collection h2::after,.room-shelf h2::after {
+    content:"";
+    block-size:1px;
+    flex:1 0 1rem;
+    background:var(--rule);
+  }
+  .feature-spread,.room-spread {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,2.3vw,1.8rem)}
+  .feature {
+    display:grid;
+    grid-template-rows:auto 1fr;
+    overflow:clip;
+    background:var(--cream);
+    border-radius:10px;
+  }
+  .feature:first-child {grid-column:1/-1;color:var(--paper);background:var(--deep)}
+  .feature-picture {position:relative;min-inline-size:0;aspect-ratio:2}
+  .feature-picture img {position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:cover}
+  [data-entry="qewl"] img {object-position:55% 42%}
+  [data-entry="hawar"] img {object-position:55% 60%}
+  [data-entry="mem-u-zin"] img {object-position:58% 42%}
+  .feature-copy {padding:clamp(1rem,2.25vw,1.8rem);min-inline-size:0}
+  .feature:first-child .feature-copy {padding:clamp(1.15rem,2.8vw,2.35rem)}
+  .feature h3,.room h3,.result h3 {text-align:start;text-wrap:pretty}
+  .feature h3 {margin-block:.25rem .55rem;font-size:clamp(1.8rem,3vw,2.55rem)}
+  .feature:first-child h3 {font-size:clamp(2.35rem,4.9vw,4.45rem)}
+  .feature h3 a,.room h3 a,.result h3 a {
+    display:inline-flex;
+    align-items:center;
+    gap:.65rem;
+    color:var(--deep);
+    text-underline-offset:.15em;
+  }
+  .feature h3 a :global(svg),.room h3 a :global(svg),.result h3 a :global(svg) {flex:none}
+  .feature:first-child .kicker,.feature:first-child a:hover {color:var(--sun,#ffce75)}
+  .feature:first-child a {color:inherit}
+  .feature:first-child a:focus-visible {outline-color:var(--sun,#ffce75)}
+  .feature p:not(.kicker),.room p {max-inline-size:58ch;text-wrap:pretty}
+  .room {padding-block:.8rem 1.05rem;border-block:1px solid var(--rule)}
+  .room h3 {margin-block:0 .35rem}
+
+  .result-shelf {max-inline-size:64rem}
+  .result-head {display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.45rem 2rem;margin-block-end:1rem}
+  .result-list {list-style:none;padding:0;border-block-start:1px solid var(--rule)}
+  .result {padding-block:1rem 1.15rem;border-block-end:1px solid var(--rule)}
+  .result h3 {margin-block:.15rem .22rem;font-size:clamp(1.55rem,2.5vw,2.25rem)}
+  .result [data-match] {margin-block-start:.16rem}
+  .result [data-reason] {font-weight:750}
+  .result [data-value] {color:var(--ink)}
+  .more-results {margin-block-start:1.15rem;color:var(--green);border:1px solid var(--muted);border-radius:8px}
+  .more-results:hover {color:var(--paper);background:var(--green);border-color:var(--green)}
+
+  .directory {border-block-start:1px solid var(--rule);padding-block:clamp(1.5rem,3.4vw,3rem)}
+  .directory-spread {
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr));
+    gap:1.5rem clamp(1.25rem,4vw,3.5rem);
+    margin-block-start:1.3rem;
+  }
+  .directory h3 {margin-block:.35rem .45rem;text-wrap:pretty}
+  .directory details {border-block-end:1px solid var(--rule)}
+  .directory summary {padding-block:.62rem;min-block-size:44px;font-weight:700;color:var(--green)}
+  .directory summary:hover {color:var(--clay)}
+  .index-links {list-style:none;padding-inline-start:0;margin-block:.15rem .9rem}
+  .index-links a,.library-links a {display:inline-block;padding-block:.28rem;min-block-size:32px}
+  details .index-links {padding-inline-start:1rem}
+  .library-links {display:grid;justify-items:start;font-weight:700}
+  @media (min-width:42rem) and (max-width:64.99rem) {
+    .feature:first-child {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto;align-items:stretch}
+    .feature:first-child .feature-picture {aspect-ratio:auto}
+    .feature:first-child .feature-copy {align-self:center}
+  }
+  @media (min-width:65rem) {
+    .feature-spread {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+    .feature:first-child {grid-column:1;grid-row:span 2;grid-template-rows:minmax(0,1fr) auto}
+    .feature:first-child .feature-picture {aspect-ratio:auto;min-block-size:clamp(14rem,22vw,21rem)}
+    .feature:not(:first-child) {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);grid-template-rows:1fr}
+    .feature:not(:first-child) .feature-picture {grid-column:2;grid-row:1;aspect-ratio:auto}
+    .feature:not(:first-child) .feature-copy {grid-column:1;grid-row:1;align-self:center}
+  }
+  @media (max-width:760px) {
+    .directory-spread {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .directory-dossiers {grid-column:1/-1}
+  }
+  @media (max-width:620px) {
+    .search-fields {grid-template-columns:minmax(0,1fr)}
+  }
+  @media (max-width:520px) {
+    .directory-spread,.feature-spread,.room-spread {grid-template-columns:minmax(0,1fr)}
+  }
+  @media print {
+    .concordance [hidden] {display:none!important}
+    .feature-spread,.room-spread,.directory-spread,.feature {display:block}
+    .feature-picture {display:none}
+    .feature,.feature:first-child,.feature:first-child :is(a,.kicker) {background:transparent;color:inherit}
+    .feature-copy,.feature:first-child .feature-copy {padding:0 0 .8rem}
+    .feature,.room,.result {break-inside:avoid}
+    .directory details::details-content {content-visibility:visible}
+  }
+</style>

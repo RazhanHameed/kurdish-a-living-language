@@ -1,0 +1,620 @@
+---
+import region from '../data/region.json';
+import { tr } from '../data/schema';
+import { url, type Lang, type Text } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const numbers = new Intl.NumberFormat(lang);
+const title = t('Places and their sources', 'Cih û çavkaniyên wan', 'شوێنەکان و سەرچاوەکانیان');
+const kinds = {
+  words: tr('Word-list sample', 'Nimûneya lîsteya peyvan', 'نموونەی لیستی وشەکان'),
+  contact: tr('Language-contact sample', 'Nimûneya têkiliya zimanan', 'نموونەی پەیوەندیی زمانەکان'),
+  print: tr('Print history', 'Dîroka çapê', 'مێژووی چاپ'),
+  radio: tr('Broadcast history', 'Dîroka weşana radyoyê', 'مێژووی پەخشی ڕادیۆ'),
+  school: tr('Teaching history', 'Dîroka hînkirinê', 'مێژووی فێرکردن'),
+  meeting: tr('Debate on standardization', 'Gotûbêja li ser standardkirinê', 'گفتوگۆی ستانداردکردن'),
+};
+const countries = {
+  TUR: tr('Turkey', 'Tirkiye', 'تورکیا'), SYR: tr('Syria', 'Sûriye', 'سووریا'),
+  IRQ: tr('Iraq', 'Iraq', 'عێراق'), IRN: tr('Iran', 'Îran', 'ئێران'), ARM: tr('Armenia', 'Ermenistan', 'ئەرمەنستان'),
+};
+interface Place {
+  id: string;
+  name: Text;
+  country: keyof typeof countries;
+  coords: [longitude: number, latitude: number];
+  label: [x: number, y: number];
+  west?: boolean;
+  kind: keyof typeof kinds;
+  note: Text;
+  source: [author: string, chapter: number, pages: string];
+  gazetteer: number | string;
+  specimen?: [form: string, gloss: Text];
+  work?: Text;
+}
+const water = tr('water', 'av', 'ئاو');
+const places: Place[] = [
+  {
+    id: 'damascus', name: tr('Damascus', 'Şam', 'دیمەشق'), country: 'SYR', coords: [36.291, 33.510], label: [150, 508], kind: 'print',
+    note: tr('The journal began publication here in 1932 using both Arabic and Latin characters. From issue 24 it used Latin characters alone. The pin locates the city of publication, not the distribution of its readers.', 'Kovar li vir di 1932an de dest bi weşanê kir û tîpên erebî û latînî bi kar anîn. Ji jimara 24an û pê ve tenê tîpên latînî bi kar anî. Nîşan bajarê weşanê dide, ne cihên ku xwendevan li wan bûn.', 'گۆڤارەکە لێرە لە ١٩٣٢دا دەستی بە دەرچوون کرد، بە هەردوو پیتی عەرەبی و لاتینی. لە ژمارە ٢٤ەوە تەنها پیتی لاتینیی بەکار هێنا. نیشانەکە شاری بڵاوکردنەوە پیشان دەدات، نەک شوێنی خوێنەران.'),
+    source: ['Akin', 16, '469'], gazetteer: 'https://www.geonames.org/SY/largest-cities-in-syria.html', work: tr('Hawar', 'Hawar', 'هاوار'),
+  },
+  {
+    id: 'diyarbakir', name: tr('Diyarbakır', 'Amed', 'ئامەد'), country: 'TUR', coords: [40.217, 37.914], label: [265, 211], west: true, kind: 'meeting',
+    note: tr('An international conference on Kurdish took place here in March 2012. The chapter reports no clear agreement on a standard. The word list headed “Diyarbakir” in chapter 2 instead draws on a speaker from the Bismil district.', 'Di adara 2012an de konferanseke navneteweyî li ser kurdî li vir hat lidarxistin. Li gorî beşê, li ser standardekê lihevkirineke zelal derneket. Lîsteya peyvan a bi sernavê «Diyarbakir» di beşa 2yan de ji axêverekî navçeya Bismilê hatiye girtin.', 'لە ئاداری ٢٠١٢دا کۆنگرەیەکی نێودەوڵەتی دەربارەی کوردی لێرە بەڕێوە چوو. بەپێی بەشەکە، هیچ ڕێککەوتنێکی ڕوون لەسەر ستانداردێک نەبوو. بەڵام لیستی وشەکان بە ناونیشانی «\u2068Diyarbakir\u2069» لە بەشی ٢ وشەکانی لە ئاخێوەرێکی ناوچەی بسمل وەرگرتووە.'),
+    source: ['Leezenberg', 17, '490'], gazetteer: 316541,
+  },
+  {
+    id: 'bismil', name: tr('Bismil', 'Bismil', 'بسمل'), country: 'TUR', coords: [40.663, 37.848], label: [359, 203], kind: 'words',
+    note: tr('The “Diyarbakir” column in the Northern Kurdish word list comes from one speaker from the Bismil district. The pin uses the town as a reference for that district. It is not a recording location.', 'Stûna «Diyarbakir» di lîsteya peyvên kurdiya bakur de ji axêverekî navçeya Bismilê hatiye girtin. Nîşan bajarok ji bo nîşandana navçeyê bi kar tîne; ew cihê tomarkirinê nîne.', 'وشەکانی ستوونی «\u2068Diyarbakir\u2069» لە لیستی کوردیی باکوور لە یەک ئاخێوەری ناوچەی بسمل وەرگیراون. خاڵەکە شارۆچکەکە وەک ئاماژەیەک بۆ ناوچەکە بەکار دەهێنێت؛ شوێنی تۆمارکردن نییە.'),
+    source: ['Öpengin & Haig', 2, '40–42'], gazetteer: 'https://mapcarta.com/13225328', specimen: ['av', water],
+  },
+  {
+    id: 'qamishli', name: tr('Qamishli', 'Qamişlo', 'قامشلۆ'), country: 'SYR', coords: [41.231, 37.052], label: [301, 291], west: true, kind: 'contact',
+    note: tr('Sample K033 shows how an Arabic expression for a time interval appears in Northern Kurdish. The same expression is also cited from Doda.', 'Nimûneya K033 nîşan dide ku îfadeyeke erebî ya ji bo navbereke demê çawa di kurdiya bakur de tê bikaranîn. Ew îfade di nimûneya Dodayê de jî hatiye dayîn.', 'نموونەی \u2066K033\u2069 پیشان دەدات دەربڕینێکی عەرەبی بۆ ماوەیەکی کات چۆن لە کوردیی باکووردا بەکار هاتووە. هەمان دەربڕین لە نموونەی دۆداش هاتووە.'),
+    source: ['Matras', 14, '392'], gazetteer: 'https://www.geonames.org/SY/largest-cities-in-syria.html', specimen: ['ribek siʕetê', tr('a quarter of an hour', 'çarêka saetê', 'چارەکە کاتژمێرێک')],
+  },
+  {
+    id: 'duhok', name: tr('Duhok', 'Dihok', 'دهۆک'), country: 'IRQ', coords: [42.988, 36.866], label: [463, 256], kind: 'words',
+    note: tr('One Bahdini speaker from Duhok city contributed the second Northern Kurdish word-list sample. Compare the attested form here with the Erbil and Sanandaj entries.', 'Axêvereke Behdînî ji bajarê Dihokê nimûneya duyem a lîsteya peyvên kurdiya bakur daye. Forma ku li vir hatiye tomarkirin bi formên Hewlêr û Sineyê re berawird bike.', 'یەک ئاخێوەری بادینیی شاری دهۆک نموونەی دووەمی لیستی وشەکانی کوردیی باکووری داوە. شێوە وشەی تۆمارکراوی ئێرە لەگەڵ شێوە وشەکانی هەولێر و سنە بەراورد بکە.'),
+    source: ['Öpengin & Haig', 2, '40–42'], gazetteer: 96994, specimen: ['av', water],
+  },
+  {
+    id: 'mosul', name: tr('Mosul', 'Mûsil', 'مووسڵ'), country: 'IRQ', coords: [43.119, 36.335], label: [387, 363], west: true, kind: 'contact',
+    note: tr('Sample K021 contains an Arabic-derived expression for “first (time)” in Iraqi Northern Kurdish. It documents one use, not a citywide usage pattern.', 'Di nimûneya K021 de îfadeyeke bi eslê xwe erebî ji bo «cara yekem» di kurdiya bakur a Iraqê de derbas dibe. Ev nimûne bikaranîneke taybet belge dike, ne awayê axaftina tevahiya bajêr.', 'لە نموونەی \u2066K021\u2069دا دەربڕینێکی بنچەعەرەبی بۆ «یەکەم جار» لە کوردیی باکووری عێراقدا هاتووە. ئەمە یەک بەکارهێنان بەڵگەدار دەکات، نەک شێوەی بەکارهێنان لە تەواوی شارەکە.'),
+    source: ['Matras', 14, '392'], gazetteer: 'https://www.geonames.org/IQ/largest-cities-in-iraq.html', specimen: ['(cara) ʕewilî', tr('first (time)', 'cara yekem', 'یەکەم جار')],
+  },
+  {
+    id: 'van', name: tr('Van', 'Wan', 'وان'), country: 'TUR', coords: [43.383, 38.495], label: [483, 163], kind: 'school',
+    note: tr('The chapter names Van among the cities where teachers trained at the Istanbul Kurdish Institute went on to teach Kurdish. The pin marks the city, not a school or its catchment.', 'Beş navê Wanê di nav bajarên ku mamosteyên li Enstîtuya Kurdî ya Stenbolê perwerde bûbûn lê kurdî hîn kirin de tîne. Nîşan bajarê Wanê dide, ne dibistanekê an devera ku xwendekar ji wê tên.', 'بەشەکە ناوی وان لە نێو ئەو شارانەدا دەهێنێت کە مامۆستایانی ڕاهێنراو لە ئینستیتیوتی کوردیی ئیستانبوڵ لێیان کوردی وانە گوتووەتەوە. خاڵەکە شارەکە پیشان دەدات، نەک قوتابخانەیەک یان ناوچەی قوتابییەکانی.'),
+    source: ['Şehmus Kurt, Hewa S. Khalid, Rahim Surkhi, Yasin Duman, Adel Mohammadi & Elizabeth Sabbagh', 20, '538'], gazetteer: 298117,
+  },
+  {
+    id: 'erbil', name: tr('Erbil', 'Hewlêr', 'هەولێر'), country: 'IRQ', coords: [44.009, 36.191], label: [510, 369], kind: 'words',
+    note: tr('Two speakers of the Hewleri variety contributed this side of the Central Kurdish word list. The chapter separately presents a story collected in Erbil in 1958; the story and word list are different sources.', 'Du axêverên Hewlêrî ji bo vê stûna lîsteya peyvên kurdiya navîn peyv dane. Di heman beşê de çîrokeke ku di 1958an de li Hewlêrê hatiye tomarkirin jî heye; çîrok û lîste du çavkaniyên cuda ne.', 'دوو ئاخێوەری شێوەی هەولێری وشەکانی ئەم ستوونەی لیستی کوردیی ناوەندییان داوە. بەشەکە چیرۆکێکیش دەخاتە ڕوو کە لە ١٩٥٨ لە هەولێر تۆمار کراوە؛ چیرۆکەکە و لیستەکە دوو سەرچاوەی جیاوازن.'),
+    source: ['Öpengin', 3, '75–79'], gazetteer: 'https://www.geonames.org/IQ/largest-cities-in-iraq.html', specimen: ['aw', water],
+  },
+  {
+    id: 'yerevan', name: tr('Yerevan', 'Rewan', 'یەرەڤان'), country: 'ARM', coords: [44.513, 40.178], label: [559, 75], kind: 'radio',
+    note: tr('Radio Yerevan figures in the chapter’s account of early Kurdish-language broadcasting. The city marks a point of transmission, not the places where listeners tuned in.', 'Navê Radyoya Rewanê di vegotina beşê ya li ser weşanên destpêkê yên bi kurdî de derbas dibe. Nîşan bajarê ku weşan jê dihate kirin dide, ne cihê guhdaran.', 'بەشەکە لە باسی سەرەتای پەخشی ڕادیۆ بە کوردیدا ناوی ڕادیۆی یەرەڤان دەهێنێت. خاڵەکە شاری پەخشەکە پیشان دەدات، نەک شوێنی گوێگران.'),
+    source: ['Khezri', 25, '641'], gazetteer: 'https://www.geonames.org/AM/largest-cities-in-armenia.html',
+  },
+  {
+    id: 'sulaymaniyah', name: tr('Sulaymaniyah', 'Silêmanî', 'سلێمانی'), country: 'IRQ', coords: [45.433, 35.565], label: [554, 445], west: true, kind: 'print',
+    note: tr('Pîremerd’s press, founded here in 1937, printed short fiction and Sorani translations of verse originally composed in Gorani. This is a publishing anchor, not a speech sample.', 'Çapxaneya Pîremerd, ku di 1937an de li vir hat avakirin, çîrokên kurt û wergerên soranî yên helbestên ku bi goranî hatibûn nivîsîn çap kirin. Ev cihê çapê ye, ne nimûneyeke axaftinê.', 'چاپخانەکەی پیرەمێرد، کە لە ١٩٣٧دا لێرە دامەزرا، چیرۆکی کورت و وەرگێڕانی سۆرانیی ئەو هۆنراوانەی چاپ کرد کە سەرەتا بە گۆرانی دانرابوون. ئەمە شوێنی چاپە، نەک نموونەی ئاخاوتن.'),
+    source: ['Leezenberg', 17, '486'], gazetteer: 'https://www.geonames.org/IQ/largest-cities-in-iraq.html', work: tr('Jiyan Press', 'Çapxaneya Jiyan', 'چاپخانەی ژیان'),
+  },
+  {
+    id: 'mahabad', name: tr('Mahabad', 'Mehabad', 'مەهاباد'), country: 'IRN', coords: [45.722, 36.763], label: [617, 297], kind: 'radio',
+    note: tr('The chapter names Radio Mahabad in 1946 alongside the growth of Central Kurdish publishing under the Kurdistan Republic. The marker locates these media activities at city level.', 'Beş Radyoya Mehabadê ya sala 1946an û geşedana weşangeriya bi kurdiya navîn di dema Komara Kurdistanê de bi nav dike. Nîşan tenê bajarê van çalakiyên ragihandinê dide.', 'بەشەکە ناوی ڕادیۆی مەهاباد لە ١٩٤٦ دەهێنێت و باس لە گەشەی بڵاوکردنەوە بە کوردیی ناوەندی لە سەردەمی کۆماری کوردستان دەکات. نیشانەکە تەنها شاری ئەو چالاکییە ڕاگەیاندنانە دیاری دەکات.'),
+    source: ['Khezri', 25, '641'], gazetteer: 125446,
+  },
+  {
+    id: 'sanandaj', name: tr('Sanandaj', 'Sine', 'سنە'), country: 'IRN', coords: [46.999, 35.315], label: [681, 398], kind: 'words',
+    note: tr('Two speakers of the Erdelani variety provided the second Central Kurdish word-list sample. The column is paired with Hewleri, not a survey of all speech in Sanandaj.', 'Du axêverên Erdelanî nimûneya duyem a lîsteya peyvên kurdiya navîn dane. Ev stûn bi stûna Hewlêrî re tê berawirdkirin; ew lêkolîna li ser hemû awayên axaftinê yên Sineyê nîne.', 'دوو ئاخێوەری ئەردەڵانی نموونەی دووەمی لیستی وشەکانی کوردیی ناوەندییان داوە. ئەم ستوونە لەگەڵ ستوونی هەولێری بەراورد دەکرێت؛ ڕووپێویی هەموو شێوازەکانی ئاخاوتن لە سنە نییە.'),
+    source: ['Öpengin', 3, '75–79'], gazetteer: 117574, specimen: ['aw', water],
+  },
+  {
+    id: 'kermanshah', name: tr('Kermanshah', 'Kirmaşan', 'کرماشان'), country: 'IRN', coords: [47.065, 34.314], label: [652, 508], kind: 'radio',
+    note: tr('The chapter names Kermanshah among the cities where limited Kurdish radio broadcasts helped make the language more publicly audible. This marker is about broadcasting, not home language.', 'Beş Kirmaşanê di nav bajarên ku weşanên sînorkirî yên radyoyê yên bi kurdî li wan alîkar bûn ku ziman bêtir di qada giştî de bê bihîstin de bi nav dike. Nîşan weşana radyoyê dide, ne zimanê malê.', 'بەشەکە کرماشان لەو شارانە دەژمێرێت کە پەخشی سنوورداری ڕادیۆ بە کوردی یارمەتی دا زمانەکە زیاتر لە بوارە گشتییەکاندا ببیسترێت. نیشانەکە بۆ پەخشی ڕادیۆیە، نەک زمانی ماڵەوە.'),
+    source: ['Khezri', 25, '641'], gazetteer: 128226,
+  },
+];
+
+// Equirectangular, with the longitude axis scaled near 37° N; north is up.
+const frame = { width: 800, height: 580, west: 34.2, north: 41.7, dx: 51.2, dy: 64 };
+const project = (lon: number, lat: number) => [
+  Math.round((lon - frame.west) * frame.dx * 10) / 10,
+  Math.round((frame.north - lat) * frame.dy * 10) / 10,
+] as const;
+const east = frame.west + frame.width / frame.dx;
+const south = frame.north - frame.height / frame.dy;
+const paths: string[] = [];
+for (const polygons of Object.values(region)) {
+  for (const ring of polygons) {
+    let left = Infinity, right = -Infinity, top = -Infinity, bottom = Infinity;
+    for (const [lon, lat] of ring) {
+      left = Math.min(left, lon); right = Math.max(right, lon);
+      top = Math.max(top, lat); bottom = Math.min(bottom, lat);
+    }
+    if (left > east || right < frame.west || bottom > frame.north || top < south) continue;
+    paths.push(`M${ring.map(([lon, lat]) => project(lon, lat).join(' ')).join('L')}Z`);
+  }
+}
+const countryLabels = [
+  { name: countries.TUR[lang], at: project(37.8, 39.4) },
+  { name: countries.SYR[lang], at: project(39.1, 35.45) },
+  { name: countries.IRQ[lang], at: project(43.6, 34.15) },
+  { name: countries.IRN[lang], at: project(48.15, 38.3) },
+  { name: countries.ARM[lang], at: project(44.6, 41.15) },
+];
+const pins = places.map((place, i) => ({
+  ...place, name: place.name[lang], note: place.note[lang], work: place.work?.[lang],
+  number: numbers.format(i + 1), xy: project(...place.coords),
+  isSample: place.kind === 'words' || place.kind === 'contact',
+  geolink: typeof place.gazetteer === 'number' ? `https://www.geonames.org/${place.gazetteer}` : place.gazetteer,
+}));
+const commands = [
+  ['north', '↑', t('Pan north', 'Nexşeyê ber bi bakur ve bibe', 'نەخشەکە بەرەو باکوور بجوڵێنە')],
+  ['west', '←', t('Pan west', 'Nexşeyê ber bi rojava ve bibe', 'نەخشەکە بەرەو ڕۆژئاوا بجوڵێنە')],
+  ['south', '↓', t('Pan south', 'Nexşeyê ber bi başûr ve bibe', 'نەخشەکە بەرەو باشوور بجوڵێنە')],
+  ['east', '→', t('Pan east', 'Nexşeyê ber bi rojhilat ve bibe', 'نەخشەکە بەرەو ڕۆژهەڵات بجوڵێنە')],
+] as const;
+const hand = (ch: number, pages: string) => t(`ch. ${ch}, ${pages.includes('–') ? 'pp.' : 'p.'} ${pages}`, `beşa ${ch}, r. ${pages}`, `بەشی ${ch}، ل. ${pages}`);
+---
+
+<section class="geographic-atlas" data-geographic-atlas data-default-place="bismil" lang={lang} aria-labelledby="map-atlas-title">
+  <header class="map-intro">
+    <p class="kicker">{t('Geographic atlas', 'Atlasa erdnîgarî', 'ئەتڵەسی جوگرافی')}</p>
+    <h3 id="map-atlas-title">{title}</h3>
+    <p class="lede">{t('Follow the numbered markers from a geographic place to the evidence that brought it onto the map. A city can enter the record through a word list, a classroom, a press or a radio broadcast.', 'Li pey nîşanên bi hejmar ji cihê li ser nexşeyê heta belgeya ku bû sedema nîşandana wî cihî here. Navê bajarekî dikare bi lîsteya peyvan, bi dersekê, bi çapxaneyê an bi weşana radyoyê bikeve nav belgeyan.', 'شوێن نیشانە ژمارەدارەکان بگرە، لە شوێنێکی جوگرافییەوە تا ئەو بەڵگەیەی هێناویەتییە سەر نەخشە. ناوی شارێک دەتوانێت لە ڕێی لیستێکی وشە، پۆلێک، چاپخانەیەک یان پەخشێکی ڕادیۆوە بێتە نێو بەڵگەکان.')}</p>
+  </header>
+
+  <div class="map-sheet">
+    <div class="map-tools field-tools no-print" data-map-tools hidden>
+      <div class="zoom-tools" role="group" aria-label={t('Zoom and fit', 'Nêzîkkirin û dîtina giştî', 'گەورەکردن و دیمەنی گشتی')}>
+        <button type="button" data-command="out" aria-label={t('Zoom out', 'Dûr bixe', 'بچووک بکەوە')}><span aria-hidden="true">−</span></button>
+        <span class="zoom-value" aria-hidden="true" data-zoom></span>
+        <button type="button" data-command="in" aria-label={t('Zoom in', 'Nêzîk bike', 'گەورە بکە')}><span aria-hidden="true">+</span></button>
+        <button type="button" data-command="fit">{t('Fit all places', 'Hemû cihan nîşan bide', 'هەموو شوێنەکان پیشان بدە')}</button>
+      </div>
+      <div class="pan-tools" dir="ltr" role="group" aria-label={t('Pan the map', 'Nexşeyê bide aliyekî', 'نەخشەکە بجوڵێنە')}>
+        {commands.map(([id, arrow, label]) => <button type="button" data-command={id} aria-label={label} title={label}><span aria-hidden="true">{arrow}</span></button>)}
+      </div>
+      <p class="field-source map-help" id="atlas-map-help">{t('Use the controls or drag with a mouse. With the map focused, use the arrow keys to pan, + or − to zoom, and Home to fit all places.', 'Kontrolan bi kar bîne an nexşeyê bi mişkê bikişîne. Dema ku fokus li ser nexşeyê ye, bi bişkokên tîran wê bide aliyekî, bi + an − nêzîk bike an dûr bixe û bi Home hemû cihan nîşan bide.', 'دوگمەکان بەکار بهێنە یان بە ماوس نەخشەکە ڕابکێشە. کە فۆکەس لەسەر نەخشەکەیە، بە کلیلە تیرەکان بیجوڵێنە، بە + یان − گەورە و بچووکی بکەوە، بە Home هەموو شوێنەکان پیشان بدە.')}</p>
+      <p class="sr-only" role="status" aria-atomic="true"><span>{t('Map zoom and center (latitude, longitude)', 'Pîvan û navenda nexşeyê (firehî, dirêjahî)', 'ڕادەی گەورەکردن و ناوەندی نەخشە (پانی، درێژی)')}: </span><bdi data-camera-message></bdi></p>
+    </div>
+
+    <figure>
+      <div class="map-window" dir="ltr" role="region" aria-labelledby="map-atlas-title" data-map-window
+        data-width={frame.width} data-height={frame.height} data-west={frame.west} data-north={frame.north} data-dx={frame.dx} data-dy={frame.dy}>
+        <svg class="basemap" data-basemap viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true" focusable="false">
+          <g class="land">{paths.map(path => <path d={path} />)}</g>
+          <path class="graticule" d={[
+            ...[36, 38, 40, 42, 44, 46, 48].map(lon => `M${project(lon, 0)[0]} 0v${frame.height}`),
+            ...[34, 36, 38, 40].map(lat => `M0 ${project(0, lat)[1]}h${frame.width}`),
+          ].join(' ')} />
+          <g class="country-labels" text-anchor="middle" direction={lang === 'ckb' ? 'rtl' : 'ltr'}>
+            {countryLabels.map(({ name, at }) => <text x={at[0]} y={at[1]}>{name}</text>)}
+          </g>
+          {pins.map(({ id, xy, label, isSample }) => (
+            <g class="pin-art" data-pin-art={id}>
+              <line x1={xy[0]} y1={xy[1]} x2={label[0]} y2={label[1]} />
+              <g data-pin-point transform={`translate(${xy.join(' ')})`}>
+                {isSample ? <circle r="5" /> : <path d="M0 -6 6 0 0 6 -6 0Z" />}
+              </g>
+            </g>
+          ))}
+        </svg>
+        <span class="north-mark" aria-hidden="true"><span>↑</span><bdi>{t('N', 'B', 'ب')}</bdi></span>
+        {pins.map(({ id, name, xy, label, number, west, isSample }) => (
+          <a href={`#atlas-place-${id}`} class:list={['map-pin', { 'label-west': west, 'sample-pin': isSample }]}
+            data-atlas-choice={id} data-x={xy[0]} data-y={xy[1]} data-callout-x={label[0]} data-callout-y={label[1]}
+            style={`--pin-x:${label[0] / frame.width * 100}%;--pin-y:${label[1] / frame.height * 100}%`}>
+            <span class="pin-number"><bdi>{number}</bdi></span>{' '}<bdi class="pin-label">{name}</bdi>
+          </a>
+        ))}
+      </div>
+      <figcaption class="map-caption">
+        <ul class="key" aria-label={t('Map key', 'Raveya nîşanan', 'ڕوونکردنەوەی نیشانەکان')}>
+          <li><span class="symbol sample-symbol" aria-hidden="true"></span>{t('Sample cited in a chapter', 'Nimûneya ku di beşekê de hatiye dayîn', 'نموونەیەکی هاتوو لە بەشێکدا')}</li>
+          <li><span class="symbol context-symbol" aria-hidden="true"></span>{t('Other documented context', 'Çarçoveyeke din a belgekirî', 'بارودۆخێکی دیکەی بەڵگەدار')}</li>
+        </ul>
+        <p class="field-source">{t('Country outlines (1:110m, public domain)', 'Xetên welatan (1:110 milyon, milkê giştî)', 'هێڵی سنووری وڵاتان (١ بە ١١٠ ملیۆن، موڵکی گشتی)')}: <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/"><bdi>Natural Earth</bdi></a>. {t('The map is north-up; outlines are generalized. Positions are approximate city references linked below, not addresses or language boundaries.', 'Bakur li jor e; xetên welatan hatine sade kirin. Cihê bajaran texmînî ye û çavkanî li jêr in. Ev ne navnîşan in ne jî sînorên zimanan in.', 'باکوور لە سەرەوەیە؛ هێڵەکانی سنووری وڵاتان سادە کراونەتەوە. شوێنەکان ئاماژەی نزیکەیین بۆ شارەکان و سەرچاوەکانیان لە خوارەوەن. نە ناونیشانن و نە سنووری زمان.')}</p>
+        <p class="selected-entry no-print" data-read-entry hidden>{t('Read the selected entry', 'Maddeya hilbijartî bixwîne', 'تۆماری هەڵبژێردراو بخوێنەوە')}: <a href="#atlas-place-bismil" data-entry-jump><bdi></bdi></a></p>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="place-index">
+    <header>
+      <p class="kicker">{t('Gazetteer', 'Rêbera cihan', 'ڕێبەری شوێنەکان')}</p>
+      <h3 id="atlas-index-title">{t('Place index', 'Pêrista cihan', 'پێڕستی شوێنەکان')}</h3>
+      <p>{t('The map numbers match this list. Each entry says why the place appears and links to the passage and location source.', 'Hejmarên nexşeyê bi vê pêristê re li hev tên. Her madde dibêje ku çima cih li vir e û girêdanên beş û çavkaniya cihê dide.', 'ژمارەکانی نەخشەکە لەگەڵ ئەم پێڕستە یەک دەگرنەوە. هەر تۆمارێک دەڵێت بۆچی شوێنەکە هاتووە و بەستەری دەق و سەرچاوەی شوێنەکە دەدات.')}</p>
+    </header>
+    <div class="index-body">
+      <nav class="place-list" aria-labelledby="atlas-index-title">
+        <ul>
+          {pins.map(({ id, name, number, isSample }) => (
+            <li><a href={`#atlas-place-${id}`} data-atlas-choice={id} data-list-choice>
+              <span class:list={['list-number', { 'list-sample': isSample }]}><bdi>{number}</bdi></span>{' '}<bdi>{name}</bdi>
+            </a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="entry-panel field-sheet">
+        <p class="sr-only" role="status" aria-atomic="true" data-place-status hidden>{t('Showing the entry for', 'Maddeya ku tê nîşandan', 'تۆماری پیشاندراو')}: <bdi data-place-message></bdi></p>
+        <dl class="index-entries">
+          {pins.map(({ id, name, number, country, kind, note, source: [author, chapter, pages], geolink, gazetteer, specimen, work }) => (
+            <div class="place-entry" id={`atlas-place-${id}`} data-atlas-entry={id} tabindex="-1">
+              <dt>
+                <span class="kicker">{kinds[kind][lang]} · <bdi>{countries[country][lang]}</bdi></span>{' '}
+                <span class="entry-name"><span aria-hidden="true"><bdi>{number}</bdi></span>{' '}<bdi data-place-name>{name}</bdi></span>
+              </dt>
+              <dd>
+                {work && <p><cite><bdi>{work}</bdi></cite></p>}
+                <p>{note}</p>
+                {specimen && <p class="attestation"><span>{t('Attested form', 'Forma tomarkirî', 'شێوەی تۆمارکراو')}</span> <bdi dir="ltr">{specimen[0]}</bdi> <span>«<bdi>{specimen[1][lang]}</bdi>»</span></p>}
+                <p class="field-source entry-sources">
+                  <a class="evidence" href={url(lang, `/library/${chapter}/#source`)}><bdi>{author}</bdi> · {hand(chapter, pages)}</a>
+                  {id === 'diyarbakir' && <a class="evidence" href={url(lang, '/library/2/#source')}><bdi>Öpengin &amp; Haig</bdi> · {hand(2, '40')}</a>}
+                  <a class="evidence" href={geolink}>{t('Approximate location', 'Cihê texmînî', 'شوێنی نزیکەیی')} · <bdi>{typeof gazetteer === 'string' && gazetteer.startsWith('https://mapcarta.com/') ? 'Mapcarta / OpenStreetMap' : 'GeoNames'}</bdi></a>
+                </p>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+    <p class="field-source outside-map"><strong>{t('Outside this map: Khorasan.', 'Li derveyî vê nexşeyê: Xorasan.', 'لە دەرەوەی ئەم نەخشەیە: خوراسان.')}</strong> {t('The chapter names this region of Iran in its account of longstanding Kurdish settlements beyond the contiguous area. It is not a city or a sample locality in this atlas.', 'Di behsa niştecihên kevn ên kurdan li derveyî herêma yekgirtî de navê vê herêma Îranê derbas dibe. Li vê atlasê ew ne bajar e ne jî cihê nimûneyekê ye.', 'بەشەکە لە باسی نیشتەجێبوونی کۆنی کورد لە دەرەوەی ناوچە یەکگرتووەکەدا ناوی ئەم ناوچەیەی ئێران دەهێنێت. لەم ئەتڵەسەدا نە شارە و نە شوێنی نموونەیەک.')} <a href={url(lang, '/library/15/')}><bdi>Anonby &amp; Sheyholislami</bdi> · {hand(15, '402')}</a>.</p>
+  </div>
+</section>
+
+<script>
+  interface Camera { x: number; y: number; zoom: number }
+  const fit: Camera = { x: 0, y: 0, zoom: 1 };
+  const maxZoom = 4;
+  const placeKey = 'atlas-place';
+  const viewKey = 'atlas-view';
+  const hashPrefix = '#atlas-place-';
+  const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const same = (a: Camera, b: Camera) => a.x === b.x && a.y === b.y && a.zoom === b.zoom;
+
+  for (const atlas of document.querySelectorAll<HTMLElement>('[data-geographic-atlas]')) {
+    const viewport = atlas.querySelector<HTMLElement>('[data-map-window]');
+    const svg = atlas.querySelector<SVGSVGElement>('[data-basemap]');
+    const tools = atlas.querySelector<HTMLElement>('[data-map-tools]');
+    const zoomLabel = atlas.querySelector<HTMLElement>('[data-zoom]');
+    const cameraMessage = atlas.querySelector<HTMLElement>('[data-camera-message]');
+    const placeStatus = atlas.querySelector<HTMLElement>('[data-place-status]');
+    const placeMessage = atlas.querySelector<HTMLElement>('[data-place-message]');
+    const readEntry = atlas.querySelector<HTMLElement>('[data-read-entry]');
+    const jump = readEntry?.querySelector<HTMLAnchorElement>('[data-entry-jump]');
+    const jumpLabel = jump?.querySelector('bdi');
+    if (!viewport || !svg || !tools || !zoomLabel || !cameraMessage || !placeStatus || !placeMessage || !readEntry || !jump || !jumpLabel) continue;
+
+    const width = Number(viewport.dataset.width);
+    const height = Number(viewport.dataset.height);
+    const mapWest = Number(viewport.dataset.west);
+    const mapNorth = Number(viewport.dataset.north);
+    const dx = Number(viewport.dataset.dx);
+    const dy = Number(viewport.dataset.dy);
+    const percent = new Intl.NumberFormat(atlas.lang, { style: 'percent', maximumFractionDigits: 0 });
+    const degrees = new Intl.NumberFormat(atlas.lang, { maximumFractionDigits: 2 });
+    const entries = Array.from(atlas.querySelectorAll<HTMLElement>('[data-atlas-entry]'), entry => ({
+      id: entry.dataset.atlasEntry!, element: entry, name: entry.querySelector('[data-place-name]')!.textContent ?? '',
+    }));
+    const links = Array.from(atlas.querySelectorAll<HTMLAnchorElement>('a[data-atlas-choice]'));
+    const buttons = Array.from(tools.querySelectorAll<HTMLButtonElement>('[data-command]'));
+    const art = new Map(Array.from(svg.querySelectorAll<SVGGElement>('[data-pin-art]'), element => [element.dataset.pinArt!, element] as const));
+    const markers = Array.from(viewport.querySelectorAll<HTMLAnchorElement>('.map-pin'), link => {
+      const id = link.dataset.atlasChoice!;
+      const drawing = art.get(id)!;
+      const x = Number(link.dataset.x), y = Number(link.dataset.y);
+      return { id, link, drawing, leader: drawing.querySelector('line')!, point: drawing.querySelector('[data-pin-point]')!,
+        x, y, calloutX: Number(link.dataset.calloutX) - x, calloutY: Number(link.dataset.calloutY) - y };
+    });
+    const defaultPlace = atlas.dataset.defaultPlace!;
+    let selected = '';
+    let camera = fit;
+    let drag: { id: number; clientX: number; clientY: number; initial: Camera; w: number; h: number } | undefined;
+
+    function bounded(x: number, y: number, zoom: number): Camera {
+      zoom = clamp(round(zoom), 1, maxZoom);
+      // Floor the maximum before rounding coordinates so a shared view never goes beyond the frame.
+      return {
+        x: clamp(round(x), 0, Math.floor((width - width / zoom) * 100) / 100),
+        y: clamp(round(y), 0, Math.floor((height - height / zoom) * 100) / 100),
+        zoom,
+      };
+    }
+
+    function blocked(command: string, { x, y, zoom }: Camera) {
+      switch (command) {
+        case 'in': return zoom === maxZoom;
+        case 'out': case 'fit': return zoom === 1;
+        case 'north': return y === 0;
+        case 'west': return x === 0;
+        case 'south': return y >= Math.floor((height - height / zoom) * 100) / 100;
+        case 'east': return x >= Math.floor((width - width / zoom) * 100) / 100;
+        default: return true;
+      }
+    }
+
+    function paint(view: Camera) {
+      const { x, y, zoom } = view;
+      svg!.setAttribute('viewBox', `${x} ${y} ${width / zoom} ${height / zoom}`);
+      viewport!.toggleAttribute('data-can-pan', zoom > 1);
+      for (const m of markers) {
+        // Keep labels and symbols a constant visual size as the geography zooms underneath them.
+        const px = (m.x - x) * zoom, py = (m.y - y) * zoom;
+        const ax = px + m.calloutX, ay = py + m.calloutY;
+        const pointVisible = px >= 0 && px <= width && py >= 0 && py <= height;
+        const visible = pointVisible && ax >= 0 && ax <= width && ay >= 0 && ay <= height;
+        if (!visible && document.activeElement === m.link) viewport!.focus({ preventScroll: true });
+        m.link.hidden = !visible;
+        m.leader.style.display = visible ? '' : 'none';
+        if (pointVisible) m.point.setAttribute('transform', `translate(${m.x} ${m.y}) scale(${1 / zoom})`);
+        if (visible) {
+          m.leader.setAttribute('x2', String(m.x + m.calloutX / zoom));
+          m.leader.setAttribute('y2', String(m.y + m.calloutY / zoom));
+          m.link.style.setProperty('--pin-x', `${ax / width * 100}%`);
+          m.link.style.setProperty('--pin-y', `${ay / height * 100}%`);
+        }
+      }
+      zoomLabel!.textContent = percent.format(zoom);
+      for (const button of buttons) button.setAttribute('aria-disabled', String(blocked(button.dataset.command!, view)));
+    }
+
+    function announceCamera() {
+      const centerLon = mapWest + (camera.x + width / camera.zoom / 2) / dx;
+      const centerLat = mapNorth - (camera.y + height / camera.zoom / 2) / dy;
+      cameraMessage!.textContent = `${percent.format(camera.zoom)} · ${degrees.format(centerLat)}, ${degrees.format(centerLon)}`;
+    }
+
+    function stopDrag() {
+      if (!drag) return;
+      const { id } = drag;
+      drag = undefined;
+      viewport!.removeAttribute('data-dragging');
+      if (viewport!.hasPointerCapture(id)) viewport!.releasePointerCapture(id);
+    }
+
+    function select(id: string) {
+      if (id === selected) return;
+      selected = id;
+      for (const link of links) {
+        if (link.dataset.atlasChoice === id) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      }
+      for (const marker of markers) marker.drawing.toggleAttribute('data-selected', marker.id === id);
+      for (const entry of entries) entry.element.hidden = entry.id !== id;
+      const entry = entries.find(item => item.id === id)!;
+      jump!.href = `#${entry.element.id}`;
+      jumpLabel!.textContent = entry.name;
+      placeMessage!.textContent = entry.name;
+    }
+
+    function focusEntry() {
+      const entry = entries.find(item => item.id === selected)!;
+      entry.element.focus({ preventScroll: true });
+      entry.element.scrollIntoView({ block: 'nearest' });
+    }
+
+    function restore() {
+      stopDrag();
+      const params = new URLSearchParams(location.search);
+      const value = location.hash.startsWith(hashPrefix) ? location.hash.slice(hashPrefix.length) : params.get(placeKey);
+      select(entries.some(entry => entry.id === value) ? value! : defaultPlace);
+      const raw = params.get(viewKey);
+      const tuple = raw?.split(',');
+      if (tuple?.length === 3 && tuple.every(part => /^\d+(?:\.\d+)?$/.test(part) && Number.isFinite(Number(part)))) {
+        camera = bounded(Number(tuple[0]), Number(tuple[1]), Number(tuple[2]));
+      } else camera = fit;
+      paint(camera);
+      announceCamera();
+    }
+
+    function remember(view: Camera, place?: string) {
+      const next = new URL(location.href);
+      if (place) {
+        next.searchParams.set(placeKey, place);
+        if (next.hash.startsWith(hashPrefix)) next.hash = '';
+      }
+      if (same(view, fit)) next.searchParams.delete(viewKey);
+      else next.searchParams.set(viewKey, `${view.x},${view.y},${view.zoom}`);
+      if (next.href !== location.href) history.pushState(null, '', next);
+      if (!same(camera, view)) {
+        camera = view;
+        paint(view);
+        announceCamera();
+      }
+    }
+
+    function move(command: string) {
+      if (blocked(command, camera)) return;
+      stopDrag();
+      const { x, y, zoom } = camera;
+      switch (command) {
+        case 'fit': remember(fit); break;
+        case 'in': case 'out': {
+          const next = clamp(round(zoom * (command === 'in' ? 1.4 : 1 / 1.4)), 1, maxZoom);
+          remember(bounded(x + (width / zoom - width / next) / 2, y + (height / zoom - height / next) / 2, next));
+          break;
+        }
+        case 'north': remember(bounded(x, y - height / zoom / 5, zoom)); break;
+        case 'south': remember(bounded(x, y + height / zoom / 5, zoom)); break;
+        case 'west': remember(bounded(x - width / zoom / 5, y, zoom)); break;
+        case 'east': remember(bounded(x + width / zoom / 5, y, zoom)); break;
+      }
+    }
+
+    atlas.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const button = event.target.closest<HTMLButtonElement>('button[data-command]');
+      if (button) { move(button.dataset.command!); return; }
+      if (event.target.closest('[data-entry-jump]')) {
+        event.preventDefault();
+        focusEntry();
+        return;
+      }
+      const link = event.target.closest<HTMLAnchorElement>('a[data-atlas-choice]');
+      if (!link) return;
+      event.preventDefault();
+      const marker = markers.find(m => m.id === link.dataset.atlasChoice)!;
+      const { x, y, zoom } = camera;
+      const px = (marker.x - x) * zoom, py = (marker.y - y) * zoom;
+      const limitX = width * .07, limitY = height * .09;
+      const visible = px >= 0 && px <= width && py >= 0 && py <= height &&
+        px + marker.calloutX >= limitX && px + marker.calloutX <= width - limitX &&
+        py + marker.calloutY >= limitY && py + marker.calloutY <= height - limitY;
+      select(marker.id);
+      const view = visible ? camera : bounded(marker.x - (width - marker.calloutX) / zoom / 2, marker.y - (height - marker.calloutY) / zoom / 2, zoom);
+      remember(view, marker.id);
+      if (link.hasAttribute('data-list-choice')) focusEntry();
+    });
+
+    const keys: Record<string, string> = {
+      ArrowUp: 'north', ArrowDown: 'south', ArrowLeft: 'west', ArrowRight: 'east', '+': 'in', '=': 'in', '-': 'out', '−': 'out', Home: 'fit',
+    };
+    viewport.addEventListener('keydown', event => {
+      if (event.target !== viewport || event.altKey || event.ctrlKey || event.metaKey) return;
+      const command = keys[event.key];
+      if (!command) return;
+      event.preventDefault();
+      if (!event.repeat) move(command);
+    });
+
+    viewport.addEventListener('pointerdown', event => {
+      // Keep native page scrolling on touch; the direction buttons work with every input type.
+      if (camera.zoom === 1 || !event.isPrimary || event.pointerType === 'touch' || event.button !== 0 ||
+          (event.target instanceof Element && event.target.closest('a'))) return;
+      const bounds = viewport.getBoundingClientRect();
+      drag = { id: event.pointerId, clientX: event.clientX, clientY: event.clientY, initial: camera, w: bounds.width, h: bounds.height };
+      viewport.setPointerCapture(event.pointerId);
+      viewport.setAttribute('data-dragging', '');
+    });
+    function dragged(event: PointerEvent, start: NonNullable<typeof drag>) {
+      const { x, y, zoom } = start.initial;
+      return bounded(x - (event.clientX - start.clientX) * width / start.w / zoom,
+        y - (event.clientY - start.clientY) * height / start.h / zoom, zoom);
+    }
+    viewport.addEventListener('pointermove', event => {
+      if (drag?.id === event.pointerId) paint(dragged(event, drag));
+    });
+    viewport.addEventListener('pointerup', event => {
+      if (drag?.id !== event.pointerId) return;
+      const view = dragged(event, drag);
+      stopDrag();
+      if (same(view, camera)) paint(camera);
+      else remember(view);
+    });
+    viewport.addEventListener('lostpointercapture', event => {
+      if (drag?.id !== event.pointerId) return;
+      stopDrag();
+      paint(camera);
+    });
+
+    window.addEventListener('popstate', restore);
+    window.addEventListener('hashchange', restore);
+    window.addEventListener('beforeprint', () => { stopDrag(); paint(fit); });
+    window.addEventListener('afterprint', () => paint(camera));
+    viewport.tabIndex = 0;
+    viewport.setAttribute('aria-describedby', 'atlas-map-help');
+    atlas.setAttribute('data-ready', '');
+    tools.hidden = false;
+    restore();
+    readEntry.hidden = false;
+    placeStatus.hidden = false;
+  }
+</script>
+
+<style>
+  .geographic-atlas { margin-block-start: clamp(2.5rem, 5vw, 4.5rem); }
+  .map-intro h3 { margin-block: .35rem .7rem; font-size: clamp(1.85rem, 3.25vw, 3rem); }
+  .map-sheet { max-inline-size: 62rem; margin-block-start: 1.25rem; border: 1px solid var(--rule); border-block-start: 3px solid var(--green); background: var(--cream); }
+  .map-tools { margin: 0; padding: .8rem clamp(.62rem, 2vw, 1.2rem); justify-content: space-between; gap: .6rem 1rem; }
+  .map-tools[hidden], .map-pin[hidden], .place-entry[hidden] { display: none; }
+  .zoom-tools, .pan-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .32rem; }
+  .map-tools button { min-inline-size: 44px; padding: .35rem .65rem; line-height: 1.35; }
+  .map-tools button[aria-disabled='true'] { opacity: .63; cursor: default; }
+  .map-tools button[aria-disabled='true']:hover { background: var(--paper); color: var(--green); border-color: #7f9187; }
+  .zoom-value { min-inline-size: 3.25rem; text-align: center; color: var(--green); font-variant-numeric: tabular-nums; font-size: .86rem; }
+  .map-help { flex-basis: 100%; }
+  .map-window { position: relative; overflow: hidden; aspect-ratio: 800 / 580; background: #d9e3dd; container-type: inline-size; }
+  .map-window:focus-visible { outline-offset: -4px; }
+  .map-window[data-can-pan] { cursor: grab; }
+  .map-window[data-dragging] { cursor: grabbing; user-select: none; }
+  .basemap { inline-size: 100%; block-size: 100%; pointer-events: none; }
+  .land { fill: #efe7d4; stroke: #797e72; stroke-width: .8; }
+  .graticule { fill: none; stroke: #8c9384; stroke-opacity: .38; stroke-width: .65; stroke-dasharray: 2 4; }
+  .land path, .graticule, .pin-art line, .pin-art circle, .pin-art path { vector-effect: non-scaling-stroke; }
+  .country-labels { fill: #536057; font: 750 20px var(--sans); letter-spacing: 1.8px; }
+  .country-labels:lang(ckb) { font-size: 25px; }
+  .pin-art { fill: var(--green); color: #526055; }
+  .pin-art line { stroke: currentColor; stroke-width: .85; }
+  .pin-art :is(circle, path) { stroke: var(--paper); stroke-width: 1.15; }
+  .pin-art[data-selected] { fill: var(--clay); color: var(--clay); }
+  .north-mark { position: absolute; inset-block-start: .45rem; inset-inline-start: .6rem; color: var(--green); font-weight: 800; font-size: .75rem; display: grid; justify-items: center; line-height: 1.15; pointer-events: none; }
+  .north-mark span { font-size: 1.25rem; }
+  .map-pin {
+    position: absolute; inset-inline-start: var(--pin-x); inset-block-start: var(--pin-y); translate: -50% -50%;
+    display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem;
+    text-decoration: none; color: var(--green); border-radius: 50%; cursor: pointer;
+  }
+  .pin-number {
+    inline-size: 1.45rem; block-size: 1.45rem; display: grid; place-items: center; border-radius: .24rem;
+    color: var(--ink); background: var(--paper); border: 1px solid currentColor; font: 800 .66rem/1 var(--sans);
+  }
+  .sample-pin .pin-number { border-radius: 50%; background: var(--green); color: var(--paper); border-color: var(--paper); }
+  .pin-label {
+    position: absolute; z-index: 1; inset-inline-start: calc(100% + .12rem); white-space: nowrap; padding: .07rem .38rem;
+    border: 1px solid #b1aa94; border-radius: 2px; color: var(--ink); background: var(--paper);
+    font-weight: 800; font-size: .76rem; line-height: 1.4; pointer-events: none;
+    clip-path: inset(50%);
+  }
+  .pin-label:lang(ckb) { font-size: .95rem; }
+  .label-west .pin-label { inset-inline-start: auto; inset-inline-end: calc(100% + .12rem); }
+  .map-pin:is(:focus-visible, :hover, [aria-current]) { z-index: 2; }
+  .map-pin:is(:focus-visible, :hover, [aria-current]) .pin-label { clip-path: none; }
+  .map-pin:is(:focus-visible, :hover, [aria-current]) .pin-number { color: white; background: var(--clay); border-color: var(--paper); }
+  @container (min-width: 42rem) {
+    .map-pin { inline-size: 2rem; block-size: 2rem; }
+    .pin-label { clip-path: none; pointer-events: auto; }
+  }
+  .map-caption { padding: .8rem clamp(.7rem, 2vw, 1.2rem) 1rem; border-block-start: 1px solid var(--rule); }
+  .selected-entry { margin-block-start: .55rem; font-size: .9rem; }
+  .selected-entry a { color: var(--green); font-weight: 750; }
+  .key { display: flex; gap: .45rem 1.4rem; flex-wrap: wrap; padding: 0; list-style: none; font-size: .88rem; font-weight: 750; margin-block-end: .4rem; }
+  .key li { display: flex; align-items: center; gap: .55rem; }
+  .symbol { flex: none; inline-size: .65rem; block-size: .65rem; background: var(--green); }
+  .sample-symbol { border-radius: 50%; }
+  .context-symbol { border-radius: .14rem; background: transparent; border: 1.5px solid var(--green); }
+  .place-index { margin-block-start: 1.65rem; }
+  .place-index header h3 { margin-block: .3rem .6rem; }
+  .place-index header > p:last-child { color: var(--muted); }
+  .index-body { display: grid; gap: .9rem clamp(1rem, 3vw, 2.5rem); align-items: start; margin-block-start: .9rem; }
+  .place-list ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr)); gap: .28rem; list-style: none; padding: 0; }
+  .place-list a {
+    display: flex; align-items: center; gap: .45rem; min-block-size: 44px;
+    border: 1px solid var(--rule); border-radius: 3px; padding: .38rem .48rem;
+    font-size: .84rem; font-weight: 750; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere;
+  }
+  .place-list a:lang(ckb) { font-size: 1rem; }
+  .place-list a:is(:hover, [aria-current]) { color: var(--green); border-color: var(--green); background: var(--cream); }
+  .list-number { flex: none; display: grid; place-items: center; inline-size: 1.32rem; block-size: 1.32rem; font-size: .7rem; border: 1px solid currentColor; border-radius: .2rem; }
+  .list-number.list-sample { border-radius: 50%; background: var(--green); color: var(--paper); }
+  .place-list a[aria-current] .list-number { background: var(--clay); color: white; border-color: var(--clay); }
+  .entry-panel { min-inline-size: 0; padding: clamp(.85rem, 2vw, 1.45rem); }
+  .place-entry + .place-entry:not([hidden]) { margin-block-start: 1.25rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--rule); }
+  [data-ready] .place-entry { margin: 0; padding: 0; border: 0; }
+  .place-entry:target { outline: 1px solid var(--clay); outline-offset: .4rem; }
+  .entry-name { display: flex; flex-wrap: wrap; gap: .35rem .65rem; align-items: baseline; margin-block: .25rem .55rem; color: var(--green); font: 500 clamp(1.45rem, 2.7vw, 2.15rem)/1.2 var(--serif); }
+  .entry-name > span { font: 750 .8rem/1 var(--sans); color: var(--clay); }
+  .place-entry dd > p { max-inline-size: 60ch; }
+  .place-entry dd > p + p { margin-block-start: .55rem; }
+  .attestation { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .65rem; }
+  .attestation > span:first-child { font-weight: 750; font-size: .86em; color: var(--green); }
+  .attestation > bdi { font: 550 1.3em/1.35 var(--serif); }
+  .entry-sources { display: grid; gap: .28rem; }
+  .entry-sources a { inline-size: fit-content; }
+  .outside-map { margin-block-start: .85rem; max-inline-size: 75ch; }
+  @media (min-width: 54rem) {
+    .index-body { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
+  }
+  @media print {
+    .map-sheet { break-inside: avoid; background: transparent; }
+    .map-window { background: white; max-inline-size: calc(4.65in * 800 / 580); margin-inline: auto; }
+    .land { fill: #f5f2ea; }
+    .pin-label { clip-path: none; }
+    .map-pin[aria-current] .pin-number { color: var(--ink); background: white; border-color: currentColor; }
+    .place-list { display: none; }
+    .place-entry[hidden] { display: block; }
+    [data-ready] .place-entry + .place-entry { margin-block-start: .75rem; padding-block-start: .75rem; border-block-start: 1px solid var(--rule); }
+    .place-entry { break-inside: avoid; }
+    .place-entry:target { outline: 0; }
+  }
+</style>

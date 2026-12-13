@@ -1,0 +1,165 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Actions from '../../../components/Actions.astro';
+import Icon from '../../../components/Icon.astro';
+import { chapters } from '../../../data/handbook';
+import { forChapter } from '../../../data/graph';
+import { edition } from '../../../data/reader';
+import { tr } from '../../../data/schema';
+import { further, sections } from '../../../data/sections';
+import { book, doi, publisher, editors, locales, stories, worlds, url, type Lang } from '../../../data/site';
+import Source from '../../../components/Source.astro';
+import { furtherEvidence } from '../../../data/evidence';
+
+export const getStaticPaths = () => locales.flatMap(lang => chapters.map(({ id }) => ({ params:{ lang,id:String(id) },props:{ lang,id } })));
+interface Props { lang: Lang; id: number }
+const { lang, id } = Astro.props;
+const { entries, varieties, definitions } = edition(lang);
+const guide = entries[id-1];
+const original = chapters[id-1];
+const nearby = definitions.filter(item => item.chapter === id);
+const articles = forChapter.get(id);
+const portrait = varieties.find(item => item.id === id);
+const story = stories.find(s => s.id === guide.story)!;
+const world = worlds.find(w => w.id === guide.world)!;
+const parts = [
+  tr('Introduction', 'Destpêk', 'پێشەکی'),
+  tr('Language varieties', 'Cureyên ziman', 'جۆرەکانی زمان'),
+  tr('Structure and contact', 'Avahî û têkiliya zimanan', 'پێکهاتە و پەیوەندیی زمانەکان'),
+  tr('Sociolinguistics', 'Civakzimannasî', 'کۆمەڵەزمانەوانی'),
+  tr('Applied linguistics', 'Zimannasiya sepandî', 'زمانەوانیی کارەکی'),
+  tr('Arts and literature', 'Huner û wêje', 'هونەر و ئەدەب'),
+];
+const labels = {
+  trail: tr('Chapter guide', 'Rêbera beşê', 'ڕێبەری بەش'),
+  example: tr('An example', 'Mînakek', 'نموونەیەک'),
+  limit: tr('What this leaves open', 'Çi hîn bêbersiv dimîne?', 'چی هێشتا بێ وەڵامە؟'),
+  terms: tr('Terms in this guide', 'Têgehên vê rêberê', 'زاراوەکانی ئەم ڕێبەرە'),
+  source: tr('Source note', 'Têbîniya çavkaniyê', 'تێبینیی سەرچاوە'),
+  chapter: tr('Chapter', 'Beş', 'بەش'),
+  page: tr('p.', 'r.', 'ل.'),
+  pages: tr('pp.', 'r.', 'ل.'),
+  exampleLabel: tr('Example:', 'Mînak:', 'نموونە:'),
+  edited: tr('Edited by', 'Amadekar', 'بە ئامادەکردنی'),
+  articles: tr('Related encyclopedia articles', 'Gotarên têkildar ên ansîklopediyê', 'وتارە پەیوەندیدارەکانی ئینسایکڵۆپیدیا'),
+};
+const [exampleStart, exampleEnd] = guide.pages;
+const examplePages = exampleStart === exampleEnd ? String(exampleStart) : `${exampleStart}–${exampleEnd}`;
+const exampleUnit = (exampleStart === exampleEnd ? labels.page : labels.pages)[lang];
+const pages = `${guide.start}–${guide.end}`;
+const additional = furtherEvidence[id] ?? [];
+const locators = additional.map(({ chapter, pages:[a,b] }) =>
+  `${labels.chapter[lang]} ${chapter}, ${a === b ? `${labels.page[lang]} ${a}` : `${labels.pages[lang]} ${a}–${b}`}.`
+);
+const citation = [`${guide.author}. “${original.title}.” ${book}. ${labels.edited[lang]}: ${editors}. Oxford University Press, © 2027. ${labels.chapter[lang]} ${id}, ${labels.pages[lang]} ${pages}. ${labels.exampleLabel[lang]} ${exampleUnit} ${examplePages}.`, ...locators, doi].join(' ');
+---
+<Layout {lang} path={`/library/${id}/`} title={guide.question} description={guide.answer}>
+  <article class="wrap guide">
+    <nav class="field-trail" aria-label={labels.trail[lang]}>
+      <a href={url(lang,sections.guides.path)}>{sections.guides.name[lang]}</a>
+      <span>{parts[guide.part][lang]} · {labels.chapter[lang]} <bdi dir="ltr">{id}</bdi></span>
+    </nav>
+    <header class="field-head">
+      <div>
+        <p class="kicker">{guide.title}</p>
+        <h1>{guide.question}</h1>
+        <p id="answer" class="lede answer" data-claim={`guide-${id}.answer`}>{guide.answer}</p>
+      </div>
+      <bdi class="folio-mark" dir="ltr" aria-hidden="true">{String(id).padStart(2,'0')}</bdi>
+    </header>
+    <div class="folio-grid">
+      <div class="reading">
+        <section>
+          <h2>{labels.example[lang]}</h2>
+          <p id="example" data-claim={`guide-${id}.example`}>{guide.example} <a class="locator" href="#source">{exampleUnit} <bdi dir="ltr">{examplePages}</bdi></a></p>
+        </section>
+        <section>
+          <h2>{labels.limit[lang]}</h2>
+          <p id="limit" data-claim={`guide-${id}.limit`}>{guide.limit}</p>
+        </section>
+        {nearby.length > 0 && <section>
+          <h2>{labels.terms[lang]}</h2>
+          <dl class="terms">
+            {nearby.map(t => <div>
+              <dt><a href={url(lang,`/glossary/#${t.id}`)}>{t.term}</a></dt>
+              <dd>{t.definition}</dd>
+            </div>)}
+          </dl>
+          <a class="text-link" href={url(lang,sections.glossary.path)}>{sections.glossary.name[lang]}</a>
+        </section>}
+      </div>
+      <aside class="field-sheet source-sheet" id="source" aria-labelledby="evidence">
+        <p class="kicker"><span class="loom" aria-hidden="true"></span>{labels.source[lang]}</p>
+        <h2 id="evidence"><bdi lang="en" dir="ltr"><cite>{original.title}</cite></bdi></h2>
+        <p><bdi dir="ltr">{guide.author}</bdi></p>
+        <p class="field-source">{labels.chapter[lang]} <bdi dir="ltr">{id}</bdi> · {labels.pages[lang]} <bdi dir="ltr">{pages}</bdi><br/>{labels.exampleLabel[lang]} {exampleUnit} <bdi dir="ltr">{examplePages}</bdi></p>
+        {additional.map(source=><p class="field-source"><Source {lang} {source}/></p>)}
+        <p class="field-source"><a href={publisher} rel="external"><bdi lang="en" dir="ltr"><cite>{book}</cite></bdi> <span aria-hidden="true">↗</span></a><br/>{labels.edited[lang]}: <bdi dir="ltr">{editors}</bdi><br/><bdi lang="en" dir="ltr">Oxford University Press, © 2027</bdi></p>
+        <Actions {lang} {citation}/>
+      </aside>
+    </div>
+    <nav class="continuation" aria-labelledby="continue-title">
+      <h2 id="continue-title" class="kicker">{further[lang]}</h2>
+      <a class="related" href={url(lang,`/library/${guide.related}/`)}>{entries[guide.related-1].question}<Icon name="arrow" size={28}/></a>
+      <p>{guide.connection}</p>
+      {articles?.length && <div class="articles">
+        <h3>{labels.articles[lang]}</h3>
+        <div class="field-list">
+          {articles.map(article => <a href={url(lang,`/encyclopedia/${article.id}/`)}>{article.title[lang]}<Icon name="arrow"/></a>)}
+        </div>
+      </div>}
+      <div class="links">
+        {portrait && <a class="text-link" href={url(lang,`/portraits/${id}/`)}>{portrait.name}</a>}
+        <a class="text-link" href={url(lang,`/worlds/${world.id}/`)}>{world.title[lang]}</a>
+        <a class="text-link" href={url(lang,`/stories/${story.id}/`)}>{story.title[lang]}</a>
+        <a class="text-link" href={url(lang,sections.encyclopedia.path)}>{sections.encyclopedia.name[lang]}</a>
+        <a class="text-link" href={url(lang,sections.words.path)}>{sections.words.name[lang]}</a>
+      </div>
+    </nav>
+  </article>
+</Layout>
+<style>
+  .guide {max-inline-size:1100px;padding-block-end:clamp(2.5rem,6vw,6rem)}
+  .field-trail {border-block-end:1px solid var(--rule);color:var(--muted)}
+  .folio-mark {
+    align-self:start;border-block-start:1px solid var(--clay);padding-block-start:.18em;
+    min-inline-size:2ch;color:var(--clay);text-align:center;font:italic 450 clamp(3rem,7vw,6rem)/1 var(--serif);
+  }
+  .answer {max-inline-size:54ch;font:400 clamp(1.28rem,2.2vw,1.78rem)/1.52 var(--serif);color:var(--ink)}
+  .answer:lang(ckb) {line-height:1.8}
+  .reading {font:400 clamp(1.16rem,1.7vw,1.32rem)/1.58 var(--serif);overflow-wrap:anywhere}
+  .reading:lang(ckb) {line-height:1.85}
+  .reading section + section {margin-block-start:clamp(1.65rem,3.5vw,2.6rem);padding-block-start:1.1rem;border-block-start:1px solid var(--rule)}
+  .reading h2 {color:var(--deep);font-size:clamp(1.6rem,2.75vw,2.2rem);margin-block-end:.45rem}
+  .reading p {max-inline-size:62ch}
+  .locator {font:650 .7em/1.5 var(--sans);color:var(--clay);white-space:nowrap}
+  .locator:lang(ckb) {font-size:.9em}
+  .terms > div {border-block-end:1px solid var(--rule);padding-block:.65rem}
+  .terms dt {font-weight:680;color:var(--green)}
+  .terms + a {margin-block-start:.8rem}
+  .source-sheet {border:1px solid var(--rule);border-block-start:2px solid var(--green);border-radius:10px}
+  .source-sheet .loom {margin-inline-end:.7rem;vertical-align:middle}
+  .source-sheet h2 cite {font-style:normal}
+  .source-sheet :global(.actions) {margin-block-start:.9rem;padding-block-start:.4rem;border-block-start:1px solid var(--rule)}
+  #source:target,#source:has(#evidence:target) {border-block-start-color:var(--clay)}
+  .continuation {border-block-start:1px solid var(--rule);padding-block-start:1.65rem;overflow-wrap:anywhere}
+  .continuation > p {max-inline-size:62ch}
+  .related {
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    font:clamp(1.5rem,3vw,2.65rem)/1.3 var(--serif);margin-block:.55em;
+    text-decoration-color:var(--clay);
+  }
+  .related:lang(ckb) {line-height:1.55}
+  .related:hover {text-decoration-color:currentColor}
+  .related :global(svg) {flex:none;color:var(--green)}
+  .articles {margin-block-start:1.75rem}
+  .articles h3 {font-size:clamp(1.35rem,2.4vw,1.75rem)}
+  .links {display:flex;gap:.6rem 1.65rem;flex-wrap:wrap;margin-block-start:1.25rem}
+  @media (max-width:760px) {.folio-mark{display:none}}
+  @media print {
+    .guide {padding-block-end:0}
+    .folio-mark,.loom,.related :global(svg),.field-list :global(svg) {display:none}
+    .reading {font-size:1rem}
+    .source-sheet {break-inside:avoid}
+  }
+</style>

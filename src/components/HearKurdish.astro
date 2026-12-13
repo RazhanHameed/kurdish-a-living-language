@@ -1,0 +1,353 @@
+---
+import { recordings } from '../data/recordings';
+import { tr } from '../data/schema';
+import { dir, url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (...text: Parameters<typeof tr>) => tr(...text)[lang];
+const title = t('Hear Kurdish', 'Guh bide kurdî', 'گوێ لە کوردی بگرە');
+const play = t('Play recording', 'Tomarê lêxe', 'تۆمارەکە لێ بدە');
+const number = new Intl.NumberFormat(lang === 'ckb' ? 'ar-IQ-u-nu-arabext' : lang);
+const total = number.format(recordings.length);
+// Begin with the syllable comparison suggested in the listening room: keç, then kevçî.
+const opening = recordings.findIndex(clip => clip.id === 'kur-74');
+const clips = recordings.map((_, i) => {
+  const { id, transcript, cues, audio, source, credit, license, licenseUrl } = recordings[i <= opening ? opening - i : i];
+  return {
+    transcript, audio, source, credit, license, licenseUrl,
+    meaning: cues[0].text[lang],
+    number: number.format(i + 1),
+    room: url(lang, `/listen/?clip=${id}#${id}`),
+  };
+});
+const first = clips[0];
+---
+<div class="hear no-print" lang={lang} dir={dir(lang)} data-hear>
+  <a class="hear-cta" href={url(lang, '/listen/')} data-hear-fallback>
+    <span class="hear-round" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2.5a.6.6 0 0 1 .9-.5l8 5.5a.6.6 0 0 1 0 1l-8 5.5a.6.6 0 0 1-.9-.5z"/></svg></span>
+    {title}
+  </a>
+  <button class="hear-cta" type="button" aria-haspopup="dialog" aria-controls="hear-kurdish-dialog" data-hear-open hidden>
+    <span class="hear-round" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2.5a.6.6 0 0 1 .9-.5l8 5.5a.6.6 0 0 1 0 1l-8 5.5a.6.6 0 0 1-.9-.5z"/></svg></span>
+    {title}
+  </button>
+
+  <dialog class="hear-dialog" id="hear-kurdish-dialog" aria-labelledby="hear-kurdish-title"
+    data-clips={JSON.stringify(clips)}
+    data-loading={t('Loading audio:', 'Deng tê barkirin:', 'دەنگەکە بار دەبێت:')}
+    data-playing={t('Now playing:', 'Deng tê lêdan:', 'دەنگەکە لێ دەدرێت:')}
+    data-paused={t('Paused:', 'Deng hate rawestandin:', 'دەنگەکە وەستێنرا:')}
+    data-ended={t('Recording finished:', 'Tomar bi dawî bû:', 'تۆمارەکە تەواو بوو:')}
+    data-error={t('The recording couldn’t play here.', 'Tomar li vir lê neket.', 'تۆمارەکە لێرە لێ نەدرا.')}>
+    <div class="hear-heading">
+      <h2 id="hear-kurdish-title"><img src={`${import.meta.env.BASE_URL}mark.svg`} width="24" height="24" alt="" />{title}</h2>
+      <form method="dialog">
+        <button class="hear-close" type="submit" autofocus aria-label={t('Close listening preview', 'Guhdariya kurt bigire', 'گوێگرتنی کورت دابخە')}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="hear-specimen">
+      <p class="hear-caption">{t('Transcript · one word', 'Peyva nivîskî · yek peyv', 'دەق · یەک وشە')}</p>
+      <p class="hear-word"><bdi lang="ku" dir="ltr" data-word>{first.transcript}</bdi></p>
+      <p class="hear-meaning"><span class="sr-only">{t('Meaning:', 'Wate:', 'واتا:')} </span><span data-meaning>{first.meaning}</span></p>
+    </div>
+
+    <progress class="hear-progress" value="0" max="1" aria-label={t('Recording progress', 'Pêşveçûna lêdana tomarê', 'پێشکەوتنی لێدانی تۆمار')}></progress>
+    <div class="hear-controls">
+      <button class="hear-step" type="button" data-prev aria-label={t('Previous recording', 'Tomara berê', 'تۆماری پێشوو')}>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4h1.7v12H4zm2.9 6L16 4v12z"/></svg>
+      </button>
+      <button class="hear-play" type="button" aria-label={play} data-action="play" data-play={play}
+        data-pause={t('Pause recording', 'Tomarê rawestîne', 'تۆمارەکە بوەستێنە')}
+        data-replay={t('Replay recording', 'Tomarê ji nû ve lêxe', 'تۆمارەکە دووبارە لێ بدە')}>
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path class="hear-icon-play" d="M8 4.5a.7.7 0 0 1 1.1-.6l11 7.5a.7.7 0 0 1 0 1.2l-11 7.5a.7.7 0 0 1-1.1-.6z"/>
+          <path class="hear-icon-pause" d="M7 5h3v14H7zm7 0h3v14h-3z"/>
+          <path class="hear-icon-replay" d="M4 3v6h6L7.5 6.5A7 7 0 1 1 5 13H3a9 9 0 1 0 3-7.9L4 3z"/>
+        </svg>
+      </button>
+      <button class="hear-step" type="button" data-next aria-label={t('Next recording', 'Tomara din', 'تۆماری دواتر')}>
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16 4h-1.7v12H16zM13.1 10 4 4v12z"/></svg>
+      </button>
+    </div>
+    <p class="hear-count"><span class="sr-only">{t('Recording', 'Tomar', 'تۆمار')} </span><bdi dir="ltr"><span data-number>{first.number}</span> / {total}</bdi></p>
+    <audio preload="none"></audio>
+    <div class="hear-feedback">
+      <p class="sr-only" role="status" aria-atomic="true" data-status><span data-message></span>{' '}<bdi lang="ku" dir="ltr" data-status-word></bdi></p>
+      <a href={first.audio} data-audio-file hidden>{t('Open audio file', 'Pelê dengî veke', 'پەڕگەی دەنگ بکەرەوە')}</a>
+    </div>
+
+    <div class="hear-notes">
+      <a class="hear-room" data-room href={first.room}>
+        {t('Explore this clip in the listening room', 'Vê tomarê li odeya guhdariyê nas bike', 'ئەم تۆمارە لە ژووری گوێگرتندا بناسە')}
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h13m-5-5 5 5-5 5"/></svg>
+      </a>
+      <p class="hear-credit">
+        {t('Matching source transcription:', 'Nivîsa peyva heman a li çavkaniyê:', 'دەقی هاوتا لە سەرچاوە:')}
+        <a data-source href={first.source}><bdi dir="ltr" data-credit>{first.credit}</bdi> · <bdi lang="en" dir="ltr">Wikimedia Commons</bdi></a>
+        <span aria-hidden="true"> / </span><a data-license href={first.licenseUrl} rel="license"><bdi dir="ltr">{first.license}</bdi></a>
+      </p>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  type Clip = {
+    transcript: string; meaning: string; number: string; room: string;
+    audio: string; source: string; credit: string; license: string; licenseUrl: string;
+  };
+  type Action = 'play' | 'pause' | 'replay';
+  type Status = 'loading' | 'playing' | 'paused' | 'ended' | 'error';
+
+  for (const hear of document.querySelectorAll('[data-hear]')) {
+    const dialog = hear.querySelector('dialog')!;
+    const audio = dialog.querySelector('audio')!;
+    if (typeof dialog.showModal !== 'function' || typeof audio.play !== 'function') continue;
+
+    const clips: Clip[] = JSON.parse(dialog.dataset.clips!);
+    const trigger = hear.querySelector<HTMLButtonElement>('[data-hear-open]')!;
+    const fallback = hear.querySelector<HTMLAnchorElement>('[data-hear-fallback]')!;
+    const play = dialog.querySelector<HTMLButtonElement>('.hear-play')!;
+    const progress = dialog.querySelector('progress')!;
+    const word = dialog.querySelector('[data-word]')!;
+    const meaning = dialog.querySelector('[data-meaning]')!;
+    const number = dialog.querySelector('[data-number]')!;
+    const room = dialog.querySelector<HTMLAnchorElement>('[data-room]')!;
+    const source = dialog.querySelector<HTMLAnchorElement>('[data-source]')!;
+    const credit = dialog.querySelector('[data-credit]')!;
+    const license = dialog.querySelector<HTMLAnchorElement>('[data-license]')!;
+    const licenseName = license.querySelector('bdi')!;
+    const status = dialog.querySelector('[data-status]')!;
+    const message = dialog.querySelector('[data-message]')!;
+    const statusWord = dialog.querySelector('[data-status-word]')!;
+    const audioFile = dialog.querySelector<HTMLAnchorElement>('[data-audio-file]')!;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let attempt = 0;
+    let frame = 0;
+
+    function setAction(action: Action) {
+      play.dataset.action = action;
+      play.setAttribute('aria-label', play.dataset[action]!);
+    }
+
+    function announce(state: Status) {
+      const failed = state === 'error';
+      status.classList.toggle('sr-only', !failed);
+      audioFile.hidden = !failed;
+      const spokenWord = failed ? '' : clips[index].transcript;
+      const label = dialog.dataset[state]!;
+      if (statusWord.textContent !== spokenWord) statusWord.textContent = spokenWord;
+      if (message.textContent !== label) message.textContent = label;
+    }
+
+    function syncProgress() {
+      progress.value = audio.ended ? 1 : Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.currentTime / audio.duration : 0;
+    }
+
+    function tick() {
+      syncProgress();
+      frame = dialog.open && !audio.paused && !motion.matches ? requestAnimationFrame(tick) : 0;
+    }
+
+    function stopClock() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+
+    function failed() {
+      if (!dialog.open || !audioFile.hidden) return;
+      stopClock();
+      setAction('play');
+      announce('error');
+    }
+
+    function startPlayback() {
+      const ticket = ++attempt;
+      const clip = clips[index];
+      if (audio.getAttribute('src') !== clip.audio || audio.error) audio.src = clip.audio;
+      else if (audio.ended) audio.currentTime = 0;
+      syncProgress();
+      setAction('pause');
+      announce('loading');
+      void audio.play().catch(() => {
+        if (ticket === attempt) failed();
+      });
+    }
+
+    function select(next: number) {
+      stopClock();
+      index = next;
+      const clip = clips[index];
+      word.textContent = clip.transcript;
+      meaning.textContent = clip.meaning;
+      number.textContent = clip.number;
+      room.href = clip.room;
+      audioFile.href = clip.audio;
+      source.href = clip.source;
+      credit.textContent = clip.credit;
+      license.href = clip.licenseUrl;
+      licenseName.textContent = clip.license;
+      startPlayback();
+    }
+
+    function pause() {
+      ++attempt;
+      stopClock();
+      syncProgress();
+      setAction('play');
+      announce('paused');
+    }
+
+    function release() {
+      ++attempt;
+      stopClock();
+      if (!audio.hasAttribute('src')) return;
+      audio.pause();
+      audio.removeAttribute('src');
+      audio.load();
+    }
+
+    trigger.addEventListener('click', () => {
+      trigger.focus({ preventScroll: true });
+      dialog.showModal();
+      select(0);
+    });
+    dialog.querySelector('[data-prev]')!.addEventListener('click', () => select((index + clips.length - 1) % clips.length));
+    dialog.querySelector('[data-next]')!.addEventListener('click', () => select((index + 1) % clips.length));
+    play.addEventListener('click', () => {
+      if (play.dataset.action === 'pause') {
+        audio.pause();
+        pause();
+      } else startPlayback();
+    });
+
+    audio.addEventListener('playing', () => {
+      if (!dialog.open || audio.paused || audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      announce('playing');
+      if (!frame) tick();
+    });
+    audio.addEventListener('waiting', () => {
+      if (!dialog.open || audio.paused || audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) return;
+      stopClock();
+      announce('loading');
+    });
+    audio.addEventListener('pause', () => {
+      if (dialog.open && audio.paused && !audio.ended && !audio.error && play.dataset.action === 'pause') pause();
+    });
+    audio.addEventListener('timeupdate', syncProgress);
+    audio.addEventListener('ended', () => {
+      if (!dialog.open || !audio.ended) return;
+      stopClock();
+      syncProgress();
+      setAction('replay');
+      announce('ended');
+    });
+    audio.addEventListener('error', () => { if (audio.error) failed(); });
+    dialog.addEventListener('close', () => { if (!dialog.open) release(); });
+    window.addEventListener('pagehide', () => {
+      if (dialog.open) dialog.close();
+      release();
+    });
+
+    trigger.hidden = false;
+    fallback.hidden = true;
+  }
+</script>
+
+<style>
+  .hear {display:contents}
+  .hear [hidden] {display:none}
+  .hear-cta {
+    display:inline-flex;align-items:center;gap:12px;min-block-size:52px;
+    font:600 15px/1.45 var(--sans);letter-spacing:normal;text-align:start;text-decoration:none;
+    color:#fff6e6;background:transparent;border:0;padding:0;
+  }
+  .hear-cta:lang(ckb) {font-size:1.13rem}
+  .hear-round {
+    display:grid;place-items:center;flex:none;inline-size:44px;block-size:44px;
+    border:1px solid #fff1d9;border-radius:50%;transition:background .22s,color .22s;
+  }
+  .hear-cta:hover .hear-round {background:#fff1d9;color:#122828}
+  .hear [data-hear-fallback]:hover {color:var(--sun)}
+  .hear-cta:focus-visible,.hear-dialog :is(button,a):focus-visible {
+    outline:2px solid var(--sun,#ffce75);outline-offset:3px;
+  }
+
+  .hear-dialog {
+    --accent:var(--sun,#ffce75);
+    --ivory:#fff6e6;
+    --soft:#e1cfae;
+    --metal:#856d48;
+    position:fixed;inset:0;margin:auto;inline-size:min(30rem,calc(100% - 1.5rem));
+    max-block-size:calc(100% - 1.5rem);overflow:auto;overscroll-behavior:contain;
+    padding:clamp(1rem,5vw,2rem);border:1px solid var(--metal);border-radius:12px;
+    background:radial-gradient(ellipse at 50% 38%,#133638,#0b2326 74%);
+    box-shadow:0 24px 80px #020c0dc4;color:var(--ivory);color-scheme:dark;
+    font:500 .9rem/1.55 var(--sans);letter-spacing:normal;text-align:start;text-shadow:none;
+  }
+  .hear-dialog:not([open]) {display:none}
+  .hear-dialog::backdrop {background:#061719c9;backdrop-filter:blur(8px)}
+  .hear-dialog[open] {animation:listen-in .22s ease-out}
+  @keyframes listen-in {from {opacity:0;translate:0 6px}}
+  .hear-heading {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-block-end:1px solid var(--metal);padding-block-end:.6rem;
+  }
+  .hear-heading h2 {
+    display:flex;align-items:center;gap:.65rem;margin:0;color:var(--accent);
+    font:750 .83rem/1.55 var(--sans);letter-spacing:.07em;
+  }
+  .hear-heading img {flex:none}
+  .hear-heading h2:lang(ckb),.hear-meaning:lang(ckb),.hear-room:lang(ckb) {font-size:1.08rem}
+  .hear-close,.hear-step,.hear-play {
+    display:grid;place-items:center;inline-size:44px;block-size:44px;border-radius:50%;
+    border:1px solid transparent;color:var(--ivory);background:transparent;
+  }
+  .hear-close:hover,.hear-step:hover {background:#285052;border-color:#a28b62}
+  .hear-specimen {text-align:center;padding-block:clamp(1.3rem,5vw,2.1rem) 1.25rem}
+  .hear-caption {
+    color:var(--soft);font-size:.7rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .hear-caption:lang(ckb) {font-size:.875rem}
+  .hear-word {
+    margin-block:.42rem 0;color:var(--ivory);
+    font:450 clamp(3rem,15.5vw,5.75rem)/1.07 var(--serif);overflow-wrap:anywhere;
+  }
+  .hear-word bdi {letter-spacing:-.045em}
+  .hear-meaning {color:var(--soft);font-size:1rem}
+  .hear-progress {
+    display:block;appearance:none;inline-size:100%;block-size:4px;border:0;border-radius:4px;
+    overflow:hidden;background:#4f625b;accent-color:var(--accent);
+  }
+  .hear-progress::-webkit-progress-bar {background:#4f625b}
+  .hear-progress::-webkit-progress-value {background:var(--accent)}
+  .hear-progress::-moz-progress-bar {background:var(--accent)}
+  .hear-controls {display:flex;align-items:center;justify-content:center;gap:1rem;margin-block-start:1rem}
+  .hear-step {border-color:#a28b62}
+  .hear-play {inline-size:56px;block-size:56px;background:var(--accent);color:#152b2a}
+  .hear-play:hover {background:#ffe5af}
+  .hear-play:not([data-action="play"]) .hear-icon-play,
+  .hear-play:not([data-action="pause"]) .hear-icon-pause,
+  .hear-play:not([data-action="replay"]) .hear-icon-replay {display:none}
+  .hear-step:dir(rtl) svg,.hear-room:dir(rtl) svg {transform:scaleX(-1)}
+  .hear-count {margin-block-start:.45rem;color:var(--soft);font-size:.8rem;text-align:center;font-variant-numeric:tabular-nums}
+  .hear-feedback {color:var(--ivory);text-align:center}
+  .hear-feedback a:not([hidden]) {display:inline-flex;align-items:center;min-block-size:44px}
+  .hear-notes {margin-block-start:.95rem;border-block-start:1px solid var(--metal);text-align:center}
+  .hear-room {
+    display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+    min-block-size:44px;padding-block:.3rem;color:var(--accent);font-weight:700;
+  }
+  .hear-room svg {flex:none}
+  .hear-credit {color:var(--soft);font-size:.76rem;line-height:1.55}
+  .hear-credit:lang(ckb) {font-size:.95rem}
+  .hear-credit a {margin-inline-start:.35em;color:inherit}
+  .hear-dialog a:hover {color:var(--ivory)}
+
+  @media print {.hear,.hear-dialog::backdrop {display:none!important}}
+</style>

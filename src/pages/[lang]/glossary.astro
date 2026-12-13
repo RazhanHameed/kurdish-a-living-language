@@ -1,0 +1,111 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Source from '../../components/Source.astro';
+import { termEvidence } from '../../data/evidence';
+import { edition } from '../../data/reader';
+import { tr } from '../../data/schema';
+import { sections } from '../../data/sections';
+import { localePaths, url, type Lang } from '../../data/site';
+
+export const getStaticPaths = localePaths;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { entries, definitions } = edition(lang);
+const labels = {
+  intro: tr('Look up a term, then follow its chapter guide to see how it is used.', 'Li têgehekê bigere, paşê biçe rêbera beşê da ku bibînî ew çawa tê bikaranîn.', 'بەدوای زاراوەیەکدا بگەڕێ، پاشان ڕێبەری بەشەکە بخوێنەوە بۆ ئەوەی بزانیت چۆن بەکار دەهێنرێت.'),
+  initial: tr('Browse by initial letter', 'Li gorî tîpa destpêkê bigere', 'بەپێی پیتی یەکەم بگەڕێ'),
+  chapter: tr('Chapter', 'Beş', 'بەش'),
+};
+const title = sections.glossary.name[lang];
+const collator = new Intl.Collator(lang === 'kmr' ? ['ku', 'en'] : lang === 'ckb' ? ['ckb', 'fa'] : 'en');
+const groups = new Map<string, typeof definitions>();
+for (const definition of definitions.sort((a, b) => collator.compare(a.term, b.term))) {
+  const [initial] = definition.term.normalize('NFC');
+  const letter = initial.toUpperCase();
+  const group = groups.get(letter);
+  if (group) group.push(definition);
+  else groups.set(letter, [definition]);
+}
+---
+<Layout {lang} path="/glossary/" {title} description={labels.intro[lang]}>
+  <div class="wrap glossary">
+    <nav class="field-trail" aria-label={title}>
+      <a href={url(lang,sections.guides.path)}>{sections.guides.name[lang]}</a>
+      <a href={url(lang,sections.encyclopedia.path)}>{sections.encyclopedia.name[lang]}</a>
+      <a href={url(lang,sections.words.path)}>{sections.words.name[lang]}</a>
+    </nav>
+    <header class="field-head">
+      <div>
+        <span class="loom" aria-hidden="true"></span>
+        <h1>{title}</h1>
+        <p class="lede">{labels.intro[lang]}</p>
+      </div>
+    </header>
+    <nav class="initials no-print" aria-label={labels.initial[lang]}>
+      {[...groups.keys()].map(letter => <a href={`#letter-${letter}`}>{letter}</a>)}
+    </nav>
+    {[...groups].map(([letter, group]) => <section class="letter-group" id={`letter-${letter}`} aria-labelledby={`heading-${letter}`}>
+      <h2 id={`heading-${letter}`}>{letter}</h2>
+      <dl>
+        {group.map(term => <div id={term.id} class="definition">
+          <dt><dfn>{term.term}</dfn>
+            {lang !== 'en' && term.term !== term.original && <small><bdi lang="en" dir="ltr">{term.original}</bdi></small>}
+          </dt>
+          <dd>
+            <p>{term.definition}</p>
+            <a class="field-source" href={url(lang,`/library/${term.chapter}/`)}>{labels.chapter[lang]} <bdi dir="ltr">{term.chapter}</bdi> · {entries[term.chapter-1].title}</a>
+            {termEvidence[term.original]?.map(source=><p class="field-source"><Source {lang} {source}/></p>)}
+          </dd>
+        </div>)}
+      </dl>
+    </section>)}
+  </div>
+</Layout>
+<style>
+  .glossary {max-inline-size:1060px;padding-block-end:clamp(2.5rem,6vw,6rem)}
+  .field-trail {border-block-end:1px solid var(--rule)}
+  .loom {color:var(--clay)}
+  .initials {
+    display:flex;flex-wrap:wrap;gap:.2rem;margin-block:1.3rem clamp(1.65rem,4vw,3rem);
+    padding:.45rem;background:var(--cream);border:1px solid var(--rule);border-radius:10px;
+  }
+  .initials a {
+    display:grid;place-items:center;min-inline-size:44px;min-block-size:44px;border-radius:8px;
+    color:var(--green);font:600 1.2rem/1 var(--serif);text-decoration:none;
+  }
+  .initials a:hover {color:var(--paper);background:var(--green)}
+  .letter-group {
+    display:grid;grid-template-columns:clamp(2.75rem,9vw,6.5rem) minmax(0,1fr);
+    border-block-start:1px solid var(--rule);padding-block-start:.85rem;
+  }
+  .letter-group + .letter-group {margin-block-start:clamp(1.65rem,4vw,3rem)}
+  .letter-group h2 {font-size:clamp(2.2rem,5vw,4rem);color:var(--clay);text-align:start}
+  .letter-group:target {border-block-start-color:var(--clay)}
+  .definition {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:.35rem 5%;
+    padding:1rem clamp(.55rem,1.5vw,1.25rem);border-inline-start:2px solid transparent;
+    overflow-wrap:anywhere;break-inside:avoid;
+  }
+  .definition + .definition {border-block-start:1px solid var(--rule)}
+  .definition:target {background:var(--cream);border-inline-start-color:var(--clay)}
+  dt {font:550 clamp(1.4rem,2.6vw,1.8rem)/1.25 var(--serif);color:var(--deep)}
+  dt:lang(ckb) {line-height:1.55}
+  dfn {font-style:normal}
+  dt small {display:block;margin-block-start:.25rem;color:var(--muted);font:.85rem/1.4 var(--sans)}
+  dd > p:first-child {max-inline-size:60ch;font:400 clamp(1.14rem,1.8vw,1.27rem)/1.52 var(--serif)}
+  dd > p:first-child:lang(ckb) {line-height:1.8}
+  dd > a {display:inline-block;margin-block-start:.5rem;color:var(--green)}
+  dd > a:hover {color:var(--clay)}
+  dd > p.field-source {margin-block-start:.2rem}
+  @media (max-width:640px) {
+    .letter-group,.definition {grid-template-columns:minmax(0,1fr)}
+    .letter-group h2 {margin-block-end:.25rem}
+    .definition {padding-block:.8rem}
+  }
+  @media print {
+    .glossary {padding-block-end:0}
+    .loom {display:none}
+    .letter-group {display:block}
+    .definition:target {background:transparent}
+  }
+</style>

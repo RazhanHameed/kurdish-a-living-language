@@ -1,0 +1,336 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import Icon from '../../../components/Icon.astro';
+import { collection } from '../../../data/collection';
+import { edition } from '../../../data/reader';
+import { tr } from '../../../data/schema';
+import { sections } from '../../../data/sections';
+import { dir, localePaths, ui, url, type Lang } from '../../../data/site';
+
+export const getStaticPaths = localePaths;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { entries, varieties, definitions } = edition(lang);
+const labels = {
+  title: tr('Research library', 'Pirtûkxaneya lêkolînê', 'کتێبخانەی توێژینەوە'),
+  handbook: tr('The handbook', 'Destpirtûk', 'دەستنامە'),
+  intro: tr('Find a guide by word, place, date, author or question. Each guide points to the relevant printed pages.', 'Rêberekê li gorî peyv, cih, dîrok, nivîskar an pirsê bibîne. Her rêber nîşan dide ku li kîjan rûpelên çapkirî binêrî.', 'بە وشە، شوێن، بەروار، نووسەر یان پرسیارێک ڕێبەرێک بدۆزەوە. هەر ڕێبەرێک ئاماژە بە لاپەڕە چاپکراوە پەیوەندیدارەکان دەکات.'),
+  portraits: tr('Variety portraits', 'Portreyên cureyên ziman', 'ناسنامەی جۆرەکانی زمان'),
+  methods: tr('Source & methods', 'Çavkanî û rêbaz', 'سەرچاوە و ڕێباز'),
+  search: tr('Search the library', 'Li pirtûkxaneyê bigere', 'لە کتێبخانە بگەڕێ'),
+  query: tr('Search terms', 'Peyvên lêgerînê', 'وشەکانی گەڕان'),
+  hint: tr('Try Sorani, Hawar or Duhok', 'Mînak: Soranî, Hawar an Dihok', 'نموونە: سۆرانی، هاوار یان دهۆک'),
+  part: tr('Part of the handbook', 'Beşa destpirtûkê', 'بەشی دەستنامە'),
+  allParts: tr('All parts', 'Hemû beş', 'هەموو بەشەکان'),
+  reset: tr('Clear filters', 'Parzûnan rake', 'پاڵێوەرەکان پاک بکەرەوە'),
+  page: tr('pp.', 'r.', 'ل.'),
+  matched: tr('Matched:', 'Li hev hat:', 'ئەنجامی گونجاو:'),
+  one: tr('1 guide', 'Yek rêber', 'یەک ڕێبەر'),
+  many: tr('{count} guides', '{count} rêber', '{count} ڕێبەر'),
+  none: tr('No guides found. Try a shorter name or clear the filters.', 'Tu rêber nehat dîtin. Navekî kurttir biceribîne an parzûnan rake.', 'هیچ ڕێبەرێک نەدۆزرایەوە. ناوێکی کورتتر تاقی بکەرەوە یان پاڵێوەرەکان پاک بکەرەوە.'),
+  closer: tr('A closer look', 'Ji nêz ve', 'لە نزیکەوە'),
+  six: tr('Six variety portraits', 'Şeş portreyên cureyên ziman', 'شەش ناسنامەی جۆرەکانی زمان'),
+  grouping: tr('The handbook’s six groupings reflect several ways of thinking about language and belonging. They are not a definitive family tree.', 'Şeş komên destpirtûkê nîşan didin ku ziman û girêdana bi komê re bi çend awayan tên famkirin. Ew ne dareke malbatî ya qetî ne.', 'شەش گرووپەکەی دەستنامە چەند تێڕوانینێکی جیاواز بۆ زمان و سەربەخۆزانین نیشان دەدەن. ئەم گرووپانە دارێکی یەکلاکەرەوەی خێزانی زمان نین.'),
+};
+const parts = [
+  tr('Introduction', 'Destpêk', 'پێشەکی'),
+  tr('Language varieties', 'Cureyên ziman', 'جۆرەکانی زمان'),
+  tr('Structure and contact', 'Avahî û têkiliya zimanan', 'پێکهاتە و پەیوەندیی زمانەکان'),
+  tr('Sociolinguistics', 'Civakzimannasî', 'کۆمەڵەزمانەوانی'),
+  tr('Applied linguistics', 'Zimannasiya sepandî', 'زمانەوانیی کارەکی'),
+  tr('Arts and literature', 'Huner û wêje', 'هونەر و ئەدەب'),
+];
+const cards = entries.map((entry, i) => {
+  const original = collection[i];
+  const portrait = varieties.find(p => p.id === entry.id);
+  const names = [entry.title, original.title, ...(portrait ? [portrait.name, ...portrait.labels] : [])];
+  const dates = `${original.answer} ${original.example} ${entry.answer} ${entry.example}`.match(/\b[12]\d{3}(?=\b|s\b)/g) ?? [];
+  const terms = definitions.filter(t => t.chapter === entry.id).flatMap(t => [t.term, t.original]);
+  const aliases = [...new Set([...entry.keywords, ...dates, ...terms, ...names, original.question])];
+  return { entry, names: [...new Set(names)], aliases };
+});
+---
+<Layout {lang} path="/library/" title={labels.title[lang]} description={labels.intro[lang]}>
+  <div class="wrap section library">
+    <header class="field-head">
+      <div class="library-intro">
+        <p class="kicker library-rubric">{labels.handbook[lang]} · {labels.many[lang].replace('{count}', String(entries.length))}</p>
+        <div class="library-copy">
+          <h1>{labels.title[lang]}</h1>
+          <p class="lede">{labels.intro[lang]}</p>
+        </div>
+        <div class="edition" dir="ltr" aria-hidden="true">
+          <svg width="424" height="300" viewBox="0 0 424 300" fill="none" focusable="false">
+            <defs>
+              <radialGradient id="edition-shadow">
+                <stop offset="0" stop-color="#292515" stop-opacity=".36"/>
+                <stop offset="1" stop-color="#292515" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="edition-cloth" x1="0" y1="0" x2="220" y2="236" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#20564d"/>
+                <stop offset=".6" stop-color="#103b3b"/>
+                <stop offset="1" stop-color="#092b2e"/>
+              </linearGradient>
+              <linearGradient id="edition-paper" x1="221" y1="0" x2="234" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#b49972"/>
+                <stop offset=".55" stop-color="#f0ddba"/>
+                <stop offset="1" stop-color="#c1a17b"/>
+              </linearGradient>
+              <pattern id="edition-thread" width="4" height="4" patternUnits="userSpaceOnUse">
+                <path d="M0 .5h4M.5 0v4" stroke="#f1ebdc" stroke-opacity=".12" stroke-width=".55"/>
+              </pattern>
+              <path id="edition-diamond" d="M0-12h3v3h3v3h3v3h3v6H9v3H6v3H3v3h-6V9h-3V6h-3V3h-3v-6h3v-3h3v-3h3v-3Z"/>
+            </defs>
+            <ellipse cx="221" cy="263" rx="171" ry="31" transform="rotate(-9 221 263)" fill="url(#edition-shadow)"/>
+            <g transform="matrix(.96 -.17 .23 .96 77 51)">
+              <path d="M8 230h208V0l18 15v230q0 6-7 6H21q-12-2-13-10Z" fill="#082d30"/>
+              <path d="m217 3 14 14v227l-13-10Z" fill="url(#edition-paper)"/>
+              <path d="m217 234 14 10H20q-9-1-12-10Z" fill="#dbc198"/>
+              <path d="M224 17v218m3-215v218M16 238h200m-196 3h201" stroke="#997d59" stroke-opacity=".65" stroke-width=".75"/>
+              <rect x="1" y="1" width="220" height="235" rx="5" fill="#092b2e"/>
+              <rect width="220" height="233" rx="5" fill="url(#edition-cloth)"/>
+              <rect width="220" height="233" rx="5" fill="url(#edition-thread)"/>
+              <path d="M7 3v227m5-225v223" stroke="#051e22" stroke-opacity=".65"/>
+              <rect x="20" y="10" width="190" height="211" rx="2" stroke="#e9af4c" stroke-opacity=".65"/>
+              <path d="M25 29V15h14m166 14V15h-14M25 202v14h14m166-14v14h-14" stroke="#ffce75"/>
+              <g transform="translate(115 43)" stroke="#ffce75">
+                <use href="#edition-diamond"/>
+                <path d="m0-5 5 5-5 5-5-5Zm-28 5h10m36 0h10"/>
+              </g>
+              <path d="M28 178h174v22H28z" fill="#7e3c2b"/>
+              <path d="M28 174h174m0 30H28M30 189l9-7 9 7-9 7Zm152 0 9-7 9 7-9 7Z" stroke="#e9af4c"/>
+              <g stroke="#ffce75" fill="#123d3b">
+                <use href="#edition-diamond" x="65" y="189"/>
+                <use href="#edition-diamond" x="90" y="189"/>
+                <use href="#edition-diamond" x="115" y="189"/>
+                <use href="#edition-diamond" x="140" y="189"/>
+                <use href="#edition-diamond" x="165" y="189"/>
+              </g>
+              <path d="M61 189l4-4 4 4-4 4Zm25 0 4-4 4 4-4 4Zm25 0 4-4 4 4-4 4Zm25 0 4-4 4 4-4 4Zm25 0 4-4 4 4-4 4Z" fill="#ffce75"/>
+            </g>
+          </svg>
+          <div class="foil"><p dir={dir(lang)}><span>{ui[lang].name}</span><small>{ui[lang].title}</small></p></div>
+        </div>
+      </div>
+    </header>
+    <div id="search">
+      <form class="field-tools search-tools no-print" role="search" aria-labelledby="search-title" hidden>
+        <h2 id="search-title">{labels.search[lang]}</h2>
+        <div class="search-input search-query">
+          <label for="library-query">{labels.query[lang]}</label>
+          <input id="library-query" name="q" type="search" dir="auto" placeholder={labels.hint[lang]}/>
+        </div>
+        <div class="search-input">
+          <label for="library-part">{labels.part[lang]}</label>
+          <select id="library-part" name="part">
+            <option value="">{labels.allParts[lang]}</option>
+            {parts.map((part, i) => <option value={i}>{part[lang]}</option>)}
+          </select>
+        </div>
+        <button class="search-reset" type="reset">{labels.reset[lang]}</button>
+      </form>
+      <nav class="field-trail" aria-label={labels.title[lang]}>
+        <a href="#portraits">{labels.portraits[lang]}</a>
+        <a class="glossary-link" href={url(lang,sections.glossary.path)}>{sections.glossary.name[lang]}</a>
+        <a href={url(lang,sections.encyclopedia.path)}>{sections.encyclopedia.name[lang]}</a>
+        <a href={url(lang,sections.words.path)}>{sections.words.name[lang]}</a>
+        <a href={url(lang,'/about/')}>{labels.methods[lang]}</a>
+      </nav>
+      <p class="results" role="status" data-one={labels.one[lang]} data-many={labels.many[lang]} data-none={labels.none[lang]}></p>
+    </div>
+    <section id="shelves" aria-label={sections.guides.name[lang]}>
+      {cards.map(({entry, names, aliases}) => <a class="entry" href={url(lang,`/library/${entry.id}/`)} data-part={entry.part} data-alias={JSON.stringify(aliases)} data-names={JSON.stringify(names)}>
+        <bdi class="num" dir="ltr">{String(entry.id).padStart(2,'0')}</bdi>
+        <div class="entry-copy">
+          <span class="kicker entry-title">{entry.title}</span>
+          <h2>{entry.question}</h2>
+          <p class="entry-byline"><bdi dir="ltr">{entry.author}</bdi> · {labels.page[lang]} <bdi dir="ltr">{entry.start}–{entry.end}</bdi></p>
+          <small class="match" hidden>{labels.matched[lang]} <bdi></bdi></small>
+        </div>
+        <Icon name="arrow" size={24}/>
+      </a>)}
+    </section>
+    <section id="portraits" class="field-sheet portrait-collection">
+      <div>
+        <p class="kicker"><span class="loom" aria-hidden="true"></span>{labels.closer[lang]}</p>
+        <h2>{labels.six[lang]}</h2>
+        <p class="lede">{labels.grouping[lang]}</p>
+      </div>
+      <div class="portraits field-list">
+        {varieties.map(p => <a href={url(lang,`/portraits/${p.id}/`)}>
+          <bdi class="portrait-num" dir="ltr" aria-hidden="true">{String(p.id-1).padStart(2,'0')}</bdi>
+          <span>{p.name}</span><Icon name="arrow"/>
+        </a>)}
+      </div>
+    </section>
+  </div>
+</Layout>
+<script>
+  const form = document.querySelector<HTMLFormElement>('#search form')!;
+  const query = form.querySelector<HTMLInputElement>('#library-query')!;
+  const part = form.querySelector<HTMLSelectElement>('#library-part')!;
+  const status = document.querySelector<HTMLElement>('#search [role="status"]')!;
+  const shelf = document.getElementById('shelves')!;
+  const key = (text: string) => text.normalize('NFC').toLowerCase().trim().replace(/\s+/g, ' ');
+  const fold = (text: string) => key(text)
+    .replace(/[\u0660-\u0669\u06f0-\u06f9]/g, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/ك/g, 'ک').replace(/ي/g, 'ی')
+    .normalize('NFD').replace(/\p{M}/gu, '');
+  const decode = (value: string): string[] => JSON.parse(value);
+  const rows = [...shelf.querySelectorAll<HTMLAnchorElement>('.entry')].map(node => {
+    const aliases = decode(node.dataset.alias!).map(label => ({label, folded:fold(label)}));
+    const titles = decode(node.dataset.names!).map(key);
+    const text = key([...node.querySelectorAll('.entry-title, h2, .entry-byline')].map(el => el.textContent).join(' '));
+    const match = node.querySelector<HTMLElement>('.match')!;
+    return {node, part:node.dataset.part, match, name:match.querySelector('bdi')!, aliases, titles, foldedTitles:titles.map(fold), text, all:[fold(text), ...aliases.map(a => a.folded)].join(' ')};
+  });
+  const messages = {one:status.dataset.one!, many:status.dataset.many!, none:status.dataset.none!};
+  let visible = rows;
+
+  function update(save: boolean) {
+    const q = key(query.value);
+    const normalized = fold(q);
+    const tokens = normalized ? normalized.split(' ') : [];
+    const selected = part.value;
+    const matches = rows.filter(row => (!selected || selected === row.part) && tokens.every(token => row.all.includes(token)));
+    if (normalized) {
+      const rank = (row: typeof rows[number]) => row.titles.includes(q) ? 0
+        : row.foldedTitles.includes(normalized) ? 1
+        : row.text.includes(q) ? 2
+        : row.aliases.some(alias => alias.folded === normalized) ? 3 : 4;
+      matches.sort((a, b) => rank(a) - rank(b));
+    }
+    for (const row of matches) {
+      const alias = normalized && !row.text.includes(q) && row.aliases.find(a => a.folded.includes(normalized));
+      row.match.hidden = !alias;
+      if (alias) row.name.textContent = alias.label;
+    }
+    if (matches.length !== visible.length || matches.some((row, i) => row !== visible[i])) {
+      shelf.replaceChildren(...matches.map(row => row.node));
+      visible = matches;
+    }
+    const message = matches.length === 0 ? messages.none : matches.length === 1 ? messages.one
+      : messages.many.replace('{count}', String(matches.length));
+    if (status.textContent !== message) status.textContent = message;
+    if (save) {
+      const current = new URL(location.href);
+      for (const field of [query, part]) {
+        if (field.value.trim()) current.searchParams.set(field.name, field.value);
+        else current.searchParams.delete(field.name);
+      }
+      if (current.href !== location.href) history.replaceState(history.state, '', current);
+    }
+  }
+
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    query.value = params.get('q') ?? '';
+    part.value = params.get('part') ?? '';
+    if (part.selectedIndex < 0) part.value = '';
+    update(false);
+  }
+
+  function focusSearch() {
+    if (location.hash === '#search') query.focus();
+  }
+
+  form.hidden = false;
+  restore();
+  focusSearch();
+  window.addEventListener('popstate', restore);
+  window.addEventListener('hashchange', focusSearch);
+  form.addEventListener('input', () => update(true));
+  form.addEventListener('submit', event => { event.preventDefault(); update(true); });
+  form.addEventListener('reset', event => {
+    event.preventDefault();
+    query.value = '';
+    part.value = '';
+    update(true);
+    query.focus();
+  });
+</script>
+<style>
+  .library {max-inline-size:1180px;padding-block-start:0}
+  .library-intro {
+    display:grid;grid-column:1/-1;
+    grid-template:"rubric edition" auto "copy edition" auto / minmax(0,1.45fr) minmax(0,1fr);
+    gap:.4rem clamp(1.5rem,5vw,4.5rem);
+    align-items:center;
+  }
+  .library-rubric {grid-area:rubric;align-self:end}
+  .library-copy {grid-area:copy;align-self:start;min-inline-size:0}
+  .library-copy .lede {max-inline-size:48ch}
+  .loom {margin-inline-end:.8rem;vertical-align:middle}
+  .edition {grid-area:edition;position:relative;container-type:inline-size;inline-size:100%;max-inline-size:25rem;justify-self:end}
+  .edition svg {inline-size:100%;block-size:auto}
+  .foil {
+    position:absolute;inset-block-start:41%;inset-inline-start:28%;inline-size:40%;
+    transform-origin:0 0;transform:matrix(.96,-.17,.23,.96,0,0);
+    color:var(--sun,#ffce75);text-align:center;line-height:1.1;
+  }
+  .foil span {display:block;font:550 9.4cqi/1.05 var(--serif)}
+  .foil small {display:block;margin-block-start:.45em;font:650 4.2cqi/1.3 var(--sans)}
+  .foil:lang(ckb) span {line-height:1.32}
+  .field-trail {border-block-end:1px solid var(--rule);gap:.45rem clamp(1rem,3vw,2rem)}
+  .glossary-link {font-weight:800}
+  .search-tools[hidden] {display:none}
+  .search-tools {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.64fr) auto;align-items:end;gap:.65rem 1rem;
+    margin-block:clamp(1.35rem,3vw,2.35rem) 0;padding:clamp(1rem,2.5vw,1.7rem);
+    background:var(--cream);border:1px solid var(--rule);border-radius:10px;
+  }
+  .search-tools h2 {grid-column:1/-1;font-size:clamp(1.45rem,2.4vw,1.85rem);color:var(--deep)}
+  .search-input {display:grid;min-inline-size:0;gap:.25rem}
+  .search-input label {font-size:.88rem;font-weight:650;color:var(--ink)}
+  .search-input label:lang(ckb) {font-size:1.05rem}
+  .search-tools .search-input :is(input,select) {inline-size:100%;min-inline-size:0;border-radius:8px}
+  .search-tools .search-query input {border-color:var(--green)}
+  .search-tools .search-reset {border-radius:8px}
+  .results {color:var(--muted);font-size:.95rem;margin-block:.8rem 1.15rem}
+  .results:empty {margin:0}
+  #shelves {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(1.5rem,4vw,3.25rem)}
+  #shelves:not(:empty) {border-block-end:1px solid var(--rule)}
+  .entry {
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:clamp(.65rem,1.7vw,1.2rem);
+    padding:1.35rem clamp(.35rem,1vw,.8rem);border-block-start:1px solid var(--rule);
+    text-decoration:none;break-inside:avoid;
+  }
+  .entry:is(:hover,:focus-visible) {background:var(--cream)}
+  .entry-copy {overflow-wrap:anywhere}
+  .entry h2 {font-size:clamp(1.5rem,2.25vw,2.1rem);text-wrap:pretty;margin-block:.3em .22em}
+  .entry-byline {font-size:.88rem;color:var(--muted)}
+  .entry :global(svg) {inline-size:1.1rem;margin-block-start:.15rem;color:var(--green)}
+  .match {display:inline-block;margin-block-start:.35rem;color:var(--clay)}
+  .match[hidden] {display:none}
+  .num {min-inline-size:2ch;color:var(--clay);font:italic 1.55rem/1.15 var(--serif);font-variant-numeric:tabular-nums}
+  .portrait-collection {
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(1.25rem,4vw,3.5rem);
+    align-items:start;margin-block-start:clamp(2rem,5vw,4.5rem);border-block-start-color:var(--clay);
+  }
+  .portrait-collection h2 {font-size:clamp(1.8rem,3.6vw,2.8rem)}
+  .portraits {border-block-start:1px solid var(--rule)}
+  .portraits a {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.75rem;font:500 1.4rem/1.4 var(--serif)}
+  .portrait-num {color:var(--clay);font:italic 1rem/1.4 var(--serif)}
+  @media (max-width:760px) {
+    #shelves,.portrait-collection {grid-template-columns:minmax(0,1fr)}
+    .search-tools {grid-template-columns:minmax(0,1fr) auto}
+    .search-query {grid-column:1/-1}
+  }
+  @media (max-width:620px) {
+    .library-intro {grid-template:"rubric edition" auto "copy copy" auto / minmax(0,1fr) minmax(0,40%);gap:.2rem .75rem}
+    .library-rubric {align-self:center}
+    .library-rubric .loom {display:block;margin-block-end:.45rem}
+    .edition {max-inline-size:11rem}
+  }
+  @media (max-width:440px) {
+    .search-tools {grid-template-columns:minmax(0,1fr)}
+    .search-reset {justify-self:start}
+  }
+  @media print {
+    .library-intro {grid-template:"rubric" auto "copy" auto / 1fr}
+    .edition,.loom,#search,.entry :global(svg),.portraits :global(svg) {display:none}
+    #shelves,.portrait-collection {display:block}
+    .entry {padding-block:.6rem}
+    .portraits {margin-block-start:1rem}
+  }
+</style>

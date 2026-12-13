@@ -1,0 +1,307 @@
+---
+import { tr } from '../data/schema';
+import type { Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const label = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const title = label('The mouth in three dimensions', 'Dev di sê rehend de', 'دەم بە سێ ڕەهەند');
+const controls = [
+  { key: 'left', mark: '←', text: label('Turn left', 'Ber bi çepê ve bizivirîne', 'بۆ چەپ بیسووڕێنە') },
+  { key: 'right', mark: '→', text: label('Turn right', 'Ber bi rastê ve bizivirîne', 'بۆ ڕاست بیسووڕێنە') },
+  { key: 'up', mark: '↑', text: label('Tilt up', 'Ber bi jor ve bitewîne', 'بەرەو سەرەوە لار بکە') },
+  { key: 'down', mark: '↓', text: label('Tilt down', 'Ber bi jêr ve bitewîne', 'بەرەو خوارەوە لار بکە') },
+  { key: 'near', mark: '+', text: label('Zoom in', 'Nêzîk bike', 'نزیکی بکەرەوە') },
+  { key: 'far', mark: '−', text: label('Zoom out', 'Dûr bixe', 'دووری بخەرەوە') },
+  { key: 'reset', text: label('Reset view', 'Vegere dîtina destpêkê', 'بگەڕێوە بۆ دیمەنی سەرەتا') },
+];
+const keyItems = [
+  { part: 'enamel', text: label('Teeth', 'Diran', 'ددانەکان') },
+  { part: 'lips', text: label('Lips', 'Lêv', 'لێوەکان') },
+  { part: 'tongue', text: label('Tongue', 'Ziman', 'زمان') },
+  { part: 'hard', text: label('Hard palate', 'Beşa hişk a ezmanê devê', 'بەشی ڕەقەکەی سەقفی دەم') },
+  { part: 'soft', text: label('Soft palate', 'Beşa nerm a ezmanê devê', 'بەشی نەرمەکەی سەقفی دەم') },
+  { part: 'air', text: label('Air flowing out', 'Hewa ber bi der ve diçe', 'ڕەوتی هەوا بەرەو دەرەوە') },
+];
+---
+<section class="tract field-sheet" aria-labelledby="speech-tract-title" data-speech-tract>
+  <div class="tract-intro">
+    <div>
+      <p class="kicker">{label('Cutaway model', 'Modela birrînê', 'مۆدێلی بڕگەیی')}</p>
+      <h3 id="speech-tract-title">{title}</h3>
+      <p>{label('Half the mouth is removed so you can look past the lips. The arrows trace a path out of the mouth; they do not measure airflow or show the vocal folds.', 'Nîvê devê di modelê de hatiye rakirin da ku hundirê devê li pişt lêvan xuya bibe. Tîr rêya hewayê ber bi der ve nîşan didin; ne herikîna hewayê dipîvin û ne jî bendên dengê nîşan didin.', 'نیوەی دەم لە مۆدێلەکەدا لابراوە تا ناوەوەی دەم لە پشت لێوەکانەوە دیار بێت. تیرەکان ڕێگای هەوا بەرەو دەرەوە پیشان دەدەن؛ نە ڕەوتی هەوا دەپێون و نە پەردە دەنگییەکان پیشان دەدەن.')}</p>
+    </div>
+    <button id="speech-tract-toggle" class="field-choice" type="button" aria-controls="speech-tract-panel" aria-expanded="false" hidden>
+      <span data-tract-open>{label('Open 3D model', 'Modela sêrehendî veke', 'مۆدێلی سێ‌ڕەهەندی بکەرەوە')}</span>
+      <span data-tract-close hidden>{label('Close 3D model', 'Modela sêrehendî bigire', 'مۆدێلی سێ‌ڕەهەندی دابخە')}</span>
+    </button>
+  </div>
+  <p class="tract-static"><a href="#speech-title">{label('Compare the illustrated plates', 'Wêneyan bi hev re bide ber hev', 'وێنە ڕوونکەرەوەکان بەراورد بکە')}</a></p>
+  <div id="speech-tract-panel" hidden>
+    <p data-tract-loading hidden>{label('Preparing the 3D model…', 'Modela sêrehendî tê amadekirin…', 'مۆدێلی سێ‌ڕەهەندی ئامادە دەکرێت…')}</p>
+    <div data-tract-fallback hidden>
+      <p>{label('The 3D model could not start or lost its graphics connection. The illustrated plates show the same points to compare: the lip at the teeth, and the rounded opening with the tongue raised behind it.', 'Modela sêrehendî venebû an jî girêdana wê ya grafîkê qut bû. Wêneyên li jor heman xalên berawirdê nîşan didin: lêva li ber diranan, û devê girover ku ziman li pişt wê bilind dibe.', 'مۆدێلی سێ‌ڕەهەندی کار نەکرد یان پەیوەندیی بە سیستەمی گرافیکەوە پچڕا. لە وێنەکانی سەرەوە هەمان خاڵی بەراوردکردن دەبینرێت: لێو لەبەر ددانەکان، هەروەها کونە دەمی بازنەیی و زمانی بەرزکراوە لە پشتیەوە.')}</p>
+      <a class="text-link" href="#speech-title">{label('Return to the illustrated plates', 'Vegere ba wêneyan', 'بگەڕێوە بۆ وێنە ڕوونکەرەوەکان')}</a>
+    </div>
+    <div class="tract-workspace" data-tract-workspace hidden>
+      <div class="tract-primer">
+        <div class="tract-sounds field-tools" role="group" aria-label={label('Sound in the model', 'Dengê di modelê de', 'دەنگ لە مۆدێلەکەدا')}>
+          {(['v', 'w'] as const).map(sound => (
+            <button type="button" data-tract-sound={sound} aria-pressed={sound === 'v' ? 'true' : 'false'}><bdi dir="ltr">[{sound}]</bdi></button>
+          ))}
+        </div>
+        <div class="tract-observation" aria-live="polite" aria-atomic="true">
+          <p data-tract-explain="v"><bdi dir="ltr">[v]</bdi> — {label('Look just below the upper front teeth: the lower lip rises to meet them.', 'Li bin diranên pêş ên jor binêre: lêva jêr bilind dibe û digihîje wan.', 'سەیری ژێر ددانە پێشەوەکانی سەرەوە بکە: لێوی خوارەوە بەرز دەبێتەوە تا دەگاتە ددانەکان.')}</p>
+          <p data-tract-explain="w" hidden><bdi dir="ltr">[w]</bdi> — {label('Look for two gaps: the rounded opening between the lips and the space between the raised tongue and the soft palate.', 'Li du valahiyan binêre: devê girover di navbera lêvan de û valahiya di navbera zimanê bilindbûyî û beşa nerm a ezmanê devê de.', 'سەیری دوو بۆشایی بکە: کونە دەمی بازنەیی لەنێوان لێوەکان و بۆشایی نێوان زمانی بەرزکراوە و بەشی نەرمەکەی سەقفی دەم.')}</p>
+        </div>
+      </div>
+      <div id="speech-tract-view" class="tract-view" tabindex="0" role="group" aria-label={title} aria-describedby="speech-tract-help" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Plus - Home"></div>
+      <ul class="tract-key" aria-label={label('Model key', 'Raveya rengên modelê', 'کلیلی ڕەنگەکانی مۆدێل')}>
+        {keyItems.map(({ part, text }) => <li><span class:list={['swatch', part]} aria-hidden="true"></span>{text}</li>)}
+      </ul>
+      <div class="tract-tools field-tools" aria-label={label('View controls', 'Kontrolên dîtinê', 'کۆنترۆڵەکانی دیمەن')} role="group">
+        {controls.map(({ key, mark, text }) => (
+          <button type="button" data-tract-action={key} aria-controls="speech-tract-view" aria-label={mark ? text : undefined}>
+            {mark ? <span aria-hidden="true">{mark}</span> : text}
+          </button>
+        ))}
+      </div>
+      <p id="speech-tract-help">{label('Drag the model or use the arrow keys to turn it. Use the buttons or the plus and minus keys to zoom, and Home to reset.', 'Modelê bikişîne an bi bişkokên tîran bizivirîne. Bi bişkokan an bi nîşanên + û − nêzîk bike an dûr bixe. Bi bişkoka Home vegere dîtina destpêkê.', 'مۆدێلەکە ڕابکێشە یان بە دوگمە تیرەکان بیسووڕێنە. بە دوگمەکان یان کلیلی کۆکردنەوە و کەمکردنەوە نزیکی یان دووری بخەرەوە. بە کلیلی \u2066Home\u2069 بگەڕێوە بۆ دیمەنی سەرەتا.')}</p>
+    </div>
+  </div>
+  <p class="sr-only" role="status" data-tract-status data-ready={label('3D model ready.', 'Modela sêrehendî amade ye.', 'مۆدێلی سێ‌ڕەهەندی ئامادەیە.')} data-failed={label('3D model unavailable. The illustrated plates are still available.', 'Modela sêrehendî li ber dest nîne. Wêne hîn li ber dest in.', 'مۆدێلی سێ‌ڕەهەندی بەردەست نییە. وێنە ڕوونکەرەوەکان هەر بەردەستن.')}></p>
+</section>
+
+<script>
+  import type { Sound, View } from '../art/tract';
+  type Art = typeof import('../art/tract');
+
+  const openKey = 'speech-3d', viewKey = 'speech-view';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-speech-tract]')) {
+    const exhibit = root.closest('.speech-exhibit')!;
+    const radios = {
+      v: exhibit.querySelector<HTMLInputElement>('.choose-v')!,
+      w: exhibit.querySelector<HTMLInputElement>('.choose-w')!,
+    };
+    const toggle = root.querySelector<HTMLButtonElement>('#speech-tract-toggle')!;
+    const panel = root.querySelector<HTMLElement>('#speech-tract-panel')!;
+    const viewport = root.querySelector<HTMLElement>('#speech-tract-view')!;
+    const workspace = root.querySelector<HTMLElement>('[data-tract-workspace]')!;
+    const loading = root.querySelector<HTMLElement>('[data-tract-loading]')!;
+    const fallback = root.querySelector<HTMLElement>('[data-tract-fallback]')!;
+    const status = root.querySelector<HTMLElement>('[data-tract-status]')!;
+    const openLabel = root.querySelector<HTMLElement>('[data-tract-open]')!;
+    const closeLabel = root.querySelector<HTMLElement>('[data-tract-close]')!;
+    const soundButtons = root.querySelectorAll<HTMLButtonElement>('[data-tract-sound]');
+    const observations = root.querySelectorAll<HTMLElement>('[data-tract-explain]');
+    let art: Art | undefined;
+    let model: ReturnType<Art['createTract']> | undefined;
+    let canvas: HTMLCanvasElement | undefined;
+    let view: View | undefined;
+    let drag: { pointer: number; x: number; y: number } | undefined;
+    let revision = 0;
+
+    function syncSound() {
+      const sound: Sound = radios.w.checked ? 'w' : 'v';
+      for (const button of soundButtons) button.setAttribute('aria-pressed', String(button.dataset.tractSound === sound));
+      for (const observation of observations) observation.hidden = observation.dataset.tractExplain !== sound;
+      viewport.dataset.sound = sound;
+      model?.setSound(sound);
+    }
+
+    function restoreView() {
+      if (!art) return;
+      const encoded = new URLSearchParams(location.search).get(viewKey);
+      const parts = encoded?.split(',');
+      if (parts?.length === 3 && parts.every(part => /^-?\d(?:\.\d{1,3})?$/.test(part))) {
+        const [turn, tilt, zoom] = parts.map(Number);
+        view = art.limitView({ turn, tilt, zoom });
+      } else {
+        view = art.homeView;
+      }
+      model?.setView(view);
+    }
+
+    function rememberView() {
+      if (!view || !art) return;
+      const current = new URL(location.href);
+      const toKey = ({ turn, tilt, zoom }: View) => [turn, tilt, zoom].map(n => n.toFixed(3)).join(',');
+      const encoded = toKey(view);
+      if (encoded === toKey(art.homeView)) current.searchParams.delete(viewKey);
+      else current.searchParams.set(viewKey, encoded);
+      if (current.href !== location.href) history.replaceState(history.state, '', current);
+    }
+
+    function release() {
+      drag = undefined;
+      model?.dispose();
+      model = undefined;
+      canvas?.remove();
+      canvas = undefined;
+    }
+
+    function fail() {
+      if (workspace.contains(document.activeElement)) toggle.focus();
+      release();
+      workspace.hidden = loading.hidden = true;
+      fallback.hidden = false;
+      status.textContent = status.dataset.failed!;
+    }
+
+    function showModel() {
+      restoreView();
+      syncSound();
+      loading.hidden = true;
+      workspace.hidden = false;
+      status.textContent = status.dataset.ready!;
+    }
+
+    async function prepare(attempt: number) {
+      if (model) {
+        showModel();
+        return;
+      }
+      loading.hidden = false;
+      status.textContent = loading.textContent;
+      try {
+        art ??= await import('../art/tract');
+        if (attempt !== revision) return;
+        const element = document.createElement('canvas');
+        canvas = element;
+        element.setAttribute('aria-hidden', 'true');
+        element.addEventListener('webglcontextlost', () => {
+          if (canvas !== element) return;
+          if (panel.hidden) release();
+          else fail();
+        }, { once: true });
+        viewport.append(element);
+        model = art.createTract(element);
+        showModel();
+      } catch {
+        if (attempt === revision) fail();
+      }
+    }
+
+    function expand(open: boolean) {
+      if (open === !panel.hidden) return;
+      const attempt = ++revision;
+      if (!open && panel.contains(document.activeElement)) toggle.focus();
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      openLabel.hidden = open;
+      closeLabel.hidden = !open;
+      if (open) {
+        void prepare(attempt);
+      } else {
+        drag = undefined;
+        workspace.hidden = loading.hidden = fallback.hidden = true;
+        status.textContent = '';
+      }
+    }
+
+    function restore() {
+      expand(new URLSearchParams(location.search).get(openKey) === '1');
+      restoreView();
+      syncSound();
+    }
+
+    function adjust(turn: number, tilt: number, factor: number) {
+      if (!art || !model || !view) return;
+      view = art.limitView({ turn: view.turn + turn, tilt: view.tilt + tilt, zoom: view.zoom * factor });
+      model.setView(view);
+    }
+
+    function action(command: string | undefined) {
+      if (!art || !model) return false;
+      switch (command) {
+        case 'left': case 'ArrowLeft': adjust(-.16, 0, 1); break;
+        case 'right': case 'ArrowRight': adjust(.16, 0, 1); break;
+        case 'up': case 'ArrowUp': adjust(0, .13, 1); break;
+        case 'down': case 'ArrowDown': adjust(0, -.13, 1); break;
+        case 'near': case '+': case '=': adjust(0, 0, 1.14); break;
+        case 'far': case '-': adjust(0, 0, 1 / 1.14); break;
+        case 'reset': case 'Home': view = art.homeView; model.setView(view); break;
+        default: return false;
+      }
+      rememberView();
+      return true;
+    }
+
+    viewport.addEventListener('keydown', event => {
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && action(event.key)) event.preventDefault();
+    });
+    viewport.addEventListener('pointerdown', event => {
+      if (!model || drag || event.button !== 0) return;
+      viewport.setPointerCapture(event.pointerId);
+      drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+    viewport.addEventListener('pointermove', event => {
+      if (drag?.pointer !== event.pointerId) return;
+      const step = Math.PI / Math.max(viewport.clientWidth, 240);
+      adjust((drag.x - event.clientX) * step, (event.clientY - drag.y) * step, 1);
+      drag.x = event.clientX;
+      drag.y = event.clientY;
+    });
+    viewport.addEventListener('lostpointercapture', event => {
+      if (drag?.pointer !== event.pointerId) return;
+      drag = undefined;
+      rememberView();
+    });
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-tract-action]')) {
+      button.addEventListener('click', () => action(button.dataset.tractAction));
+    }
+    for (const button of soundButtons) {
+      const sound: Sound = button.dataset.tractSound === 'v' ? 'v' : 'w';
+      button.addEventListener('click', () => radios[sound].click());
+      radios[sound].addEventListener('change', syncSound);
+    }
+    toggle.addEventListener('click', () => {
+      const current = new URL(location.href), open = panel.hidden;
+      if (open) current.searchParams.set(openKey, '1');
+      else current.searchParams.delete(openKey);
+      history.pushState(history.state, '', current);
+      expand(open);
+    });
+    window.addEventListener('popstate', () => setTimeout(restore, 0));
+    // The world page owns restoration of the actual radio group.
+    if (document.readyState !== 'complete') window.addEventListener('load', syncSound, { once: true });
+    toggle.hidden = false;
+    restore();
+  }
+</script>
+
+<style>
+  .tract { margin-block-start: clamp(1.5rem, 3vw, 2.75rem); border-block-start-color: var(--gold); }
+  .tract [hidden] { display: none; }
+  .tract-intro { display: flex; flex-wrap: wrap; align-items: end; gap: .85rem 2rem; }
+  .tract-intro > div { flex: 1 1 24rem; max-inline-size: 64ch; }
+  .tract h3 { color: var(--green); margin-block: .2em .48em; }
+  .tract-intro .field-choice { margin-block: .1rem; text-align: start; }
+  .tract-intro .field-choice:hover, .tract-intro .field-choice[aria-expanded=true] { color: var(--paper); background: var(--green); }
+  .tract-static { margin-block-start: .65rem; font-size: .86rem; color: var(--green); }
+  .tract:has(#speech-tract-toggle:not([hidden])) .tract-static { display: none; }
+  #speech-tract-panel { margin-block-start: 1.1rem; border-block-start: 1px solid var(--rule); padding-block-start: .8rem; }
+  .tract-primer { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-block-end: .7rem; }
+  .tract-sounds { margin: 0; }
+  .tract-sounds button { font: 650 1.25rem/1 var(--serif); }
+  .tract-observation { flex: 1 1 18rem; color: var(--ink); font-size: .92rem; }
+  .tract-observation bdi { color: var(--green); font-weight: 800; }
+  .tract-view {
+    position: relative; inline-size: 100%; aspect-ratio: 1.38; min-block-size: 10rem; max-block-size: 32rem;
+    border: 1px solid #b5aa94; border-radius: 4px; background: radial-gradient(ellipse at 42% 42%, #fff8e9, #e6dcc7);
+    cursor: grab; touch-action: none;
+  }
+  .tract-view:active { cursor: grabbing; }
+  .tract-view :global(canvas) { display: block; inline-size: 100%; block-size: 100%; position: absolute; inset: 0; }
+  .tract-key { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .9rem; margin-block: .65rem 0; }
+  .tract-key li { display: flex; align-items: center; gap: .35rem; font-size: .78rem; }
+  .swatch { inline-size: .8rem; block-size: .8rem; flex: none; border: 1px solid #846d54; border-radius: 2px; }
+  .enamel { background: #fff1d2; }.lips { background: #ba594c; }.tongue { background: #e19b7d; }
+  .hard { background: #e7cdac; }.soft { background: #cd8a67; }
+  .air { border: 0; block-size: 0; border-block-start: 2px dashed #126e58; border-radius: 0; }
+  .tract-tools { gap: .35rem; margin-block: .9rem .35rem; }
+  .tract-tools button { min-inline-size: 44px; padding: .35rem .65rem; }
+  #speech-tract-help { color: var(--muted); font-size: .82rem; }
+  @media (min-width: 46rem) { .tract-view { aspect-ratio: 1.85; } }
+  @media print { .tract { display: none; } }
+</style>

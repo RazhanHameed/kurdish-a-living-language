@@ -1,0 +1,651 @@
+---
+import Source from './Source.astro';
+import { chapters } from '../data/handbook';
+import { ledger } from '../data/ledger';
+import { aiApprovalCount } from '../data/reviewStatus';
+import { reviewScopes, tr } from '../data/schema';
+import { references } from '../data/sections';
+import { dir, languages, locales, url, type Lang, type Text } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const label = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const scopes = {
+  guide: tr('Chapter guide', 'Rêbera beşê', 'ڕێبەری بەش'),
+  portrait: tr('Variety profile', 'Nasandina zaravayê', 'ناساندنی جۆرەزمان'),
+  term: tr('Glossary term', 'Termê ferhengokê', 'زاراوەی فەرهەنگۆک'),
+  word: tr('Word study', 'Lêkolîna peyvê', 'لێکۆڵینەوەی وشە'),
+  article: tr('Encyclopedia article', 'Gotara ansîklopediyê', 'بابەتی ئینسایکڵۆپیدیا'),
+  recording: tr('Recording', 'Tomara dengî', 'تۆماری دەنگی'),
+  story: tr('Story', 'Çîrok', 'چیرۆک'),
+  gallery: tr('Gallery', 'Pêşangeh', 'پێشانگا'),
+};
+const decisions = {
+  approved: tr('Approved', 'Pejirandî', 'پەسەندکراو'),
+  pending: tr('Pending', 'Li bendê', 'چاوەڕوان'),
+  revoked: tr('Approval withdrawn', 'Pejirandin hat betalkirin', 'پەسەندکردن هەڵوەشێندرایەوە'),
+};
+const gates: Record<Exclude<typeof reviewScopes[number], Lang>, Text> = {
+  evidence: tr('Evidence', 'Belge', 'بەڵگە'),
+  rights: tr('Rights', 'Maf', 'مافەکان'),
+  accessibility: tr('Accessibility', 'Gihîştinbarî', 'دەستڕاگەیشتن'),
+};
+const copy = {
+  load: label('Open the claim ledger', 'Tomara îdiayan veke', 'تۆماری بانگەشەکان بکەرەوە'),
+  retry: label('Try loading the ledger again', 'Careke din hewl bide tomarê vekî', 'دووبارە هەوڵی کردنەوەی تۆمارەکە بدە'),
+  loading: label('Loading the claim ledger…', 'Tomara îdiayan tê barkirin…', 'تۆماری بانگەشەکان بار دەکرێت…'),
+  unavailable: label('The ledger could not be opened. You can still read the sample records below, or try again.', 'Tomar venebû. Tu dikarî nimûneyên li jêr bixwînî an careke din biceribînî.', 'تۆمارەکە نەکرایەوە. هێشتا دەتوانیت تۆمارە نموونەییەکانی خوارەوە بخوێنیتەوە، یان دووبارە هەوڵ بدەیتەوە.'),
+  count: label('Matching records: {n}', 'Tomarên li gorî lêgerînê: {n}', 'تۆمارە گونجاوەکان: {n}'),
+  page: label('Page {page} of {total}', 'Rûpel {page} ji {total}', 'لاپەڕەی {page} لە {total}'),
+  none: label('No matching records. Try another word or choose a different category.', 'Tomareke li gorî lêgerînê tune. Peyveke din biceribîne an cureyeke din hilbijêre.', 'هیچ تۆمارێک ناگونجێت. وشەیەکی تر تاقی بکەرەوە یان جۆرێکی تر هەڵبژێرە.'),
+  noEvidence: label('This record lists no supporting source.', 'Di vê tomarê de çavkaniyeke piştgir nehatiye nîşandan.', 'لەو تۆمارەدا هیچ سەرچاوەیەکی پشتگیر نەهاتووە.'),
+  missingName: label('Enter the reviewer’s name.', 'Navê nirxîner binivîse.', 'ناوی پێداچوونەوەکار بنووسە.'),
+  missingLocale: label('Choose the language you reviewed.', 'Zimanê ku te nirxandiye hilbijêre.', 'ئەو زمانە هەڵبژێرە کە پێداچوونەوەت پێدا کردووە.'),
+  missingDecision: label('Choose a decision for this revision.', 'Ji bo vê guhertoyê biryarekê hilbijêre.', 'بڕیارێک بۆ ئەم وەشانەی دەقەکە هەڵبژێرە.'),
+  missingNote: label('Add a note explaining your decision.', 'Sedema biryara xwe binivîse.', 'تێبینییەک بنووسە و هۆکاری بڕیارەکەت ڕوون بکەرەوە.'),
+  unsigned: label('No decision saved for this record in this session.', 'Di vê danişînê de ji bo vê tomarê hîn biryarek nehatiye tomarkirin.', 'لەم دانیشتنەدا هێشتا هیچ بڕیارێک بۆ ئەو تۆمارە پاشەکەوت نەکراوە.'),
+  saved: label('Decision saved in memory for this revision.', 'Biryara vê guhertoyê di bîra vê rûpelê de hate tomarkirin.', 'بڕیاری ئەم وەشانەی دەقەکە لە بیرگەی لاپەڕەکەدا پاشەکەوت کرا.'),
+  savedDecision: label('Saved decision:', 'Biryara tomarkirî:', 'بڕیاری پاشەکەوتکراو:'),
+  unsaved: label('Unsaved edits are not included in the download.', 'Guhertinên netomarkirî di pelê daxistî de nînin.', 'دەستکارییە پاشەکەوتنەکراوەکان لە فایلی داگیراودا نین.'),
+  savedCount: label('Decisions saved in this session: {n}', 'Biryarên tomarkirî di vê danişînê de: {n}', 'بڕیارە پاشەکەوتکراوەکانی ئەم دانیشتنە: {n}'),
+  exportReady: label('Download requested. Keep the decision file private.', 'Daxistina pelê hat xwestin. Pelê biryaran bi nepenî biparêze.', 'داوای داگرتن کرا. فایلی بڕیارەکان بە تایبەتی هەڵبگرە.'),
+  chapter: label('Chapter', 'Beş', 'بەش'),
+  printedPage: label('Printed page', 'Rûpela çapkirî', 'لاپەڕەی چاپکراو'),
+  printedPages: label('Printed pages', 'Rûpelên çapkirî', 'لاپەڕە چاپکراوەکان'),
+};
+const state = {
+  lang,
+  prefix: url(lang, ''),
+  languages,
+  scopes: Object.fromEntries(Object.entries(scopes).map(([id, names]) => [id, names[lang]])),
+  decisions: Object.fromEntries(Object.entries(decisions).map(([id, names]) => [id, names[lang]])),
+  chapters: Object.fromEntries(chapters.map(c => [c.id, { author: c.author, title: c.title, href: url(lang, `/library/${c.id}/#source`) }])),
+  copy,
+};
+const firstSample = ledger[0];
+const secondSample = firstSample && ledger.find(item => item.scope !== firstSample.scope);
+const samples = firstSample ? (secondSample ? [firstSample, secondSample] : [firstSample]) : [];
+const revision = label('Revision date', 'Dîroka guhertoyê', 'بەرواری ئەم وەشانەی دەقەکە');
+const fingerprint = label('Revision fingerprint (SHA-256)', 'Şopa guhertoyê (SHA-256)', 'پەنجەمۆری وەشانی دەق (SHA-256)');
+const recordId = label('Record ID', 'Nasnameya tomarê', 'ناسنامەی تۆمار');
+const openEntry = label('Open the passage in the exhibition', 'Deqê di pêşangehê de veke', 'دەقەکە لە پێشانگاکەدا بکەرەوە');
+---
+
+<section class="review-desk" data-review-desk data-config={JSON.stringify(state)} aria-labelledby="review-ledger-heading">
+  <div class="review-intro">
+    <h2 id="review-ledger-heading">{label('Claim ledger', 'Tomara îdiayan', 'تۆماری بانگەشەکان')}</h2>
+    <p class="field-source">
+      {label('Current records approved by an AI editor', 'Tomarên heyî yên ku edîtorê zîrekiya destkirî pejirandine', 'تۆمارە نوێیە پەسەندکراوەکان لەلایەن دەستکاری زیرەکیی دەستکردەوە')}:
+      {' '}<strong class="review-total"><bdi dir="ltr">{aiApprovalCount} / {ledger.length}</bdi></strong>.{' '}
+      {label('This count excludes outdated decisions.', 'Biryarên kevn nayên jimartin.', 'بڕیارە کۆنەکان ناژمێردرێن.')}
+    </p>
+    <p>{label('Select a record to compare its three passages with the cited evidence. Opening a record does not record a decision.', 'Tomarekê hilbijêre û her sê deqên wê bi belgeyên diyarkirî re berawird bike. Vekirina tomarê biryarekê tomar nake.', 'تۆمارێک هەڵبژێرە بۆ ئەوەی هەر سێ دەقەکەی بە بەڵگە ئاماژەپێکراوەکان بەراورد بکەیت. کردنەوەی تۆمار بڕیارێک تۆمار ناکات.')}</p>
+    <noscript><p class="no-print">{label('Searching the full ledger and saving decisions require JavaScript. The sample records remain available below.', 'Ji bo lêgerîna di tevahiya tomarê de û tomarkirina biryaran JavaScript pêwîst e. Nimûneyên tomaran li jêr hene.', 'گەڕان لە هەموو تۆمارەکەدا و پاشەکەوتکردنی بڕیارەکان پێویستیان بە JavaScript هەیە. تۆمارە نموونەییەکان لە خوارەوە بەردەستن.')}</p></noscript>
+    <div class="field-tools no-print" data-review-launch hidden><button type="button" data-review-load>{copy.load}</button></div>
+    <p class="review-status no-print" role="status" data-review-loading></p>
+  </div>
+
+  <div class="review-workspace" data-review-workspace hidden>
+    <section class="review-index no-print" aria-labelledby="review-results">
+      <div class="field-tools review-filters">
+        <label>
+          {label('Search all three languages', 'Di her sê zimanan de bigere', 'بە هەر سێ زمانەکە بگەڕێ')}
+          <input type="search" dir="auto" autocomplete="off" spellcheck="false" aria-describedby="review-match-count" data-review-query />
+        </label>
+        <label>
+          {label('Record category', 'Cureyê tomarê', 'جۆری تۆمار')}
+          <select data-review-scope>
+            <option value="">{label('All categories', 'Hemû cure', 'هەموو جۆرەکان')}</option>
+            {Object.entries(scopes).map(([id, title]) => <option value={id}>{title[lang]}</option>)}
+          </select>
+        </label>
+      </div>
+      <h3 id="review-results" tabindex="-1">{label('Matching records', 'Tomarên li gorî lêgerînê', 'تۆمارە گونجاوەکان')}</h3>
+      <p class="review-status" id="review-match-count" role="status" aria-atomic="true" data-review-matches></p>
+      <ul class="field-list review-results" data-review-results></ul>
+      <div class="field-tools review-pager" data-review-pager hidden>
+        <button type="button" data-review-prev>{label('Previous page', 'Rûpela berê', 'لاپەڕەی پێشوو')}</button>
+        <button type="button" data-review-next>{label('Next page', 'Rûpela pişt re', 'لاپەڕەی دواتر')}</button>
+      </div>
+    </section>
+
+    <section class="field-sheet review-claim" aria-labelledby="review-claim-title" data-review-claim hidden>
+      <p class="kicker" data-review-category></p>
+      <h3 id="review-claim-title" tabindex="-1" data-review-title></h3>
+      <dl class="review-meta">
+        <div><dt>{recordId}</dt><dd><bdi dir="auto" data-review-id></bdi></dd></div>
+        <div><dt>{revision}</dt><dd><bdi dir="ltr"><time data-review-date></time></bdi></dd></div>
+        <div class="review-digest"><dt>{fingerprint}</dt><dd><bdi dir="ltr"><code data-review-digest></code></bdi></dd></div>
+      </dl>
+      <div class="review-parallel">
+        {locales.map(locale => (
+          <div class="review-passage" lang={locale} dir={dir(locale)}>
+            <h4>{languages[locale]}</h4>
+            <p data-review-passage={locale}></p>
+          </div>
+        ))}
+      </div>
+      <div class="review-evidence">
+        <h4>{references[lang]}</h4>
+        <ul class="field-source" data-review-sources></ul>
+        <p class="field-source" data-review-no-evidence hidden>{copy.noEvidence}</p>
+      </div>
+      <div class="review-links">
+        <a class="text-link" data-review-entry>{openEntry}</a>
+        <a class="text-link no-print" href="#review-results">{label('Back to matching records', 'Vegere tomarên li gorî lêgerînê', 'بگەڕێوە بۆ تۆمارە گونجاوەکان')}</a>
+      </div>
+
+      <form class="review-signoff no-print" data-review-form novalidate autocomplete="off" aria-labelledby="review-decision-heading" aria-describedby="review-decision-help">
+        <h4 id="review-decision-heading">{label('Decision for this revision', 'Biryar ji bo vê guhertoyê', 'بڕیار بۆ ئەم وەشانەی دەقەکە')}</h4>
+        <p id="review-decision-help">{label('Save one named decision per record, for the digest and language reviewed. Saving again replaces that record’s decision in this session. This does not sign off the edition.', 'Ji bo her tomarê bi navê xwe biryarekê tomar bike; biryar ji bo zimanê nirxandî û şopa vê guhertoyê ye. Tomarkirina ji nû ve di vê danişînê de biryara berê diguherîne. Ev ne pejirandina tevahiya weşanê ye.', 'بۆ هەر تۆمارێک بە ناوی خۆت یەک بڕیار پاشەکەوت بکە؛ بڕیارەکە بۆ پەنجەمۆر و زمانی پێداچوونەوەکەیە. پاشەکەوتکردنەوە لەو دانیشتنەدا شوێنی بڕیاری پێشوو دەگرێتەوە. ئەمە پەسەندکردنی تەواوی وەشانەکە نییە.')}</p>
+        <p class="review-stamp"><span data-review-current></span> <bdi data-review-signed-locale></bdi> <bdi dir="ltr"><time data-review-signed-date></time></bdi></p>
+        <div class="review-fields">
+          <label>
+            {label('Reviewer’s name', 'Navê nirxîner', 'ناوی پێداچوونەوەکار')}
+            <input type="text" dir="auto" spellcheck="false" required data-review-reviewer />
+          </label>
+          <label>
+            {label('Language reviewed', 'Zimanê nirxandî', 'زمانی پێداچوونەوە')}
+            <select required data-review-locale>
+              <option value="">{label('Choose a language', 'Zimanekî hilbijêre', 'زمانێک هەڵبژێرە')}</option>
+              {locales.map(locale => <option value={locale} lang={locale} dir={dir(locale)}>{languages[locale]}</option>)}
+            </select>
+          </label>
+          <label>
+            {label('Decision', 'Biryar', 'بڕیار')}
+            <select required data-review-decision>
+              <option value="">{label('Choose a decision', 'Biryarekê hilbijêre', 'بڕیارێک هەڵبژێرە')}</option>
+              {Object.entries(decisions).map(([id, title]) => <option value={id}>{title[lang]}</option>)}
+            </select>
+          </label>
+          <label class="review-note">
+            {label('Reason for the decision', 'Sedema biryarê', 'هۆکاری بڕیار')}
+            <textarea rows="4" dir="auto" spellcheck="false" required data-review-note></textarea>
+          </label>
+        </div>
+        <p id="review-form-error" class="review-error" role="alert" data-review-form-error></p>
+        <div class="field-tools"><button type="submit">{label('Save decision in this session', 'Biryara vê danişînê tomar bike', 'بڕیار لەو دانیشتنەدا پاشەکەوت بکە')}</button></div>
+        <p class="review-status" role="status" data-review-saved></p>
+      </form>
+    </section>
+
+    <section class="review-session no-print" aria-labelledby="review-session-heading">
+      <h3 id="review-session-heading">{label('Private decision export', 'Derxistina biryaran bi nepenî', 'هەناردەکردنی تایبەتیی بڕیارەکان')}</h3>
+      <p>{label('Names, notes and decisions stay in this page’s memory. Nothing is sent to a server or saved to browser storage. Reloading clears them. The download contains saved decisions only, not unsaved edits.', 'Nav, têbînî û biryar tenê di bîra vê rûpelê de dimînin. Tiştek ji rajekar re nayê şandin an di gerokê de nayê hilanîn. Barkirina ji nû ve wan jê dibe. Pelê daxistî tenê biryarên tomarkirî dihewîne, ne guhertinên netomarkirî.', 'ناو و تێبینی و بڕیارەکان تەنها لە بیرگەی ئەم لاپەڕەیەدا دەمێننەوە. هیچ شتێک بۆ ڕاژەکار نانێردرێت و لە هەڵگرتنی وێبگەڕدا پاشەکەوت ناکرێت. بارکردنەوە هەموویان دەسڕێتەوە. فایلی داگیراو تەنها بڕیارە پاشەکەوتکراوەکان دەگرێتەوە، نە دەستکارییە پاشەکەوتنەکراوەکان.')}</p>
+      <p class="review-status" data-review-saved-count></p>
+      <ul class="field-list review-results" data-review-saved-list hidden></ul>
+      <div class="field-tools"><button type="button" data-review-export disabled>{label('Download saved decisions (JSON)', 'Biryarên tomarkirî daxîne (JSON)', 'بڕیارە پاشەکەوتکراوەکان دابگرە (JSON)')}</button></div>
+      <p class="review-status" role="status" data-review-export-status></p>
+    </section>
+  </div>
+
+  <section class="field-sheet review-samples" aria-labelledby="review-samples-heading" data-review-samples>
+    <h3 id="review-samples-heading">{label('Read sample records', 'Nimûneyên tomaran bixwîne', 'تۆمارە نموونەییەکان بخوێنەوە')}</h3>
+    <p>{label('These passages and their sources are available without the interactive tools.', 'Ev deq û çavkaniyên wan bê amûrên nîvîşkar jî dikarin bên xwendin.', 'ئەو دەق و سەرچاوانە بەبێ ئامرازە کارلێککارەکانیش بەردەستن.')}</p>
+    {samples.map(item => (
+      <article class="review-sample">
+        <h4><a href={url(lang, item.path)}>{item.title[lang]}</a></h4>
+        <dl class="review-meta">
+          <div><dt>{recordId}</dt><dd><bdi dir="auto">{item.id}</bdi></dd></div>
+          <div><dt>{revision}</dt><dd><bdi dir="ltr"><time datetime={item.date}>{item.date}</time></bdi></dd></div>
+          <div class="review-digest"><dt>{fingerprint}</dt><dd><bdi dir="ltr"><code>{item.digest}</code></bdi></dd></div>
+        </dl>
+        <div class="review-parallel">
+          {locales.map(locale => (
+            <div class="review-passage" lang={locale} dir={dir(locale)}>
+              <p class="review-language">{languages[locale]}</p>
+              <p>{item.content[locale]}</p>
+            </div>
+          ))}
+        </div>
+        <p class="review-language">{references[lang]}</p>
+        {item.evidence.length ? (
+          <ul class="field-source">{item.evidence.map(source => <li><Source {lang} {source} /></li>)}</ul>
+        ) : <p class="field-source">{copy.noEvidence}</p>}
+      </article>
+    ))}
+  </section>
+
+  <section class="review-release" aria-labelledby="review-release-heading">
+    <h2 id="review-release-heading">{label('What counts toward release', 'Çi ji bo weşanê pêwîst e?', 'بۆ بڵاوکردنەوە چی پێویستە؟')}</h2>
+    <p>{label('The editor merges exported decisions by record ID into the private register:', 'Edîtor biryarên derxistî li gorî nasnameya tomarê tevî vê beşa tomara nepenî dike:', 'دەستکار بڕیارە هەناردەکراوەکان بەپێی ناسنامەی تۆمار زیاد دەکاتە ئەم بەشەی تۆماری تایبەت:')} <bdi dir="ltr"><code>edition-review.json → records</code></bdi>. {label('A decision applies only if its digest matches the current revision. Keep the other entries, resolve conflicts before replacing any record, and keep the register out of the published site.', 'Biryar tenê dema derbasdar e ku şopa wê bi ya guhertoya heyî re yek be. Tomarên din biparêze, nakokiyan berî guhertina tomarekê çareser bike û tomarê di malpera weşandî de bi cih neke.', 'بڕیارەکە تەنها ئەوکاتە بەکاردێت کە پەنجەمۆرەکەی لەگەڵ پەنجەمۆری وەشانی ئێستای دەق یەک بگرێتەوە. تۆمارەکانی تر بپارێزە، پێش گۆڕینی هەر تۆمارێک ناکۆکییەکان چارەسەر بکە و تۆمارە تایبەتەکە لە ماڵپەڕی بڵاوکراوە دوور بگرە.')}</p>
+    <p>{label('The editor checks this edition in each area below. AI approval does not grant permission to reuse material.', 'Edîtor vê weşanê di her qada jêrîn de dinirxîne. Pejirandina zîrekiya destkirî destûra bikaranîna dîsa ya materyalan nade.', 'دەستکار لە هەر یەک لە بوارەکانی خوارەوە بەم وەشانەدا دەچێتەوە. پەسەندکردنی زیرەکیی دەستکرد مۆڵەتی دووبارە بەکارهێنانەوەی ناوەڕۆک نادات.')}</p>
+    <ul class="review-gates">{reviewScopes.map(gate => (
+      <li>{gate === 'en' || gate === 'kmr' || gate === 'ckb' ? <bdi lang={gate} dir={dir(gate)}>{languages[gate]}</bdi> : gates[gate][lang]}</li>
+    ))}</ul>
+  </section>
+
+  <section class="field-sheet review-trial" aria-labelledby="review-trial-heading">
+    <h2 id="review-trial-heading">{label('Optional reader feedback', 'Nêrînên dilxwazî yên xwîneran', 'سەرنجی ئارەزوومەندانەی خوێنەران')}</h2>
+    <p>{label('Try any of these tasks in your preferred language. Tell us where the wording or navigation could be clearer.', 'Bi zimanê ku tu tercîh dikî yek ji van karan biceribîne. Bêje li ku derê nivîs an rêya dîtina naverokê dikare zelaltir be.', 'بە زمانی دڵخوازی خۆت هەر یەکێک لەم ئەرکانە تاقی بکەرەوە. پێمان بڵێ لە کوێ دەق یان ڕێگای دۆزینەوەی ناوەڕۆک دەکرێت ڕوونتر بێت.')}</p>
+    <ol class="review-trial-steps">
+      <li>
+        <h3>{label('Explain a contrast in your own words', 'Cudahiyê bi gotinên xwe rave bike', 'جیاوازییەک بە وشەی خۆت ڕوون بکەرەوە')}</h3>
+        <p><a href={url(lang, '/library/8/')}>{label('Chapter guide on sounds and letters', 'Rêbera beşa deng û tîpan', 'ڕێبەری بەشی دەنگ و پیت')}</a>: {label('Compare', 'Van her duyan berawird bike:', 'بەراورد بکە:')} <bdi lang="kmr" dir="ltr">vir</bdi> / <bdi lang="kmr" dir="ltr">wir</bdi>. {label('What changes in sound and meaning? Check whether the translation sounds natural and whether the examples are marked as documented forms, rather than reconstructions or editorial illustrations.', 'Di deng û wateyê de çi diguhere? Binêre ka werger xwezayî ye û ka diyar e ku ev form di çavkaniyê de hatine tomarkirin, ne formên ji nû ve avakirî an mînakên edîtoran.', 'لە دەنگ و واتادا چی دەگۆڕێت؟ بپشکنە ئایا وەرگێڕانەکە سروشتییە و ئایا نموونەکان بە شێوەی تۆمارکراو نیشان دراون، نەک بە شێوەی بنیاتنراوە یان نموونەی دەستکاری.')}</p>
+      </li>
+      <li>
+        <h3>{label('Trace the source and find the limit', 'Çavkanî û sînorê bibîne', 'سەرچاوە و سنوور بدۆزەوە')}</h3>
+        <p>{label('Find the chapter guide in the ledger. Follow its source link and locate the printed page in the handbook. Name a variety or region the passage does not cover, and explain what the contrast cannot tell you about Kurdish as a whole.', 'Rêbera beşê di tomarê de bibîne. Li girêdana çavkaniyê biçe û rûpela çapkirî di pirtûkê de bibîne. Zaravayekî an herêmeke ku deq li ser wê naaxive nav bibe û rave bike ku ev cudahî li ser tevahiya kurdî çi nade zanîn.', 'ڕێبەری بەشەکە لە تۆماردا بدۆزەوە. شوێن بەستەری سەرچاوەکە بکەوە و لاپەڕەی چاپکراو لە کتێبەکەدا بدۆزەوە. ناوی جۆرەزمانێک یان ناوچەیەک بڵێ کە دەقەکە نایگرێتەوە و ڕوون بکەرەوە بەو جیاوازییە چی لەبارەی هەموو کوردییەوە نازانرێت.')} <span class="field-source">(<Source {lang} source={{chapter: 8, pages: [234, 234]}} />)</span></p>
+      </li>
+      <li>
+        <h3>{label('Review without a pointer', 'Bê mişkê binirxîne', 'بەبێ مشەک پێداچوونەوە بکە')}</h3>
+        <p>{label('Use Tab, Shift+Tab and Enter to open the ledger, filter to guides, choose a record, and get back to the results. At 320 CSS pixels and at enlarged text sizes, check for visible focus and readable columns. With a screen reader, check the result count, the heading and source after selection, language changes between passages, and a pending decision and its download. Check reading order and punctuation in Sorani.', 'Bi Tab, Shift+Tab û Enter tomarê veke, tenê rêberan nîşan bide, tomarekê hilbijêre û vegere encaman. Di firehiya 320 pîkselên CSS û dema nivîs mezintir e, binêre ka cihê fokûsê xuya ye û stûn tên xwendin. Bi xwînerê ekranê binêre ka hejmara encaman, sernav û çavkaniya tomara hilbijartî, guhertina ziman di navbera deqan de, biryara li bendê û daxistina wê tên ragihandin. Di soranî de rêza xwendinê û xalên nivîsê kontrol bike.', 'بە Tab و Shift+Tab و Enter تۆمارەکە بکەرەوە، تەنها ڕێبەرەکان پیشان بدە، تۆمارێک هەڵبژێرە و بگەڕێوە بۆ ئەنجامەکان. لە پانیی ۳۲۰ پیکسڵی CSS و لە قەبارەی دەقی گەورەشدا بپشکنە ئایا شوێنی فۆکەس دیارە و ستوونەکان دەخوێندرێنەوە. بە خوێنەری شاشە ژمارەی ئەنجامەکان، سەردێڕ و سەرچاوە دوای هەڵبژاردن، گۆڕینی زمان لە نێوان دەقەکان و بڕیاری چاوەڕوان و داگرتنەکەی بپشکنە. لە سۆرانیدا ڕیزی خوێندنەوە و خاڵبەندی بپشکنە.')}</p>
+      </li>
+      <li>
+        <h3>{label('Check contributor consent and withdrawal', 'Razîbûn û vekişîna beşdar binirxîne', 'ڕەزامەندی و پاشگەزبوونەوەی بەشداربوو بپشکنە')}</h3>
+        <p>{label('Before any recording, agree in the contributor’s preferred language on credit or anonymity, audience, transcription and translation, playback and download, and a private way to request correction or withdrawal. Review the exact version with them. Rehearse a withdrawal without real contributor data: identify the responsible editor, stop access, remove linked media, transcripts and search entries, and explain the limits of recalling copies already shared.', 'Berî tomarkirina deng, bi zimanê ku beşdar tercîh dike li ser nîşandana nav an bênavî, temaşevan, nivîsandina axaftinê û werger, lêdan û daxistin, û rêyeke nepenî ji bo sererastkirin an vekişînê li hev bikin. Heman guhertoyê bi beşdar re binirxîne. Vekişînê bê daneyên rastîn ên beşdaran biceribîne: edîtorê berpirsiyar diyar bike, gihîştinê rawestîne, medya, deq û encamên lêgerînê yên girêdayî rake û sînorên vegerandina kopiyên berê belavbûyî rave bike.', 'پێش هەر تۆمارکردنێک، بە زمانی دڵخوازی بەشداربوو لەسەر ناوهێنان یان بێناوی، بینەر و بیسەر، نووسینەوە و وەرگێڕان، لێدان و داگرتن، و ڕێگایەکی تایبەتی بۆ داوای ڕاستکردنەوە یان پاشگەزبوونەوە ڕێک بکەون. پێداچوونەوە بە هەمان وەشانەکەدا لەگەڵ بەشداربوو بکە. بەبێ داتای ڕاستەقینەی بەشداربوو پاشگەزبوونەوە تاقی بکەرەوە: دەستکاری بەرپرسیار دیاری بکە، دەستڕاگەیشتن ڕابگرە، میدیا و دەق و ئەنجامە پەیوەندیدارەکانی گەڕان لاببە و سنووری گەڕاندنەوەی ئەو کۆپییانەی پێشتر بڵاو کراونەتەوە ڕوون بکەرەوە.')}</p>
+      </li>
+    </ol>
+    <p>{label('For each attempt, note the edition, language, task, device or assistive technology, where the reader got stuck, and what needs revision. Keep participant details and consent records separate from claim notes.', 'Ji bo her ceribandinê, weşan, ziman, kar, amûr an teknolojiya alîkar, cihê ku xwîner lê asê ma û tiştên ku divê bên guhertin binivîse. Agahiyên beşdaran û tomarên razîbûnê ji têbîniyên îdiayan cuda bihêle.', 'بۆ هەر هەوڵێک، وەشان، زمان، ئەرک، ئامێر یان تەکنەلۆژیای یارمەتیدەر، ئەو شوێنەی خوێنەر تێیدا گیر بوو و ئەوەی پێویستی بە پێداچوونەوە هەیە تۆمار بکە. زانیاریی بەشداربووان و تۆمارەکانی ڕەزامەندی لە تێبینییەکانی بانگەشەکان جیا هەڵبگرە.')}</p>
+  </section>
+
+  <template data-review-row>
+    <li>
+      <button class="review-row" type="button">
+        <bdi class="review-row-title" dir="auto"></bdi>
+        <span class="review-row-meta"><bdi dir="auto" data-row-scope></bdi><bdi dir="auto" data-row-id></bdi><bdi data-row-locale hidden></bdi></span>
+      </button>
+    </li>
+  </template>
+</section>
+
+<script>
+  import type { ledger } from '../data/ledger';
+  import type { Citation } from '../data/schema';
+  import type { Lang, Text } from '../data/site';
+
+  type LedgerItem = (typeof ledger)[number];
+  type Decision = 'approved' | 'pending' | 'revoked';
+  type Signoff = { digest: string; reviewer: string; date: string; decision: Decision; note: string; locale: Lang };
+  type Draft = Pick<Signoff, 'reviewer' | 'note'> & { locale: Lang | ''; decision: Decision | '' };
+  type SearchEntry = { item: LedgerItem; search: string };
+  type Config = {
+    lang: Lang; prefix: string; languages: Text; scopes: Record<string, string>; decisions: Record<Decision, string>;
+    chapters: Record<number, { author: string; title: string; href: string }>;
+    copy: Record<string, string>;
+  };
+
+  const pageSize = 12;
+  const fold = (text: string) => text.normalize('NFKC').toLowerCase().replace(/\p{Bidi_Control}|[\u0640\u064b-\u065f]/gu, '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک');
+  const desk = document.querySelector<HTMLElement>('[data-review-desk]');
+  if (desk) setup(desk);
+
+  function setup(root: HTMLElement) {
+    const {lang, prefix, languages, scopes, decisions, chapters, copy}: Config = JSON.parse(root.dataset.config!);
+    const localeKeys = Object.keys(languages) as Lang[];
+    const number = new Intl.NumberFormat(lang);
+    const find = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(`[data-review-${key}]`)!;
+    const launch = find('launch');
+    const load = find<HTMLButtonElement>('load');
+    const loading = find('loading');
+    const workspace = find('workspace');
+    const samples = find('samples');
+    const query = find<HTMLInputElement>('query');
+    const scope = find<HTMLSelectElement>('scope');
+    const matchesText = find('matches');
+    const results = find('results');
+    const pager = find('pager');
+    const prev = find<HTMLButtonElement>('prev');
+    const next = find<HTMLButtonElement>('next');
+    const claim = find('claim');
+    const title = find('title');
+    const passage = localeKeys.map(locale => root.querySelector<HTMLElement>(`[data-review-passage="${locale}"]`)!);
+    const sources = find('sources');
+    const noEvidence = find('no-evidence');
+    const entry = find<HTMLAnchorElement>('entry');
+    const date = find<HTMLTimeElement>('date');
+    const current = find('current');
+    const signedLocale = find('signed-locale');
+    const signedDate = find<HTMLTimeElement>('signed-date');
+    const form = find<HTMLFormElement>('form');
+    const reviewer = find<HTMLInputElement>('reviewer');
+    const locale = find<HTMLSelectElement>('locale');
+    const decision = find<HTMLSelectElement>('decision');
+    const note = find<HTMLTextAreaElement>('note');
+    const formError = find('form-error');
+    const savedStatus = find('saved');
+    const savedCount = find('saved-count');
+    const savedList = find('saved-list');
+    const download = find<HTMLButtonElement>('export');
+    const exportStatus = find('export-status');
+    const rowTemplate = find<HTMLTemplateElement>('row');
+
+    const saved = new Map<string, Signoff>();
+    const drafts = new Map<string, Draft>();
+    const byId = new Map<string, LedgerItem>();
+    let indexed: SearchEntry[] = [];
+    let matches: SearchEntry[] = [];
+    let page = 0;
+    let selected: LedgerItem | undefined;
+    let dirty = false;
+
+    function setDate(element: HTMLTimeElement, value: string) {
+      element.textContent = value;
+      if (value) element.dateTime = value;
+      else element.removeAttribute('datetime');
+    }
+
+    function index(item: LedgerItem): SearchEntry {
+      const fields = [item.id, item.path, scopes[item.scope]];
+      for (const locale of localeKeys) fields.push(item.title[locale], item.content[locale]);
+      for (const source of item.evidence) {
+        if ('chapter' in source) {
+          const chapter = chapters[source.chapter];
+          fields.push(chapter.author, chapter.title, String(source.chapter), source.pages.join(' '));
+        } else fields.push(source.author, source.title, source.locator);
+      }
+      return { item, search: fold(fields.join(' ')) };
+    }
+
+    function setLanguage(element: HTMLElement, locale: Lang) {
+      element.lang = locale;
+      element.dir = locale === 'ckb' ? 'rtl' : 'ltr';
+      element.textContent = languages[locale];
+    }
+
+    function row(item: LedgerItem, signoff?: Signoff) {
+      const fragment = rowTemplate.content.cloneNode(true) as DocumentFragment;
+      const button = fragment.querySelector<HTMLButtonElement>('button')!;
+      button.value = item.id;
+      if (item.id === selected?.id) button.setAttribute('aria-current', 'true');
+      fragment.querySelector('.review-row-title')!.textContent = item.title[lang];
+      fragment.querySelector('[data-row-scope]')!.textContent = signoff ? decisions[signoff.decision] : scopes[item.scope];
+      fragment.querySelector('[data-row-id]')!.textContent = item.id;
+      if (signoff) {
+        const name = fragment.querySelector<HTMLElement>('[data-row-locale]')!;
+        setLanguage(name, signoff.locale);
+        name.hidden = false;
+      }
+      return fragment;
+    }
+
+    function renderResults() {
+      const pages = Math.ceil(matches.length / pageSize);
+      const start = page * pageSize;
+      const rows = document.createDocumentFragment();
+      for (let i = start; i < Math.min(start + pageSize, matches.length); i++) rows.append(row(matches[i].item));
+      results.replaceChildren(rows);
+      const count = copy.count.replace('{n}', number.format(matches.length));
+      matchesText.textContent = !pages ? copy.none : pages === 1 ? count : `${count} · ${copy.page.replace('{page}', number.format(page + 1)).replace('{total}', number.format(pages))}`;
+      pager.hidden = pages < 2;
+      prev.disabled = page === 0;
+      next.disabled = page + 1 >= pages;
+    }
+
+    function filter() {
+      const words = fold(query.value).trim().split(/\s+/u).filter(Boolean);
+      const category = scope.value;
+      matches = words.length || category
+        ? indexed.filter(({item, search}) => (!category || item.scope === category) && words.every(word => search.includes(word)))
+        : indexed;
+      page = 0;
+      renderResults();
+    }
+
+    function renderSource(source: Citation) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const author = document.createElement('bdi');
+      const book = document.createElement('bdi');
+      const name = document.createElement('cite');
+      const locator = document.createElement('bdi');
+      book.append(name);
+      if ('chapter' in source) {
+        const chapter = chapters[source.chapter];
+        const [start, end] = source.pages;
+        const pages = document.createElement('bdi');
+        pages.dir = 'ltr';
+        pages.textContent = start === end ? String(start) : `${start}–${end}`;
+        link.href = chapter.href;
+        author.textContent = chapter.author;
+        book.lang = 'en';
+        name.textContent = chapter.title;
+        locator.dir = lang === 'ckb' ? 'rtl' : 'ltr';
+        locator.append(`${copy.chapter} ${number.format(source.chapter)} · ${start === end ? copy.printedPage : copy.printedPages} `, pages);
+      } else {
+        if (/^https?:\/\//i.test(source.url)) link.href = source.url;
+        link.rel = 'external';
+        author.textContent = source.author;
+        name.textContent = source.title;
+        locator.textContent = source.locator;
+      }
+      link.append(author, ' · ', book, ' · ', locator);
+      item.append(link);
+      return item;
+    }
+
+    function draft(): Draft {
+      return { reviewer: reviewer.value, locale: locale.value as Draft['locale'], decision: decision.value as Draft['decision'], note: note.value };
+    }
+
+    function clearError() {
+      const invalid = form.querySelector('[aria-invalid="true"]');
+      if (!invalid) return;
+      invalid.removeAttribute('aria-invalid');
+      invalid.removeAttribute('aria-describedby');
+      formError.textContent = '';
+    }
+
+    function updateStamp(signoff?: Signoff) {
+      current.textContent = signoff ? `${copy.savedDecision} ${decisions[signoff.decision]} ·` : copy.unsigned;
+      signedLocale.hidden = !signoff;
+      if (signoff) setLanguage(signedLocale, signoff.locale);
+      setDate(signedDate, signoff?.date ?? '');
+    }
+
+    function select(item: LedgerItem) {
+      if (selected?.id === item.id) {
+        title.focus();
+        return;
+      }
+      const previous = selected?.id;
+      if (previous && dirty) drafts.set(previous, draft());
+      selected = item;
+      dirty = false;
+      for (const list of [results, savedList]) {
+        for (const button of list.querySelectorAll<HTMLButtonElement>('button')) {
+          if (button.value === item.id) button.setAttribute('aria-current', 'true');
+          else if (button.value === previous) button.removeAttribute('aria-current');
+        }
+      }
+      title.textContent = item.title[lang];
+      find('category').textContent = scopes[item.scope];
+      find('id').textContent = item.id;
+      find('digest').textContent = item.digest;
+      setDate(date, item.date);
+      for (const [i, key] of localeKeys.entries()) passage[i].textContent = item.content[key];
+      sources.replaceChildren(...item.evidence.map(renderSource));
+      sources.hidden = !item.evidence.length;
+      noEvidence.hidden = !!item.evidence.length;
+      entry.href = prefix + item.path;
+      const signoff = saved.get(item.id);
+      const unsaved = drafts.get(item.id);
+      const values = unsaved ?? signoff;
+      if (values) {
+        reviewer.value = values.reviewer;
+        locale.value = values.locale;
+        decision.value = values.decision;
+        note.value = values.note;
+      } else form.reset();
+      clearError();
+      savedStatus.textContent = unsaved ? copy.unsaved : '';
+      updateStamp(signoff);
+      samples.hidden = true;
+      claim.hidden = false;
+      title.focus();
+    }
+
+    function choose(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>('button');
+      const item = button && byId.get(button.value);
+      if (item) select(item);
+    }
+
+    function showPage(offset: number) {
+      page += offset;
+      renderResults();
+      document.getElementById('review-results')?.focus();
+    }
+
+    load.addEventListener('click', async () => {
+      if (load.hasAttribute('aria-disabled')) return;
+      load.setAttribute('aria-disabled', 'true');
+      loading.textContent = copy.loading;
+      try {
+        const response = await fetch(`${import.meta.env.BASE_URL}ledger.json`, {mode: 'same-origin'});
+        if (!response.ok) throw new Error();
+        const data: LedgerItem[] = await response.json();
+        indexed = data.map(index);
+        for (const item of data) byId.set(item.id, item);
+        filter();
+        const hadFocus = document.activeElement === load;
+        launch.hidden = true;
+        workspace.hidden = false;
+        loading.textContent = '';
+        if (hadFocus) query.focus();
+      } catch {
+        loading.textContent = copy.unavailable;
+        load.textContent = copy.retry;
+        load.removeAttribute('aria-disabled');
+      }
+    });
+    query.addEventListener('input', filter);
+    scope.addEventListener('change', filter);
+    prev.addEventListener('click', () => showPage(-1));
+    next.addEventListener('click', () => showPage(1));
+    results.addEventListener('click', choose);
+    savedList.addEventListener('click', choose);
+    form.addEventListener('input', () => {
+      if (!dirty) savedStatus.textContent = copy.unsaved;
+      dirty = true;
+      clearError();
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!selected) return;
+      clearError();
+      const values = draft();
+      const name = values.reviewer.trim();
+      const reason = values.note.trim();
+      const error = (field: HTMLElement, message: string) => {
+        formError.textContent = message;
+        field.setAttribute('aria-invalid', 'true');
+        field.setAttribute('aria-describedby', 'review-form-error');
+        field.focus();
+      };
+      if (!name) return error(reviewer, copy.missingName);
+      if (!values.locale) return error(locale, copy.missingLocale);
+      if (!values.decision) return error(decision, copy.missingDecision);
+      if (!reason) return error(note, copy.missingNote);
+      const signoff = {digest: selected.digest, reviewer: name, date: new Date().toISOString().slice(0,10), decision: values.decision, note: reason, locale: values.locale};
+      saved.set(selected.id, signoff);
+      drafts.delete(selected.id);
+      dirty = false;
+      reviewer.value = name;
+      note.value = reason;
+      updateStamp(signoff);
+      const rows = document.createDocumentFragment();
+      for (const [id, record] of saved) rows.append(row(byId.get(id)!, record));
+      savedList.replaceChildren(rows);
+      savedList.hidden = false;
+      savedCount.textContent = copy.savedCount.replace('{n}', number.format(saved.size));
+      download.disabled = false;
+      exportStatus.textContent = '';
+      savedStatus.textContent = copy.saved;
+    });
+    download.addEventListener('click', () => {
+      if (!saved.size) return;
+      const blob = new Blob([JSON.stringify({ records: Object.fromEntries(saved) }, null, 2) + '\n'], {type: 'application/json'});
+      const address = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = address;
+      link.download = 'edition-review-decisions.json';
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(address), 1000);
+      exportStatus.textContent = copy.exportReady;
+    });
+    savedCount.textContent = copy.savedCount.replace('{n}', number.format(0));
+    download.disabled = true;
+    launch.hidden = false;
+  }
+</script>
+
+<style>
+  .review-total { display:inline-block; white-space:nowrap }
+  .review-desk {display:grid;gap:clamp(1.7rem,4vw,3.8rem);padding-block:clamp(1.7rem,4vw,3.8rem);overflow-wrap:anywhere}
+  .review-desk [hidden] {display:none!important}
+  .review-desk h2 {font-size:clamp(1.9rem,3vw,2.9rem);margin-block:0 .55rem}
+  .review-intro>p,.review-release>p,.review-trial>p,.review-session>p {max-inline-size:75ch}
+  .review-status {color:var(--muted);font-size:.92em;line-height:1.55}
+  .review-status:empty,.review-error:empty {margin-block:0}
+  .review-workspace {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(1.1rem,3vw,2.5rem);align-items:start}
+  .review-workspace:has(.review-claim[hidden]) .review-index {grid-column:1/-1}
+  .review-workspace:has(.review-claim[hidden]) .review-filters {grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .review-workspace:has(.review-claim[hidden]) .review-index .review-results {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));column-gap:1.1rem}
+  .review-index,.review-session {border-block-start:1px solid var(--rule);padding-block-start:1.2rem}
+  .review-index {grid-column:1}
+  .review-session {grid-column:1/-1}
+  .review-session h3,.review-session p+p {margin-block-end:.55rem}
+  .review-session .review-results {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));column-gap:1.1rem}
+  .review-filters,.review-fields {display:grid;gap:.8rem;margin-block:0 1.15rem}
+  .review-filters label,.review-fields label {display:grid;gap:.25rem;min-inline-size:0;font-size:.92rem;font-weight:650}
+  .review-filters :is(input,select),.review-fields :is(input,select,textarea) {inline-size:100%;min-inline-size:0;max-inline-size:100%}
+  .review-filters input[type=search] {min-inline-size:0}
+  .review-fields :is(input,select,textarea) {padding:.58rem .75rem;min-block-size:44px;background:var(--paper);border:1px solid #7f9187;border-radius:4px;font-weight:500}
+  .review-fields textarea {resize:block}
+  .review-fields [aria-invalid=true] {border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+  .review-error {color:var(--clay);font-weight:700}
+  .review-results>li {padding-block:0}
+  .review-row {display:grid;gap:.25rem;padding:.65rem .45rem;min-block-size:44px;inline-size:100%;text-align:start;font-weight:700;line-height:1.45}
+  .review-row:is(:hover,[aria-current=true]) {background:var(--cream);color:var(--green)}
+  .review-row[aria-current=true] {box-shadow:inset 0 -2px var(--green)}
+  .review-row-title {justify-self:start}
+  .review-row-meta {display:flex;gap:.2rem .65rem;flex-wrap:wrap;color:var(--muted);font-size:.82rem;font-weight:500}
+  .review-pager {gap:.4rem}
+  [data-review-load][aria-disabled=true] {opacity:.65;cursor:progress}
+  .review-claim {grid-column:2;min-inline-size:0}
+  .review-meta {display:flex;flex-wrap:wrap;gap:.45rem 1.25rem;margin-block:.6rem 1rem;font-size:.86rem}
+  .review-meta div {min-inline-size:0}
+  .review-meta dt {font-weight:750;color:var(--green)}
+  .review-digest {flex-basis:100%}
+  .review-digest code {overflow-wrap:anywhere}
+  .review-parallel {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-block:1.1rem}
+  .review-passage {padding:.78rem;background:var(--paper);border-block-start:2px solid var(--rule);unicode-bidi:isolate;white-space:pre-line}
+  .review-passage h4,.review-language {margin-block:0 .45rem;color:var(--green);font:750 .9rem/1.45 var(--sans)}
+  .review-passage p+p {margin-block-start:0}
+  .review-passage :is(h4,.review-language):lang(ckb) {font-size:1.13rem}
+  .review-evidence h4,.review-signoff h4,.review-sample h4 {font-size:clamp(1.25rem,2vw,1.65rem);margin-block:0 .55rem}
+  .review-evidence ul,.review-sample ul {padding-inline-start:1.3rem}
+  .review-evidence :global(li+li),.review-sample li+li {margin-block-start:.33rem}
+  .review-links {display:flex;flex-wrap:wrap;gap:.5rem 1.2rem;margin-block-start:.85rem}
+  .review-links a {min-block-size:44px;text-align:start}
+  .review-signoff {border-block-start:1px solid var(--rule);margin-block-start:1.6rem;padding-block-start:1.25rem}
+  .review-fields {grid-template-columns:repeat(2,minmax(0,1fr));margin-block:1rem}
+  .review-note {grid-column:1/-1}
+  .review-stamp {border-inline-start:3px solid var(--gold);padding-inline-start:.6rem;font-weight:600}
+  .review-sample {border-block-start:1px solid var(--rule);margin-block-start:1.15rem;padding-block-start:1rem}
+  .review-release p+p {margin-block-start:.8rem}
+  .review-gates {display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0;margin-block-start:.9rem}
+  .review-gates li {padding:.15rem .65rem;border:1px solid var(--rule);background:var(--cream);color:var(--green);font-weight:650}
+  .review-trial-steps {max-inline-size:80ch;padding-inline-start:1.5rem;margin-block:1rem}
+  .review-trial-steps li+li {margin-block-start:1rem}
+  .review-trial-steps h3 {font-size:1.38rem;margin-block:0 .3rem}
+  @media (max-width:980px) {
+    .review-workspace {grid-template-columns:minmax(0,1fr)}
+    .review-claim {grid-column:1}
+    .review-filters {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:600px) {
+    .review-parallel,.review-filters,.review-fields,
+    .review-workspace:has(.review-claim[hidden]) .review-filters {grid-template-columns:minmax(0,1fr)}
+  }
+  @media print {
+    .review-desk,.review-workspace {display:block}
+    .review-desk>section {margin-block:1.4rem}
+    .review-passage,.review-gates li {background:transparent}
+    .review-passage,.review-evidence :global(li),.review-meta div {break-inside:avoid}
+  }
+</style>

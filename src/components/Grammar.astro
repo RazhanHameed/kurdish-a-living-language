@@ -1,0 +1,203 @@
+---
+import { tr } from '../data/schema';
+import { dir, url, type Lang, type Text } from '../data/site';
+import Sentence from './Sentence.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (text: Text) => text[lang];
+
+const roles = {
+  agent: tr('Agent', 'Kirde', 'بکەر'),
+  object: tr('Object', 'Bireser', 'بەرکار'),
+  verb: tr('Verb', 'Lêker', 'کردار'),
+};
+const regions = [
+  {
+    id: 'northeast', choice: tr('Northeast', 'Bakurê rojhilat', 'باکووری ڕۆژهەڵات'),
+    title: tr('Northeastern Central Kurdish', 'Kurdiya Navîn li bakurê rojhilat', 'کوردیی ناوەندی لە باکووری ڕۆژهەڵات'),
+    order: ['verb', 'agent', 'object'],
+    lead: tr('Agent marker first.', 'Nîşana kirdeyê pêşî tê.', 'نیشانەی بکەر پێشتر دێت.'),
+    note: tr('This order is favored in the northeastern varieties studied. In Mukri, a third-person singular agent (“he” or “she”) is an exception: its marker follows the object marker.', 'Di zaravayên bakurê rojhilat ên ku hatine lêkolînkirin de ev rêz zêdetir tê bikaranîn. Li Mukrî, kirdeya kesê sêyem ê yekjimar («ew») îstîsnayek e: nîşana wê piştî nîşana bireserê tê.', 'لە شێوەزارە لێکۆڵراوەکانی باکووری ڕۆژهەڵاتدا ئەم ڕیزە باوترە. لە موکریدا بکەری کەسی سێیەمی تاک («ئەو») حاڵەتێکی جیاوازە: نیشانەکەی دوای نیشانەی بەرکار دێت.'),
+  },
+  {
+    id: 'middle', choice: tr('In between', 'Di navberê de', 'لە نێواندا'),
+    lead: tr('Both orders are documented.', 'Her du rêz hatine tomarkirin.', 'هەردوو ڕیزەکە تۆمار کراون.'),
+    note: tr('Some varieties allow a different order with particular persons. In the Erbil pair at the end of the workshop, both orders mean “They saw us”: the agent is third-person plural.', 'Di hin zaravayan de rêz li gor kesê ku nîşan dide diguhere. Di her du nimûneyên Hewlêrê yên dawiya atolyeyê de wate «Wan em dîtin» e: kirde di kesê sêyem ê pirjimar de ye.', 'لە هەندێک شێوەزاردا ڕیزەکە بە پێی کەسی ڕێزمانی دەگۆڕێت. لە دوو نموونەی هەولێریی کۆتاییی کارگەکەدا هەردوو ڕیزەکە بە مانای «ئەوان ئێمەیان بینی»ـیە: بکەر کەسی سێیەمی کۆیە.'),
+  },
+  {
+    id: 'south', choice: tr('Far south', 'Başûrê herî dûr', 'باشووری دوور'),
+    title: tr('Far-southern Central Kurdish', 'Kurdiya Navîn li başûrê herî dûr', 'کوردیی ناوەندی لە باشووری دوور'),
+    order: ['verb', 'object', 'agent'],
+    lead: tr('Object marker first.', 'Nîşana bireserê pêşî tê.', 'نیشانەی بەرکار پێشتر دێت.'),
+    note: tr('The reverse order is favored in the far-southern varieties in the study. These are varieties of Central Kurdish, not the group called Southern Kurdish.', 'Di zaravayên başûrê herî dûr ên ku hatine lêkolînkirin de rêza berevajî zêdetir tê bikaranîn. Ev zaravayên Kurdiya Navîn in, ne koma bi navê Kurdiya Başûr.', 'لە شێوەزارە لێکۆڵراوەکانی باشووری دووردا ڕیزی پێچەوانە باوترە. ئەمانە شێوەزاری کوردیی ناوەندین، نە ئەو گرووپەی بە کوردیی باشووری ناسراوە.'),
+  },
+] as const;
+
+const specimen = {
+  agent: tr('the gardener', 'baxçevan', 'باخەوان'),
+  verb: tr('watered', 'av da', 'ئاوی دا'),
+  object: tr('the seedlings', 'şitil', 'نەمامەکان'),
+};
+const chapter = tr('ch.', 'beş', 'بەشی');
+const page = tr('p.', 'r.', 'ل.');
+const pages = tr('pp.', 'r.', 'ل.');
+---
+
+<section class="grammar-exhibit section" aria-labelledby="grammar-title">
+  <header class="exhibit-intro">
+    <p class="kicker">{t(tr('Sentence structure', 'Avaniya hevokê', 'پێکهاتەی ڕستە'))}</p>
+    <h2 id="grammar-title">{t(tr('Grammar Laboratory', 'Atolyeya rêzimanê', 'تاقیگەی ڕێزمان'))}</h2>
+    <p class="lede">{t(tr('Who does what to whom? In some Central Kurdish sentences about the past, small markers identify the people or things involved. Keep the roles fixed and see what happens to their order as you move between regions.', 'Kî çi li kê dike? Di hin hevokên dema borî yên Kurdiya Navîn de nîşanên biçûk diyar dikin behsa kê an çi tê kirin. Bila rol wekî xwe bimînin; binêre ku ji herêmekê heta herêmeke din rêz çawa diguhere.', 'کێ چی لە کێ دەکات؟ لە هەندێک ڕستەی ڕابردووی کوردیی ناوەندیدا نیشانەی بچووک دەردەخەن باس لە کێ یان چی دەکرێت. با ڕۆڵەکان وەک خۆیان بمێننەوە؛ ببینە لە ناوچەیەکەوە بۆ ناوچەیەکی تر ڕیزەکە چۆن دەگۆڕێت.'))}</p>
+  </header>
+
+  <div class="workbench field-sheet">
+    <fieldset class="role-picker">
+      <legend>1 <span>{t(tr('Find the roles', 'Rolan bibîne', 'ڕۆڵەکان بدۆزەوە'))}</span></legend>
+      <p class="specimen-label kicker">{t(tr('English specimen · editorial illustration', 'Nimûneya îngilîzî · ji bo ravekirinê', 'نموونەی ئینگلیزی · بۆ ڕوونکردنەوە'))}</p>
+      <p class="instruction">{t(tr('Select a phrase to highlight the marker for its role in the diagrams.', 'Beşekê hilbijêre da ku nîşana rola wê di şemayan de derkeve pêş.', 'بەشێک هەڵبژێرە تا نیشانەی ڕۆڵەکەی لە هێڵکارییەکاندا دیار بێت.'))}</p>
+      <div class="sentence" dir="ltr">
+        <label class="choice role-choice">
+          <input class="sr-only role-agent" type="radio" name="grammar-role" value="agent" aria-controls="grammar-orders" checked />
+          <bdi class="phrase" lang="en">The gardener</bdi>
+          <span class="role-name" dir={dir(lang)}>{t(roles.agent)}{lang !== 'en' && <> · {t(specimen.agent)}</>}</span>
+        </label>
+        <div class="predicate">
+          <bdi class="phrase" lang="en">watered</bdi>
+          <span class="role-name" dir={dir(lang)}>{t(roles.verb)}{lang !== 'en' && <> · {t(specimen.verb)}</>}</span>
+        </div>
+        <label class="choice role-choice">
+          <input class="sr-only role-object" type="radio" name="grammar-role" value="object" aria-controls="grammar-orders" />
+          <bdi class="phrase" lang="en">the seedlings.</bdi>
+          <span class="role-name" dir={dir(lang)}>{t(roles.object)}{lang !== 'en' && <> · {t(specimen.object)}</>}</span>
+        </label>
+      </div>
+      <p class="instruction">{t(tr('The agent does the watering; the object is what gets watered.', 'Kirde av dide; av ji bireserê re tê dayîn.', 'بکەر ئاو دەدات؛ بەرکار ئەو شتەیە کە ئاوی پێ دەدرێت.'))}</p>
+    </fieldset>
+
+    <div class="comparison">
+      <fieldset class="region-picker">
+        <legend>2 <span>{t(tr('Change the region', 'Herêmê biguherîne', 'ناوچەکە بگۆڕە'))}</span></legend>
+        <div class="region-choices">
+          {regions.map(({ id, choice }) => (
+            <label class="choice region-choice">
+              <input class:list={['sr-only', `region-${id}`]} type="radio" name="grammar-region" value={id} aria-controls="grammar-orders" checked={id === 'northeast'} />
+              {t(choice)}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div id="grammar-orders">
+        <p class="instruction diagram-key">{t(tr('Read the diagrams from left to right. The agent and object tiles represent person markers, not whole phrases. These are diagrams of word structure, not Kurdish sentences.', 'Şemayan ji çepê ber bi rastê bixwîne. Kartên kirde û bireserê nîşanên kesan in, ne komên peyvan. Ev şemayên avaniya peyvê ne, ne hevokên kurdî.', 'هێڵکارییەکان لە چەپەوە بۆ ڕاست بخوێنەوە. کارتەکانی بکەر و بەرکار نیشانەی کەسن، نە دەستەواژەی تەواو. ئەمانە هێڵکاریی پێکهاتەی وشەن، نە ڕستەی کوردی.'))}</p>
+        <div class="orders">
+          {regions.map(region => 'order' in region && (
+            <figure class:list={['order', `order-${region.id}`]}>
+              <figcaption>{t(region.title)}</figcaption>
+              <ol class="sequence" dir="ltr" role="list" aria-label={t(tr('Order of the verb and markers', 'Rêza lêker û nîşanan', 'ڕیزی کردار و نیشانەکان'))}>
+                {region.order.map((role, index) => (
+                  <li>{index > 0 && <span class="pointer" aria-hidden="true">→</span>}<bdi class="token" data-role={role} dir={dir(lang)}>{t(roles[role])}</bdi></li>
+                ))}
+              </ol>
+            </figure>
+          ))}
+        </div>
+        <div class="reading-notes">
+          {regions.map(({ id, choice, lead, note }) => (
+            <p class:list={['reading-note', `note-${id}`]}><span class="sr-only">{t(choice)}: </span><strong>{t(lead)}</strong> {t(note)}</p>
+          ))}
+        </div>
+        <p class="instruction scope">{t(tr('This comparison covers certain past transitive constructions: past actions with an agent and an object. It shows the order of the markers, not the different ways they attach.', 'Berawird li ser hin avaniyên gerguhêz ên dema borî ye: kiryarên borî yên bi kirde û bireser. Rêza nîşanan dide xuyakirin, ne awayên cuda yên ku ew pê ve diçisibin.', 'ئەم بەراوردە بۆ هەندێک پێکهاتەی تێپەڕی ڕابردووە: کردەوەی ڕابردوو کە بکەر و بەرکاری هەیە. ڕیزی نیشانەکان پیشان دەدات، نە شێوازە جیاوازەکانی لکانیان.'))}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="evidence" aria-labelledby="grammar-evidence-title">
+    <h3 id="grammar-evidence-title">{t(tr('An order is not a history', 'Rêz bi serê xwe ne dîrok e', 'ڕیز بە تەنیا مێژوو ناڵێت'))}</h3>
+    <dl>
+      <div>
+        <dt>{t(tr('Observation', 'Tişta ku hatiye dîtin', 'تێبینی'))}</dt>
+        <dd>
+          {t(tr('The chapter documents how order varies with region and grammatical person.', 'Beş nîşan dide ku rêz li gor herêm û kesê rêzimanî çawa diguhere.', 'بەشەکە دەری دەخات ڕیزەکە بە پێی ناوچە و کەسی ڕێزمانی چۆن دەگۆڕێت.'))}
+          <span class="field-source"><a href={url(lang, '/library/9/')}><bdi>Mohammadirad</bdi> · {t(chapter)} 9 · {t(pages)} <bdi dir="ltr">262–277</bdi></a></span>
+          {t(tr('For a broader look at Central Kurdish grammar:', 'Ji bo nêrîneke berfirehtir li rêzimana Kurdiya Navîn:', 'بۆ تێڕوانینێکی فراوانتر لە ڕێزمانی کوردیی ناوەندی:'))}
+          <span class="field-source"><a href={url(lang, '/library/3/')}><bdi>Öpengin</bdi> · {t(chapter)} 3 · {t(page)} 68</a></span>
+        </dd>
+      </div>
+      <div>
+        <dt>{t(tr('Proposed explanation', 'Ravekirina ku hatiye pêşniyarkirin', 'لێکدانەوەی پێشنیارکراو'))}</dt>
+        <dd>
+          {t(tr('In chapter 9,', 'Di beşa nehem de,', 'لە بەشی نۆیەمدا،'))} <bdi dir="ltr">Mohammadirad</bdi> {t(tr('argues that contact with Gorani helped shape the pattern. Similar marker orders are evidence for the proposal, not proof of how the pattern arose. For the diversity within Gorani:', 'dibêje ku têkiliya bi Goranî re di pêkhatina vê rêzê de rolek lîstiye. Wekheviya rêza nîşanan piştgiriyê dide vê pêşniyarê, lê nîşan nade ku rêz teqez çawa derketiye holê. Ji bo cihêrengiya nav Goranî:', 'بەو بۆچوونەیە کە پەیوەندی لەگەڵ گۆرانی ڕۆڵی لە پێکهاتنی ئەم ڕیزەدا هەبووە. هاوشێوەیی ڕیزی نیشانەکان پشتگیریی ئەم بۆچوونە دەکات، بەڵام بەڵگەی یەکلاکەرەوە نییە بۆ چۆنیەتی سەرهەڵدانی. بۆ جۆراوجۆریی ناو گۆرانی:'))}
+          <span class="field-source"><a href={url(lang, '/library/5/')}><bdi>Mahmoudveysi</bdi> {t(tr('and', 'û', 'و'))} <bdi>Bailey</bdi> · {t(chapter)} 5 · {t(pages)} <bdi dir="ltr">123–127</bdi></a></span>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+<Sentence {lang} />
+
+<style>
+  .grammar-exhibit { border-block-start: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .exhibit-intro { display: grid; justify-items: start; gap: .75rem; margin-block-end: clamp(1.75rem, 3.5vw, 3.5rem); }
+  .grammar-exhibit h2, .evidence h3 { color: var(--green); }
+  .workbench { display: grid; border-block-end: 1px solid var(--rule); padding: clamp(.85rem, 3.5vw, 2.75rem); }
+  fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  legend { display: flex; align-items: baseline; gap: .55rem; max-inline-size: 100%; margin-block-end: .75rem; padding: 0; color: var(--clay); font: 500 1.55rem/1.35 var(--serif); }
+  legend span { color: var(--ink); }
+  .specimen-label { margin-block-end: .45rem; }
+  .instruction { max-inline-size: 66ch; font-size: .88rem; color: var(--muted); }
+  .sentence { display: flex; flex-wrap: wrap; align-items: start; gap: .45rem .65rem; margin-block: .85rem; }
+  .phrase { font: 450 clamp(1.25rem, 2.4vw, 2.2rem)/1.18 var(--serif); }
+  .predicate { display: grid; gap: .2rem; padding: .55rem .1rem; }
+  .choice { cursor: pointer; position: relative; }
+  .choice:has(input:focus-visible) { outline: 3px solid var(--clay); outline-offset: 3px; }
+  .role-choice { display: grid; gap: .2rem; min-block-size: 44px; padding: .5rem .65rem .35rem; border: 1px solid var(--rule); border-block-end: 3px solid var(--rule); background: var(--paper); }
+  .role-choice:has(input:checked) { color: var(--green); border-color: var(--green); }
+  .role-name { font-size: .75rem; font-weight: 750; }
+  .role-name:lang(ckb) { font-size: 1rem; }
+  .comparison { padding-block-start: clamp(1.4rem, 3vw, 2.5rem); margin-block-start: clamp(1.4rem, 3vw, 2.5rem); border-block-start: 1px solid var(--rule); }
+  .region-choices { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .region-choice { display: flex; align-items: center; min-block-size: 44px; padding: .35rem .7rem; border: 1px solid var(--green); color: var(--green); font-size: .83rem; font-weight: 750; }
+  .region-choice:lang(ckb) { font-size: 1rem; }
+  .region-choice:has(input:checked) { background: var(--green); color: var(--paper); text-decoration: underline; text-underline-offset: .2em; }
+  .diagram-key { margin-block: 1.15rem .65rem; }
+  .orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .65rem; }
+  .order { padding: .8rem clamp(.55rem, 1.8vw, 1.25rem); border: 1px solid var(--rule); border-block-start: 3px solid var(--rule); background: var(--paper); }
+  .workbench:has(.region-northeast:checked) .order-northeast,
+  .workbench:has(.region-south:checked) .order-south,
+  .workbench:has(.region-middle:checked) .order { border-block-start-color: var(--green); }
+  figcaption { color: var(--green); font-size: .88rem; font-weight: 750; }
+  figcaption:lang(ckb) { font-size: 1.05rem; }
+  .sequence { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-block-start: .55rem; padding-inline-start: 0; list-style: none; font: 500 clamp(1rem, 1.65vw, 1.35rem)/1.3 var(--serif); }
+  .sequence li { display: flex; gap: .3rem; align-items: center; min-inline-size: 0; }
+  .token { padding: .15em .22em; border-block-end: 2px solid transparent; }
+  .workbench:has(.role-agent:checked) [data-role='agent'],
+  .workbench:has(.role-object:checked) [data-role='object'] { background: var(--cream); color: var(--green); border-block-end-color: var(--green); font-weight: 650; }
+  .pointer { color: var(--clay); font: 650 .85rem/1 var(--sans); }
+  .reading-notes { margin-block: 1rem; max-inline-size: 62ch; }
+  .reading-note + .reading-note { margin-block-start: .55rem; }
+  @supports selector(:has(input:checked)) {
+    @media screen {
+      .workbench .reading-note { display: none; margin-block-start: 0; }
+      .workbench:has(.region-northeast:checked) .note-northeast,
+      .workbench:has(.region-middle:checked) .note-middle,
+      .workbench:has(.region-south:checked) .note-south { display: block; }
+    }
+  }
+  .evidence { display: grid; gap: 1rem clamp(1.5rem, 4vw, 4rem); margin-block-start: clamp(1.75rem, 3.5vw, 3rem); }
+  .evidence h3 { justify-self: start; }
+  .evidence dl { display: grid; gap: 1rem; max-inline-size: 63ch; font-size: .9rem; }
+  .evidence dl:lang(ckb) { font-size: 1.08rem; }
+  .evidence dt { color: var(--clay); font-weight: 750; }
+  .evidence .field-source { display: block; margin-block: .2rem .55rem; }
+  @media (min-width: 62rem) {
+    .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: clamp(1.4rem, 3vw, 3rem); }
+    .comparison { margin-block-start: 0; padding-block-start: 0; padding-inline-start: clamp(1.4rem, 3vw, 3rem); border-block-start: 0; border-inline-start: 1px solid var(--rule); }
+    .evidence { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+  @media print {
+    .region-picker, .role-choice input { display: none; }
+    .order { break-inside: avoid; }
+    .reading-note .sr-only { position: static; clip-path: none; }
+  }
+</style>

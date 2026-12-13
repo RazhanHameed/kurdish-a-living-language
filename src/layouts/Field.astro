@@ -1,0 +1,25 @@
+---
+import Layout from './Layout.astro';
+import Actions from '../components/Actions.astro';
+import type { Lang } from '../data/site';
+import { url } from '../data/site';
+import { sections } from '../data/sections';
+interface Props { lang:Lang; path:string; title:string; intro:string; section:keyof typeof sections; citation?:string }
+const {lang,path,title,intro,section,citation}=Astro.props;
+---
+<Layout {lang} {path} {title} description={intro}>
+  <div class="wrap">
+    <header class="field-head">
+      <div>
+        <a class="kicker" href={url(lang,sections[section].path)}>{sections[section].name[lang]}</a>
+        <h1>{title}</h1>
+        <p class="lede">{intro}</p>
+      </div>
+      <Actions {lang} {citation}/>
+    </header>
+    <slot/>
+    <nav class="field-trail no-print" aria-label={sections.encyclopedia.name[lang]}>
+      {Object.values(sections).filter(s=>s.path!==path).map(s=><a href={url(lang,s.path)}>{s.name[lang]}</a>)}
+    </nav>
+  </div>
+</Layout>

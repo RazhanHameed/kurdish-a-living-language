@@ -1,0 +1,143 @@
+---
+import '../styles/global.css';
+import '../styles/field.css';
+import { sections } from '../data/sections';
+import { revisionDate } from '../data/schema';
+import { book, dir, publisher, languages, locales, ui, url, type Lang } from '../data/site';
+import Icon from '../components/Icon.astro';
+interface Props { lang: Lang; path: string; title?: string; description?: string }
+const { lang, path, title, description } = Astro.props;
+const t = ui[lang];
+const nav = [
+  [t.home, '/'], [t.stories, '/#stories'], [t.worlds, '/#worlds'],
+  [sections.encyclopedia.name[lang], sections.encyclopedia.path], [t.library, '/library/'], [t.about, '/about/'],
+];
+const current = (dest:string) => {
+  if (path === dest) return 'page';
+  if (dest === '/#stories' && path.startsWith('/stories/')) return 'location';
+  if (dest === '/#worlds' && path.startsWith('/worlds/')) return 'location';
+  if (dest !== '/' && path.startsWith(dest)) return 'location';
+};
+const correction = { en:'Suggest a correction', kmr:'Sererastkirinekê pêşniyar bike', ckb:'پێشنیاری ڕاستکردنەوە بکە' }[lang];
+const fullTitle = [title, `${t.name} — ${t.title}`].filter(Boolean).join(' · ');
+const mark = `${import.meta.env.BASE_URL}mark.svg`;
+---
+<!doctype html>
+<html lang={lang} dir={dir(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? t.intro} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#082d30" />
+    <link rel="icon" href={mark} type="image/svg+xml" />
+    <title>{fullTitle}</title>
+  </head>
+  <body id="top">
+    <a class="skip no-print" href="#content">{t.skip}</a>
+    <header class:list={['topbar no-print ink-panel', { overlay:path==='/' }]}>
+      <div class="wrap bar">
+        <a href={url(lang)} class="brand"><img src={mark} width="43" height="43" alt=""/><span>{t.name}</span></a>
+        <nav class="desktop" aria-label={t.menu}>
+          {nav.map(([text,dest]) => <a href={url(lang,dest)} aria-current={current(dest)}>{text}</a>)}
+        </nav>
+        <div class="actions">
+          <a class="search-link" href={url(lang,'/encyclopedia/#search')} aria-label={t.search}><Icon name="search" size={22}/></a>
+          <details class="dropdown locales" name="nav">
+            <summary aria-label={`${t.language}: ${languages[lang]}`}><Icon name="globe" size={18}/>{languages[lang]}<Icon name="down" size={14}/></summary>
+            <div class="pop">{locales.map(l => <a lang={l} dir={dir(l)} hreflang={l} href={url(l,path)} aria-current={l === lang ? 'true' : undefined}>{languages[l]}</a>)}</div>
+          </details>
+          <details class="dropdown mobile" name="nav">
+            <summary aria-label={t.menu}><Icon name="menu" size={24}/></summary>
+            <nav class="pop" aria-label={t.menu}>{nav.map(([text,dest]) => <a href={url(lang,dest)} aria-current={current(dest)}>{text}</a>)}</nav>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="content"><slot/></main>
+    <footer class="ink-panel" id="about">
+      <div class="selvage no-print"></div>
+      <div class="wrap foot">
+        <a href={url(lang)} class="brand no-print"><img src={mark} width="43" height="43" alt=""/><span>{t.name}</span></a>
+        <div>
+          <p>{t.note} <a lang="en" dir="ltr" href={publisher}>{book}</a>.</p>
+          <small><a href={url(lang,sections.review.path)}>{t.status}</a> · <time datetime={revisionDate} dir="ltr">{revisionDate}</time></small>
+          <small class="no-print"><a href={url(lang,`/about/?from=${encodeURIComponent(path)}#correction`)}>{correction}</a></small>
+        </div>
+        <a href="#top" class="no-print">{t.back} <Icon name="up" size={16}/></a>
+      </div>
+    </footer>
+    <script>
+      const menus = document.querySelectorAll<HTMLDetailsElement>('.dropdown');
+      function updateLanguageLinks() {
+        document.querySelectorAll<HTMLAnchorElement>('.locales a').forEach(link => {
+          link.search = location.search;
+          link.hash = location.hash;
+        });
+      }
+      updateLanguageLinks();
+      document.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        for (const menu of menus) {
+          if (!menu.contains(event.target) || event.target.closest('a')) menu.open = false;
+        }
+      });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') for (const menu of menus) {
+          if (menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+        }
+      });
+      document.querySelector('.locales')?.addEventListener('toggle', updateLanguageLinks);
+    </script>
+  </body>
+</html>
+<style>
+  .skip {position:fixed;top:-8rem;inset-inline-start:1rem;padding:1rem;background:white;z-index:10}
+  .skip:focus {top:1rem}
+  .topbar {position:relative;z-index:5;background:var(--deep);color:#fff9eb;border-bottom:1px solid #fff4d329}
+  .topbar.overlay {position:absolute;inset:0 0 auto;background:linear-gradient(to bottom,#03171d80,transparent)}
+  .bar,.brand,.actions,.desktop,.foot,.foot>a,summary {display:flex;align-items:center}
+  .bar,.foot {justify-content:space-between;gap:1.2rem}
+  .bar {height:80px}
+  .brand {color:var(--paper);font:560 2.03rem/1 var(--serif);gap:10px;letter-spacing:-.04em}
+  .brand span {padding-top:.18em}
+  .brand img {transition:transform .65s cubic-bezier(.15,.55,.3,1)}
+  .brand:hover img {transform:rotate(34.2857deg)}
+  .topbar a,.foot>a {text-decoration:none}
+  .desktop {gap:clamp(22px,2.52vw,42px);font-size:.92rem;font-weight:600;height:100%}
+  .desktop:lang(ckb) {font-size:1.09rem}
+  .desktop a {position:relative;height:100%;display:flex;align-items:center}
+  .desktop a::after {content:'';position:absolute;inset:auto 0 17px;height:2px;background:var(--sun);transform:scaleX(0);transition:transform .22s}
+  .desktop a:is([aria-current],:hover)::after {transform:scaleX(1)}
+  .topbar a:is([aria-current],:hover),summary:hover,footer a:is(:hover,:focus) {color:var(--sun)}
+  .actions {gap:18px}
+  .search-link {display:grid;place-items:center;min-height:44px;width:40px}
+  .dropdown {position:relative}
+  summary {list-style:none;justify-content:center;gap:9px;min-height:42px;font-size:.885rem;font-weight:650}
+  summary::-webkit-details-marker {display:none}
+  .locales summary {border:1px solid #fff9ec70;padding:0 15px;border-radius:44px;background:#08262c36}
+  .locales summary:lang(ckb) {font-size:1rem}
+  summary :global(.down) {transition:transform .22s}
+  [open] summary :global(.down) {transform:rotate(180deg)}
+  .pop {position:absolute;inset-inline-end:0;top:calc(100% + 10px);background:#0b3033;border:1px solid #fffcdf44;min-width:184px;padding:8px;box-shadow:0 14px 35px #06141b3b;border-radius:12px}
+  .pop a {display:block;padding:10px 15px;font-weight:600;font-size:.94rem;border-radius:6px}
+  .pop a:lang(ckb) {font-size:1.1rem}
+  .pop a:is(:hover,[aria-current]) {background:#fff8dd12}
+  .mobile {display:none}
+  footer {background:var(--deep);color:var(--paper);font-size:.92rem}
+  .foot {padding-block:52px;gap:clamp(2rem,4vw,5rem)}
+  .foot p {max-width:60ch}
+  .foot small {display:block;margin-top:.75rem;color:#c5d6c9}
+  .foot:lang(ckb) {font-size:1.12rem}
+  .foot>a {gap:9px;white-space:nowrap}
+  @media(max-width:1110px){.desktop {display:none}.mobile {display:block}.bar {height:72px}.mobile summary {width:40px}}
+  @media(max-width:850px){.foot {flex-direction:column;align-items:start;gap:1.4rem}}
+  @media(max-width:620px){
+    .bar,.actions {gap:7px}.brand {font-size:1.67rem;gap:7px}.brand img {width:35px;height:35px}
+    .bar {height:66px}.locales summary {gap:6px;font-size:.82rem;padding-inline:11px;min-height:38px}
+    .search-link,.mobile summary {width:34px}.mobile .pop {width:min(310px,100vw - 2*var(--gutter))}
+  }
+  @media(max-width:480px){summary :global(.globe){display:none}}
+  @media(max-width:370px){.brand img{width:29px;height:29px}.brand{font-size:1.45rem;gap:4px}.bar,.actions{gap:4px}.locales summary{padding-inline:7px}.locales .pop{min-width:160px}}
+  @media print {footer {background:white;color:black}.foot {padding-block:20px}.foot small {color:inherit}}
+</style>

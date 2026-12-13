@@ -1,0 +1,464 @@
+---
+import { tr } from '../data/schema';
+import { dir, url, type Lang, type Text } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (text: Text) => text[lang];
+
+const roles = {
+  agent: tr('Agent', 'Kirde', 'بکەر'),
+  object: tr('Object', 'Bireser', 'بەرکار'),
+  verb: tr('Verb', 'Lêker', 'کردار'),
+  agentMarker: tr('Agent marker', 'Nîşana kirdeyê', 'نیشانەی بکەر'),
+  objectMarker: tr('Object marker', 'Nîşana bireserê', 'نیشانەی بەرکار'),
+  stem: tr('Past stem', 'Reha dema borî', 'بنەی ڕابردوو'),
+};
+const northern = tr('Northern Kurdish · Kurmanji', 'Kurdiya Bakur · Kurmancî', 'کوردیی باکووری · کورمانجی');
+const central = tr('Central Kurdish · Sorani', 'Kurdiya Navîn · Soranî', 'کوردیی ناوەندی · سۆرانی');
+const erbil = tr('Central Kurdish · Erbil variety', 'Kurdiya Navîn · zaravayê Hewlêrê', 'کوردیی ناوەندی · شێوەزاری هەولێر');
+const chapter = tr('ch.', 'beş', 'بەشی');
+const page = tr('p.', 'r.', 'ل.');
+const exampleLabel = tr('ex.', 'mînak', 'نموونەی');
+
+interface Chunk {
+  form: string;
+  role: keyof typeof roles;
+  gloss: Text;
+}
+interface Specimen {
+  id: string;
+  title: Text;
+  variety: Text;
+  formLang: 'kmr-Latn' | 'ckb-Latn';
+  cue: Text;
+  meaning: Text;
+  note: Text;
+  author: string;
+  chapter: number;
+  page: number;
+  example: string;
+  parts: Record<'a' | 'b' | 'c', Chunk>;
+  orders: { keys: string; label?: Text }[];
+  withinWord?: boolean;
+}
+
+const specimens: Specimen[] = [
+  {
+    id: 'buying',
+    title: tr('Zelal buys pens', 'Zelal pênûsan dikire', 'زەلال قەڵەم دەکڕێت'),
+    variety: northern, formLang: 'kmr-Latn',
+    cue: tr('Start with the buyer. Look for the definite set of pens, then the action in the present.', 'Bi kesê ku dikire dest pê bike. Pêşî li pênûsên diyarkirî bigere, paşê li kiryara dema niha.', 'بە کەسی کڕیار دەست پێ بکە. سەرەتا قەڵەمە دیاریکراوەکان بدۆزەوە، پاشان کردەوەکە لە کاتی ئێستادا.'),
+    meaning: tr('Zelal is buying the pens.', 'Zelal pênûsan dikire.', 'زەلال قەڵەمەکان دەکڕێت.'),
+    note: tr('In this present-tense example, Zelal is in the direct case. The plural object has the oblique ending -an; the verb ending -e refers to the singular buyer. The next example changes the tense and the case marking.', 'Di vê nimûneya dema niha de Zelal di rewşa rast de ye. Biresera pirjimar bi paşgira tewangê -an tê; paşgira lêkerê -e kesê ku dikire yê yekjimar nîşan dide. Di nimûneya pişt re de dem û nîşanên rewşê diguherin.', 'لەم نموونەی کاتی ئێستایەدا زەلال لە حاڵەتی ڕاستەوخۆدایە. بەرکاری کۆ پاشگری ناڕاستەوخۆی -an وەردەگرێت؛ پاشگری -e لە کردارەکەدا ئاماژە بە کڕیاری تاک دەکات. لە نموونەی دواتردا کات و نیشانەکانی حاڵەت دەگۆڕێن.'),
+    author: 'Öpengin & Haig', chapter: 2, page: 32, example: '9b',
+    parts: {
+      a: { form: 'Zelal', role: 'agent', gloss: tr('buyer · direct case', 'kesê ku dikire · rewşa rast', 'کڕیار · حاڵەتی ڕاستەوخۆ') },
+      b: { form: 'qelem-an', role: 'object', gloss: tr('the pens · plural oblique', 'pênûs · tewanga pirjimar', 'قەڵەمەکان · کۆی ناڕاستەوخۆ') },
+      c: { form: 'di-kiṛ-e', role: 'verb', gloss: tr('is buying · singular agent', 'dikire · kirdeya yekjimar', 'دەکڕێت · بکەری تاک') },
+    },
+    orders: [{ keys: 'abc' }],
+  },
+  {
+    id: 'bought',
+    title: tr('Zelal bought pens', 'Zelalê pênûs kirîn', 'زەلال چەند قەڵەمێکی کڕی'),
+    variety: northern, formLang: 'kmr-Latn',
+    cue: tr('Keep the same three roles. Now find the form of Zelal with an ending and a verb marked for the plural pens.', 'Her sê rolan biparêze. Niha forma Zelalê ya bi paşgirekê û lêkera ku nîşana pênûsên pirjimar digire bibîne.', 'هەمان سێ ڕۆڵ بپارێزە. ئێستا شێوەی زەلال کە پاشگری هەیە و کردارێک بدۆزەوە کە نیشانەی کۆی قەڵەمەکان وەردەگرێت.'),
+    meaning: tr('Zelal bought pens.', 'Zelalê pênûs kirîn.', 'زەلال چەند قەڵەمێکی کڕی.'),
+    note: tr('The roles still occur in the same order. Here the buyer takes oblique -ê, while the past verb ends in plural -n because the pens are plural. Chapter 2 also describes varieties where past marking can depart from this pattern.', 'Rol hîn bi heman rêzê tên. Li vir kesê ku kirîn kiriye paşgira tewangê -ê digire; lêkera dema borî paşgira pirjimariyê -n digire, ji ber ku pênûs pirjimar in. Beşa duyem behsa zaravayên ku nîşankirina dema borî tê de dikare ji vê şêwazê cuda be jî dike.', 'ڕۆڵەکان هێشتا بە هەمان ڕیز دێن. لێرەدا کڕیار پاشگری ناڕاستەوخۆی -ê وەردەگرێت؛ کرداری ڕابردووش بە -nی کۆ کۆتایی دێت، چونکە قەڵەمەکان کۆن. بەشی دووەم باس لەو شێوەزارانەش دەکات کە نیشانەکانی ڕابردوویان دەتوانێت لەم شێوازە جیاواز بێت.'),
+    author: 'Öpengin & Haig', chapter: 2, page: 32, example: '9d',
+    parts: {
+      a: { form: 'Zelal-ê', role: 'agent', gloss: tr('buyer · feminine singular oblique', 'kesê ku kirî · tewanga mê ya yekjimar', 'کڕیار · تاکی مێی ناڕاستەوخۆ') },
+      b: { form: 'qelem', role: 'object', gloss: tr('pens · direct case', 'pênûs · rewşa rast', 'قەڵەم · حاڵەتی ڕاستەوخۆ') },
+      c: { form: 'kiṛî-n', role: 'verb', gloss: tr('bought · plural object', 'kirîn · biresera pirjimar', 'کڕی · بەرکاری کۆ') },
+    },
+    orders: [{ keys: 'abc' }],
+  },
+  {
+    id: 'three-cows',
+    title: tr('We bought three cows', 'Me sê çêlek kirîn', 'ئێمە سێ مانگامان کڕی'),
+    variety: central, formLang: 'ckb-Latn',
+    cue: tr('Find “we”, then the group of three, then the past verb. Keep the attached marker with the group of three.', '«Em» bibîne, piştre koma sisê, paşê lêkera dema borî. Nîşana pêveçûyî bi koma sisê re bihêle.', '«ئێمە» بدۆزەوە، دواتر گرووپە سێییەکە، پاشان کرداری ڕابردوو. نیشانە لکێنراوەکە لەگەڵ گرووپە سێییەکە بهێڵەوە.'),
+    meaning: tr('We bought three cows.', 'Me sê çêlek kirîn.', 'ئێمە سێ مانگامان کڕی.'),
+    note: tr('The small marker =man sits on the group that means “three cows”, but it points to the buyers (“we”), not to the cows. It is a clitic: a form that attaches to another word. Here it does not attach to the verb.', 'Nîşana biçûk =man bi koma bi wateya «sê çêlek» ve ye, lê kesên ku kirîn kirine («em») nîşan dide, ne çêlekan. Ew klîtîk e: formeke ku bi peyveke din ve diçisibe. Li vir bi lêkerê ve naçisibe.', 'نیشانە بچووکەکە، =man، بەو گرووپەوە لکاوە کە واتای «سێ مانگا» دەدات، بەڵام ئاماژە بە کڕیاران («ئێمە») دەکات، نە بە مانگاکان. ئەمە کلیتیکە: شێوەیەکە بە وشەیەکی ترەوە دەلکێت. لێرەدا بە کردارەکەوە نالکێت.'),
+    author: 'Öpengin', chapter: 3, page: 69, example: '7b',
+    parts: {
+      a: { form: 'ême', role: 'agent', gloss: tr('we · buyers', 'em · yên ku kirîn kirin', 'ئێمە · کڕیاران') },
+      b: { form: 'sê çêr=man', role: 'object', gloss: tr('three cows · plus “we” marker', 'sê çêlek · bi nîşana «em»', 'سێ مانگا · لەگەڵ نیشانەی «ئێمە»') },
+      c: { form: 'kiṛî', role: 'verb', gloss: tr('bought · past', 'kirîn · dema borî', 'کڕی · ڕابردوو') },
+    },
+    orders: [{ keys: 'abc' }],
+  },
+  {
+    id: 'saw-us',
+    title: tr('They saw us: two orders', 'Wan em dîtin: du rêz', 'ئەوان ئێمەیان بینی: دوو ڕیز'),
+    variety: erbil, formLang: 'ckb-Latn', withinWord: true,
+    cue: tr('Start with the past stem, then try the two person markers in either order. These tiles are pieces of one word, not three separate words.', 'Bi reha dema borî dest pê bike, dû re her du nîşanên kesan bi her du rêzan biceribîne. Ev kart perçeyên peyvekê ne, ne sê peyvên cuda.', 'بە بنەی ڕابردوو دەست پێ بکە، پاشان هەردوو نیشانەی کەس بە هەردوو ڕیزەکە تاقی بکەوە. ئەم کارتانە بەشەکانی یەک وشەن، نە سێ وشەی جیاواز.'),
+    meaning: tr('They saw us.', 'Wan em dîtin.', 'ئەوان ئێمەیان بینی.'),
+    note: tr('In both Erbil examples, =yan marks the third-person plural agent and -în the first-person plural object. Swapping their position here leaves their roles unchanged. This pair does not make both orders interchangeable in every variety or for every person.', 'Di her du nimûneyên Hewlêrê de =yan kirdeya kesê sêyem ê pirjimar, û -în biresera kesê yekem ê pirjimar nîşan dide. Li vir cihên wan diguherin, lê rolên wan naguherin. Ev nayê wê wateyê ku her du rêz di hemû zaravayan de an ji bo her kesê rêzimanî li şûna hev tên bikaranîn.', 'لە هەردوو نموونەی هەولێردا =yan نیشانەی بکەری کەسی سێیەمی کۆیە و -în نیشانەی بەرکاری کەسی یەکەمی کۆیە. لێرەدا جێگۆڕکێی نیشانەکان ڕۆڵەکانیان ناگۆڕێت. ئەمە بەو مانایە نییە کە هەردوو ڕیز لە هەموو شێوەزارێکدا یان بۆ هەموو کەسێکی ڕێزمانی جێگای یەکتر بگرنەوە.'),
+    author: 'Mohammadirad', chapter: 9, page: 264, example: '11a–b',
+    parts: {
+      a: { form: 'dît', role: 'stem', gloss: tr('saw', 'dît', 'بینی') },
+      b: { form: '=yan', role: 'agentMarker', gloss: tr('they · third-person plural', 'ew · kesê sêyem ê pirjimar', 'ئەوان · کەسی سێیەمی کۆ') },
+      c: { form: '-în', role: 'objectMarker', gloss: tr('us · first-person plural', 'em · kesê yekem ê pirjimar', 'ئێمە · کەسی یەکەمی کۆ') },
+    },
+    orders: [
+      { keys: 'abc', label: tr('Agent marker first', 'Pêşî nîşana kirdeyê', 'سەرەتا نیشانەی بکەر') },
+      { keys: 'acb', label: tr('Object marker first', 'Pêşî nîşana bireserê', 'سەرەتا نیشانەی بەرکار') },
+    ],
+  },
+];
+
+const messages = {
+  ready: tr('Build a line, then compare it with the source.', 'Rêzekê ava bike, piştre wê bi çavkaniyê re berawird bike.', 'ڕیزێک دروست بکە، پاشان بە سەرچاوەکەی بەراوردی بکە.'),
+  added: tr('Chunk added.', 'Parçe lê hat zêdekirin.', 'بەشەکە زیاد کرا.'),
+  removed: tr('Chunk returned to the cards.', 'Parçe vegeriya nav kartan.', 'بەشەکە گەڕێنرایەوە بۆ کارتەکان.'),
+  moved: tr('Chunk moved.', 'Cihê parçeyê hat guhertin.', 'شوێنی بەشەکە گۆڕدرا.'),
+  undone: tr('Last edit undone.', 'Guhertina dawî hat betalkirin.', 'دوا گۆڕانکاری هەڵوەشایەوە.'),
+  cleared: tr('Your line has been cleared.', 'Rêza te vala bû.', 'ڕیزەکەت پاک کرایەوە.'),
+  incomplete: tr('Add the remaining chunks before comparing.', 'Berî berawirdê parçeyên mayî lê zêde bike.', 'پێش بەراوردکردن بەشە ماوەکان زیاد بکە.'),
+  match: tr('This matches the documented order. Read the notes below to see what the markers are doing.', 'Ev bi rêza tomarkirî re li hev tê. Têbîniyên jêr bixwîne da ku karê nîşanan bibînî.', 'ئەم ڕیزە لەگەڵ ڕیزە تۆمارکراوەکە دەگونجێت. تێبینییەکانی خوارەوە بخوێنەوە تا بزانیت نیشانەکان چی دەکەن.'),
+  variant: tr('This matches one of two documented orders. Swap the two markers to try the other.', 'Ev bi yek ji her du rêzên tomarkirî re li hev tê. Cihê her du nîşanan biguherîne da ku rêza din biceribînî.', 'ئەم ڕیزە لەگەڵ یەکێک لە دوو ڕیزە تۆمارکراوەکە دەگونجێت. شوێنی دوو نیشانەکە بگۆڕە تا ئەوی تریان تاقی بکەیتەوە.'),
+  compare: tr('This differs from the order documented below. Compare the positions; the check does not judge other contexts or varieties.', 'Ev ji rêza ku li jêr hatiye tomarkirin cuda ye. Cihan berawird bike; ev berawird li ser rewş an zaravayên din hukim nade.', 'ئەم ڕیزە لەو ڕیزەی لە خوارەوە تۆمار کراوە جیاوازە. شوێنەکان بەراورد بکە؛ ئەم پشکنینە حوکم لەسەر بارودۆخ یان شێوەزاری تر نادات.'),
+};
+const moveEarlier = tr('Earlier', 'Ber bi pêş', 'پێشتر');
+const moveLater = tr('Later', 'Ber bi paş', 'دواتر');
+const addChunk = tr('Add to your line:', 'Li rêza xwe zêde bike:', 'زیادی بکە بۆ ڕیزەکەت:');
+const removeChunk = tr('Return to the cards:', 'Vegere nav kartan:', 'بیگەڕێنەوە بۆ کارتەکان:');
+---
+
+<section class="workshop section" aria-labelledby="sentence-title" data-sentence-bench>
+  <header class="workshop-intro">
+    <p class="kicker">{t(tr('Hands-on · handbook specimens', 'Karê destî · nimûneyên ji destpirtûkê', 'ڕاهێنانی کرداری · نموونەکانی دەستنامەکە'))}</p>
+    <h2 id="sentence-title">{t(tr('Sentence workbench', 'Maseya avakirina hevokan', 'مێزی ڕستەسازی'))}</h2>
+    <p class="lede">{t(tr('Look at who does what in four Kurdish examples. The Latin transcriptions and the boundary marks in them come from the handbook; the role labels and translations are reading aids.', 'Di çar nimûneyên kurdî de binêre kî çi dike. Nivîsên latînî û nîşanên sînor ên di nav wan de ji destpirtûkê ne; navên rolan û werger ji bo alîkariya xwendinê ne.', 'لە چوار نموونەی کوردیدا ببینە کێ چی دەکات. نووسینە لاتینییەکان و نیشانەکانی سنووری بەشەکان لە دەستنامەکەن؛ ناوی ڕۆڵەکان و وەرگێڕانەکان بۆ ئاسانکردنی خوێندنەوەن.'))}</p>
+  </header>
+
+  <div class="field-tools specimen-picker" data-sentence-picker hidden>
+    <label for="sentence-example">{t(tr('Choose an example', 'Nimûneyekê hilbijêre', 'نموونەیەک هەڵبژێرە'))}</label>
+    <select id="sentence-example" data-sentence-select>
+      {specimens.map((specimen, i) => <option value={specimen.id}>{i + 1} · {t(specimen.title)}</option>)}
+    </select>
+  </div>
+
+  {specimens.map((specimen, i) => (
+    <article class="sentence-case field-sheet" data-sentence-case={specimen.id} data-sentence-orders={specimen.orders.map(order => order.keys).join(' ')} aria-labelledby={`sentence-${specimen.id}`}>
+      <header class="case-head">
+        <span class="folio-number" aria-hidden="true">0{i + 1}</span>
+        <div>
+          <p class="kicker">{t(specimen.variety)}</p>
+          <h3 id={`sentence-${specimen.id}`}>{t(specimen.title)}</h3>
+        </div>
+      </header>
+
+      <div class="construction" data-sentence-work hidden>
+        <p class="cue">{t(specimen.cue)}</p>
+        <p class="instructions">{t(tr('Choose cards to add them. Read your Latin line from left to right. Use Earlier or Later to change the order; choose a card in your line to return it.', 'Kartan hilbijêre da ku lê zêde bibin. Rêza xwe ya latînî ji çepê ber bi rastê bixwîne. Bi «Ber bi pêş» an «Ber bi paş» rêzê biguherîne; ji rêza xwe kartekê hilbijêre da ku vegere.', 'کارتەکان هەڵبژێرە تا زیاد بکرێن. ڕیزە لاتینییەکەت لە چەپەوە بۆ ڕاست بخوێنەوە. بە «پێشتر» یان «دواتر» ڕیزەکە بگۆڕە؛ کارتێک لە ڕیزەکەت هەڵبژێرە تا بیگەڕێنیتەوە.'))}</p>
+        <div class="lane cards">
+          <h4 id={`sentence-cards-${specimen.id}`}>{t(tr('Cards to place', 'Kartên ji bo rêzkirinê', 'کارتەکانی ڕیزکردن'))}</h4>
+          <ul class="tile-list" data-sentence-bank dir="ltr" role="list" aria-labelledby={`sentence-cards-${specimen.id}`}>
+            {(['c', 'a', 'b'] as const).map(key => {
+              const chunk = specimen.parts[key];
+              return <li class="tile" data-sentence-tile={key} data-kind={chunk.role}>
+                <button class="tile-main" type="button" data-sentence-action="toggle" dir={dir(lang)}>
+                  <span class="sr-only" data-sentence-add>{t(addChunk)} </span>
+                  <span class="sr-only" data-sentence-remove hidden>{t(removeChunk)} </span>
+                  <bdi class="tile-form" lang={specimen.formLang} dir="ltr">{chunk.form}</bdi>
+                  <span class="tile-role">{t(roles[chunk.role])}</span>
+                  <span class="tile-gloss">{t(chunk.gloss)}</span>
+                </button>
+                <div class="tile-moves" dir={dir(lang)} data-sentence-moves hidden>
+                  <button type="button" data-sentence-action="earlier">{t(moveEarlier)}<span class="sr-only">: <bdi lang={specimen.formLang} dir="ltr">{chunk.form}</bdi></span></button>
+                  <button type="button" data-sentence-action="later">{t(moveLater)}<span class="sr-only">: <bdi lang={specimen.formLang} dir="ltr">{chunk.form}</bdi></span></button>
+                </div>
+              </li>;
+            })}
+          </ul>
+          <p class="lane-note" data-sentence-bank-empty hidden>{t(tr('Every card is in your line.', 'Hemû kart di rêza te de ne.', 'هەموو کارتەکان لە ڕیزەکەتدان.'))}</p>
+        </div>
+        <div class="lane assembly">
+          <h4 id={`sentence-line-${specimen.id}`}>{t(tr('Your line', 'Rêza te', 'ڕیزەکەت'))}</h4>
+          <ol class="tile-list" data-sentence-line dir="ltr" role="list" aria-labelledby={`sentence-line-${specimen.id}`}></ol>
+          <p class="lane-note" data-sentence-start>{t(tr('Choose a card above to start your line.', 'Ji kartên li jor yekê hilbijêre da ku rêza xwe dest pê bikî.', 'کارتێک لە سەرەوە هەڵبژێرە تا ڕیزەکەت دەست پێ بکەیت.'))}</p>
+        </div>
+        <div class="field-tools bench-actions">
+          <button type="button" data-sentence-action="check">{t(tr('Compare with source', 'Bi çavkaniyê re berawird bike', 'بە سەرچاوەکەی بەراورد بکە'))}</button>
+          <button type="button" data-sentence-action="undo" disabled>{t(tr('Undo last edit', 'Guhertina dawî betal bike', 'دوا گۆڕانکاری هەڵبوەشێنەوە'))}</button>
+          <button type="button" data-sentence-action="reset" disabled>{t(tr('Clear your line', 'Rêza xwe vala bike', 'ڕیزەکەت پاک بکەوە'))}</button>
+        </div>
+        <p class="feedback" role="status" aria-atomic="true" data-sentence-feedback>
+          <span data-sentence-message>{t(messages.ready)}</span>
+          <span class="sr-only"> {t(tr('Cards in your line:', 'Kartên di rêza te de:', 'کارتەکانی ناو ڕیزەکەت:'))} </span>
+          <bdi class="count" dir="ltr" data-sentence-count>0 / 3</bdi>
+        </p>
+      </div>
+
+      <figure class="documented">
+        <figcaption class="kicker">{t(tr('Documented in the handbook', 'Di destpirtûkê de tomarkirî', 'لە دەستنامەکەدا تۆمار کراوە'))}</figcaption>
+        <ul class="attestations" role="list">
+          {specimen.orders.map(order => (
+            <li>
+              <bdi class="attested-form" lang={specimen.formLang} dir="ltr">{Array.from(order.keys, key => specimen.parts[key as keyof Specimen['parts']].form).join(specimen.withinWord ? '' : ' ')}</bdi>
+              {order.label && <span class="attested-label">{t(order.label)}</span>}
+            </li>
+          ))}
+        </ul>
+        <p class="rendering">{t(specimen.meaning)}</p>
+        <ul class="analysis-list" role="list" aria-label={t(tr('Roles and glosses', 'Rol û wate', 'ڕۆڵ و واتاکان'))}>
+          {Object.values(specimen.parts).map(chunk => (
+            <li><bdi lang={specimen.formLang} dir="ltr">{chunk.form}</bdi> · <strong>{t(roles[chunk.role])}</strong> · {t(chunk.gloss)}</li>
+          ))}
+        </ul>
+      </figure>
+      <p class="case-note">{t(specimen.note).split(/([=-][a-zêî]+)/g).map((part, index) => index % 2 ? <bdi lang={specimen.formLang} dir="ltr">{part}</bdi> : part)}</p>
+      <p class="field-source"><a href={url(lang, `/library/${specimen.chapter}/#source`)}><bdi>{specimen.author}</bdi> · {t(chapter)} {specimen.chapter} · {t(page)} {specimen.page} · {t(exampleLabel)} <bdi dir="ltr">{specimen.example}</bdi></a>
+        {specimen.id === 'bought' && <> · <a href={url(lang, '/library/2/#source')}>{t(tr('Variation', 'Cudahî', 'جیاوازی'))} · {t(page)} 33</a></>}
+      </p>
+    </article>
+  ))}
+  <template data-sentence-messages>
+    {Object.entries(messages).map(([key, text]) => <span data-sentence-text={key}>{t(text)}</span>)}
+  </template>
+</section>
+
+<script>
+  const exampleKey = 'sentence-example';
+  const orderKey = 'sentence-order';
+  const undoKey = 'sentence-undo';
+  const checkedKey = 'sentence-check';
+  type State = { id: string; order: string; undo: string | null; checked: boolean };
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sentence-bench]')) {
+    const select = root.querySelector<HTMLSelectElement>('[data-sentence-select]')!;
+    const first = select.options[0].value;
+    const template = root.querySelector<HTMLTemplateElement>('[data-sentence-messages]')!;
+    const messages = new Map(Array.from(template.content.querySelectorAll<HTMLElement>('[data-sentence-text]'),
+      element => [element.dataset.sentenceText!, element.textContent ?? ''] as const));
+    const boards = new Map(Array.from(root.querySelectorAll<HTMLElement>('[data-sentence-case]'), element => {
+      const work = element.querySelector<HTMLElement>('[data-sentence-work]')!;
+      const tiles = new Map(Array.from(work.querySelectorAll<HTMLElement>('[data-sentence-tile]'), tile => [tile.dataset.sentenceTile!, {
+        element: tile,
+        toggle: tile.querySelector<HTMLButtonElement>('[data-sentence-action="toggle"]')!,
+        earlier: tile.querySelector<HTMLButtonElement>('[data-sentence-action="earlier"]')!,
+        later: tile.querySelector<HTMLButtonElement>('[data-sentence-action="later"]')!,
+        moves: tile.querySelector<HTMLElement>('[data-sentence-moves]')!,
+        add: tile.querySelector<HTMLElement>('[data-sentence-add]')!,
+        remove: tile.querySelector<HTMLElement>('[data-sentence-remove]')!,
+      }] as const));
+      return [element.dataset.sentenceCase!, {
+        element, work, tiles,
+        orders: element.dataset.sentenceOrders!.split(' '),
+        bank: work.querySelector<HTMLUListElement>('[data-sentence-bank]')!,
+        line: work.querySelector<HTMLOListElement>('[data-sentence-line]')!,
+        start: work.querySelector<HTMLElement>('[data-sentence-start]')!,
+        emptyBank: work.querySelector<HTMLElement>('[data-sentence-bank-empty]')!,
+        message: work.querySelector<HTMLElement>('[data-sentence-message]')!,
+        count: work.querySelector<HTMLElement>('[data-sentence-count]')!,
+        check: work.querySelector<HTMLButtonElement>('[data-sentence-action="check"]')!,
+        undo: work.querySelector<HTMLButtonElement>('[data-sentence-action="undo"]')!,
+        reset: work.querySelector<HTMLButtonElement>('[data-sentence-action="reset"]')!,
+      }] as const;
+    }));
+
+    function readState(): State {
+      const params = new URLSearchParams(location.search);
+      const id = params.get(exampleKey) ?? first;
+      if (!boards.has(id)) return { id: first, order: '', undo: null, checked: false };
+      const { tiles } = boards.get(id)!;
+      const valid = (value: string | null) => {
+        if (value === null || value.length > tiles.size) return null;
+        let seen = '';
+        for (const key of value) {
+          if (!tiles.has(key) || seen.includes(key)) return null;
+          seen += key;
+        }
+        return value;
+      };
+      const order = valid(params.get(orderKey)) ?? '';
+      const undo = valid(params.get(undoKey));
+      return { id, order, undo: undo === order ? null : undo, checked: params.get(checkedKey) === '1' };
+    }
+
+    let state = readState();
+    const active = () => boards.get(state.id)!;
+
+    function place(parent: HTMLElement, element: HTMLElement, position: number) {
+      const before = parent.children.item(position);
+      if (before !== element) parent.insertBefore(element, before);
+    }
+
+    function render(notice = 'ready') {
+      const board = active();
+      select.value = state.id;
+      for (const candidate of boards.values()) candidate.element.hidden = candidate !== board;
+      const { order } = state;
+      let bankIndex = 0;
+      for (const [key, tile] of board.tiles) {
+        const index = order.indexOf(key);
+        const assembled = index >= 0;
+        if (!assembled) place(board.bank, tile.element, bankIndex++);
+        tile.moves.hidden = !assembled;
+        tile.add.hidden = assembled;
+        tile.remove.hidden = !assembled;
+        tile.earlier.disabled = index <= 0;
+        tile.later.disabled = index >= order.length - 1;
+      }
+      for (let i = 0; i < order.length; i++) place(board.line, board.tiles.get(order[i])!.element, i);
+      board.start.hidden = order.length !== 0;
+      board.emptyBank.hidden = bankIndex !== 0;
+      board.undo.disabled = state.undo === null;
+      board.reset.disabled = order.length === 0 && !state.checked;
+      if (state.checked) {
+        notice = order.length !== board.tiles.size ? 'incomplete'
+          : !board.orders.includes(order) ? 'compare'
+          : board.orders.length > 1 ? 'variant' : 'match';
+      }
+      const message = messages.get(notice)!;
+      if (board.message.textContent !== message) board.message.textContent = message;
+      const count = `${order.length} / ${board.tiles.size}`;
+      if (board.count.textContent !== count) board.count.textContent = count;
+    }
+
+    function commit(next: State, notice?: string) {
+      const current = new URL(location.href);
+      const set = (key: string, value: string | null) => {
+        if (value === null) current.searchParams.delete(key);
+        else current.searchParams.set(key, value);
+      };
+      set(exampleKey, next.id === first ? null : next.id);
+      set(orderKey, next.order || null);
+      set(undoKey, next.undo);
+      set(checkedKey, next.checked ? '1' : null);
+      if (current.href !== location.href) history.pushState(null, '', current);
+      state = next;
+      render(notice);
+    }
+
+    function revise(order: string, notice: string) {
+      commit({ ...state, order, undo: order === state.order ? state.undo : state.order, checked: false }, notice);
+    }
+
+    select.addEventListener('change', () => {
+      if (boards.has(select.value) && select.value !== state.id) {
+        commit({ id: select.value, order: '', undo: null, checked: false });
+      }
+    });
+
+    root.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>('button[data-sentence-action]');
+      if (!button || button.disabled) return;
+      const board = active();
+      const { order, undo } = state;
+      const action = button.dataset.sentenceAction;
+      if (action === 'check') {
+        commit({ ...state, checked: true });
+      } else if (action === 'undo' && undo !== null) {
+        commit({ ...state, order: undo, undo: null, checked: false }, 'undone');
+        board.check.focus();
+      } else if (action === 'reset') {
+        revise('', 'cleared');
+        board.bank.querySelector<HTMLButtonElement>('[data-sentence-action="toggle"]')?.focus();
+      } else if (action === 'toggle' || action === 'earlier' || action === 'later') {
+        const key = button.closest<HTMLElement>('[data-sentence-tile]')!.dataset.sentenceTile!;
+        const index = order.indexOf(key);
+        if (action === 'toggle') {
+          if (index < 0) {
+            revise(order + key, 'added');
+            (board.bank.querySelector<HTMLButtonElement>('[data-sentence-action="toggle"]') ?? board.check).focus();
+          } else {
+            const rest = order.replace(key, '');
+            revise(rest, 'removed');
+            const neighbor = rest[Math.min(index, rest.length - 1)] ?? key;
+            board.tiles.get(neighbor)!.toggle.focus();
+          }
+        } else {
+          const to = index + (action === 'earlier' ? -1 : 1);
+          const reordered = [...order];
+          [reordered[to], reordered[index]] = [reordered[index], reordered[to]];
+          revise(reordered.join(''), 'moved');
+          (button.disabled ? board.tiles.get(key)!.toggle : button).focus();
+        }
+      }
+    });
+
+    window.addEventListener('popstate', () => {
+      const focused = document.activeElement;
+      const wasInBoard = focused instanceof HTMLButtonElement && active().work.contains(focused);
+      const previous = state.id;
+      state = readState();
+      render();
+      if (wasInBoard) {
+        if (previous !== state.id) select.focus();
+        else if (focused.disabled || focused.closest('[hidden]')) active().check.focus();
+        else focused.focus();
+      }
+    });
+
+    render();
+    for (const board of boards.values()) board.work.hidden = false;
+    root.querySelector<HTMLElement>('[data-sentence-picker]')!.hidden = false;
+    root.dataset.enhanced = '';
+  }
+</script>
+
+<style>
+  .workshop { border-block-start: 1px solid var(--rule); overflow-wrap: anywhere; }
+  .workshop [hidden] { display: none; }
+  .workshop-intro { display: grid; gap: .75rem; margin-block-end: 1.65rem; }
+  .workshop h2, .case-head h3 { color: var(--green); }
+  .specimen-picker label { color: var(--green); font-weight: 750; }
+  .specimen-picker select { min-inline-size: min(100%, 16rem); }
+  .sentence-case { margin-block-start: 1.3rem; padding: clamp(.85rem, 3.5vw, 2.75rem); }
+  .case-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .7rem 1rem; }
+  .case-head h3 { margin-block: .2rem .55rem; line-height: 1.3; }
+  .folio-number { background: var(--paper); color: var(--clay); border: 1px solid var(--rule); padding: .25rem .4rem; font: 525 1.45rem/1.1 var(--serif); }
+  .construction { margin-block-start: .7rem; }
+  .cue { font-weight: 700; }
+  .instructions, .lane-note { font-size: .88rem; color: var(--muted); }
+  .cue, .instructions, .case-note { max-inline-size: 70ch; }
+  .lane { margin-block-start: 1rem; padding: clamp(.65rem, 2vw, 1.3rem); border: 1px solid var(--rule); }
+  .lane h4 { color: var(--green); font: 750 .92rem/1.4 var(--sans); }
+  .lane h4:lang(ckb) { font-size: 1.15rem; }
+  .cards { background: var(--paper); }
+  .assembly { background: #e7ede2; border-color: #83998a; border-block-start: 3px solid var(--green); }
+  .tile-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; padding: 0; list-style: none; }
+  .tile-list:not(:empty), .lane-note { margin-block-start: .6rem; }
+  .tile { display: flex; flex-direction: column; min-inline-size: 0; border: 1px solid #87978b; border-block-start: 3px solid var(--green); background: var(--paper); }
+  .tile:is([data-kind='object'], [data-kind='objectMarker']) { border-block-start-color: var(--clay); }
+  .tile:is([data-kind='verb'], [data-kind='stem']) { border-block-start-color: #957036; }
+  .tile-main { flex: 1; display: grid; justify-items: start; align-content: start; gap: .16rem; padding: .55rem .65rem; min-block-size: 44px; inline-size: 100%; text-align: start; }
+  .tile-main:hover { background: var(--cream); }
+  .tile-form { font: 500 1.55rem/1.2 var(--serif); color: var(--ink); }
+  .tile-role { font: 750 .82rem/1.4 var(--sans); color: var(--green); }
+  .tile-gloss { font: 500 .78rem/1.5 var(--sans); color: var(--muted); }
+  :is(.tile-role, .tile-gloss):lang(ckb) { font-size: 1rem; }
+  .assembly .tile-main { position: relative; padding-inline-end: 2.1rem; }
+  .assembly .tile-main::after { content: ''; position: absolute; inset-block-start: .85rem; inset-inline-end: .75rem; inline-size: .65rem; block-size: 2px; background: var(--clay); }
+  .tile-moves { display: flex; flex-wrap: wrap; border-block-start: 1px solid var(--rule); }
+  .tile-moves button { flex: 1 1 auto; min-block-size: 44px; padding: .3rem .6rem; background: var(--paper); color: var(--green); font-size: .82rem; font-weight: 750; }
+  .tile-moves button + button { border-inline-start: 1px solid var(--rule); }
+  .tile-moves button:enabled:hover { background: var(--green); color: var(--paper); }
+  .tile-moves button:disabled { opacity: .52; cursor: not-allowed; }
+  .tile-moves button:lang(ckb) { font-size: 1rem; }
+  .bench-actions { margin-block: .85rem .65rem; }
+  .bench-actions [data-sentence-action='check'] { background: var(--green); color: var(--paper); border-color: var(--green); }
+  .bench-actions [data-sentence-action='check']:hover { background: var(--deep); }
+  .feedback { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; padding: .55rem .75rem; border-inline-start: 3px solid var(--green); background: var(--paper); }
+  .count { flex: none; color: var(--muted); font: 700 .82rem/1 var(--sans); }
+  .documented { margin-block-start: 1.35rem; padding: clamp(.7rem, 2vw, 1.3rem); border: 1px solid var(--rule); background: var(--paper); }
+  .attestations { display: flex; align-items: start; flex-wrap: wrap; gap: .7rem 1.5rem; padding: 0; margin-block-start: .4rem; list-style: none; }
+  .attestations li { display: grid; justify-items: start; }
+  .attested-form { font: 500 clamp(1.45rem, 2.8vw, 2.5rem)/1.2 var(--serif); color: var(--green); }
+  .attested-label { font-size: .83rem; color: var(--muted); }
+  .attested-label:lang(ckb) { font-size: 1rem; }
+  .rendering { padding-block-start: .45rem; color: var(--muted); }
+  .analysis-list { display: grid; gap: .2rem; margin-block-start: .8rem; padding-inline-start: 1.15rem; font-size: .87rem; }
+  .case-note, .field-source { margin-block-start: .7rem; }
+  @media screen { .workshop[data-enhanced] .analysis-list { display: none; } }
+  @media print {
+    .workshop .sentence-case[hidden] { display: block; }
+    .workshop .construction { display: none; }
+    .documented, .case-head { break-inside: avoid; }
+  }
+</style>

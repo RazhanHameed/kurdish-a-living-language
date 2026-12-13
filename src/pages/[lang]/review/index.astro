@@ -1,0 +1,14 @@
+---
+import Field from '../../../layouts/Field.astro';
+import Review from '../../../components/Review.astro';
+import { localePaths, type Lang } from '../../../data/site';
+import { tr } from '../../../data/schema';
+export const getStaticPaths=localePaths;
+interface Props {lang:Lang}
+const { lang }=Astro.props;
+const title=tr("Review this edition","Li vê weşanê vegere","پێداچوونەوە بەو وەشانەدا");
+const intro=tr("Trace an observation to its source, check its scope and prepare a review.","Li pey çavkaniya dîtinekê here, sînorên wê bipîve û nirxandinekê amade bike.","بگەڕێوە بۆ سەرچاوەی تێبینییەک، سنوورەکانی بپشکنە و پێداچوونەوەیەک ئامادە بکە.");
+---
+<Field {lang} section="review" path="/review/" title={title[lang]} intro={intro[lang]}>
+  <Review {lang}/>
+</Field>

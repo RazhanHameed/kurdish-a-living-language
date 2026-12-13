@@ -1,0 +1,14 @@
+---
+import Field from '../../../layouts/Field.astro';
+import Concordance from '../../../components/Concordance.astro';
+import { localePaths, type Lang } from '../../../data/site';
+import { tr } from '../../../data/schema';
+export const getStaticPaths=localePaths;
+interface Props {lang:Lang}
+const { lang }=Astro.props;
+const title=tr("Search the encyclopedia","Li ansîklopediyê bigere","لە ئینسایکڵۆپیدیادا بگەڕێ");
+const intro=tr("Find a word, a writer or a place. Follow each connection back to its evidence.","Peyvekê, nivîskarekî an cihekî bibîne. Her girêdanekê heta belgeya wê bişopîne.","وشەیەک، نووسەرێک یان شوێنێک بدۆزەرەوە. بەدوای هەر پەیوەندییەکدا بڕۆ تا دەگەیتە بەڵگەکەی.");
+---
+<Field {lang} section="encyclopedia" path="/encyclopedia/" title={title[lang]} intro={intro[lang]}>
+  <Concordance {lang}/>
+</Field>

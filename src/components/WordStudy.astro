@@ -1,0 +1,259 @@
+---
+import { dossiers, words, wordsByForm } from '../data/graph';
+import { tr, type WordRow } from '../data/schema';
+import { sections } from '../data/sections';
+import { stories, url, worlds, type Lang, type WorldId } from '../data/site';
+import Icon from './Icon.astro';
+import Source from './Source.astro';
+import WordCredit from './WordCredit.astro';
+import { comparisons } from '../data/comparisons';
+import { originLanguages, originRelations, wordMeaning, wordVarieties } from '../data/wordLabels';
+import { dictionary, listNotes, readingSource, routes, sourceForms } from '../data/usage';
+
+interface Props { lang: Lang; row: WordRow }
+const { lang, row } = Astro.props;
+const printed = new Intl.NumberFormat(lang);
+const forms = new Set([...row.kmr, ...row.ckb, ...row.latin]);
+const exact = (form: string) => form.normalize('NFC').trim().toLowerCase();
+const aliases = new Set([...forms].map(exact));
+const note=comparisons[row.id];
+const entries = dossiers.filter(d => d.kind==='word' && (aliases.has(exact(d.title.en)) || d.aliases.some(alias => aliases.has(exact(alias)))));
+const shared = new Map<number, {entry: WordRow; forms: Set<string>}>();
+for (const form of forms) {
+  for (const entry of wordsByForm.get(form) ?? []) {
+    if (entry.id === row.id) continue;
+    if (!shared.has(entry.id)) shared.set(entry.id, {entry, forms:new Set()});
+    shared.get(entry.id)!.forms.add(form);
+  }
+}
+const sharedSpelling = [...shared.values()].sort((a,b) => a.entry.id - b.entry.id);
+const previous = words[row.id - 2];
+const next = words[row.id];
+const originPresent = row.readings.some(reading => reading.origin);
+const reconstructed = row.readings.some(reading => reading.origin?.form.startsWith('*'));
+const exhibitIds = new Set<WorldId>(['language', 'sound', 'writing']);
+if (originPresent) exhibitIds.add('history');
+for (const {world} of entries) exhibitIds.add(world);
+const exhibits = worlds.filter(world => exhibitIds.has(world.id));
+const studyPath = (id: number) => url(lang, `/words/${id}/`);
+const searchPath = url(lang, `/words/?q=${encodeURIComponent(row.kmr[0])}#search`);
+
+// Printed pagination for the same meanings in the independent handbook samples.
+const samplePages: Record<number, readonly [number, number]> = {74:[41,77], 150:[41,77], 160:[41,78], 167:[41,78], 177:[42,78], 207:[42,78]};
+const sample = samplePages[row.id];
+const hasSoundStory = [150, 160, 177, 207].includes(row.id);
+const copy = {
+  item: tr('List entry', 'Rêza lîsteyê', 'تۆماری لیست'),
+  gloss: tr('Source gloss', 'Wateya di çavkaniyê de', 'واتا لە سەرچاوەدا'),
+  spellings: tr('Spelling', 'Nivîsîn', 'ڕێنووس'),
+  notes: tr('Pronunciation and word history', 'Bilêvkirin û dîroka peyvê', 'بێژە و مێژووی وشە'),
+  notesIntro: tr('These dictionary notes apply to the individual Northern Kurdish spellings below. They do not give pronunciations for the Central Kurdish column.', 'Ev têbînî ji ferhengê ne û tenê bi formên kurdiya bakur ên li jêr ve girêdayî ne. Ew bilêvkirina formên kurdiya navendî nadin.', 'ئەم تێبینییانەی فەرهەنگ تەنها بۆ شێوەکانی کوردیی باکووری خوارەوەن. بێژەی شێوەکانی ستوونی کوردیی ناوەندی نادەن.'),
+  origin: tr('Origin given by the dictionary', 'Koka ku di ferhengê de hatiye dayîn', 'ڕەچەڵەکی تۆمارکراو لە فەرهەنگدا'),
+  star: tr('An asterisk (*) marks a reconstruction: a proposed earlier form, not a spelling found in a historical text or a recorded pronunciation.', 'Stêrka (*) nîşana ji nû ve avakirinê ye: forma kevntir a ku hatiye pêşniyarkirin, ne nivîsîneke di nivîseke dîrokî de an bilêvkirineke tomarkirî.', 'ئەستێرە (*) نیشانەی داڕشتنەوەیە: شێوەیەکی کۆنترە کە پێشنیار کراوە، نە ڕێنووسێک لە دەقێکی مێژووییدا و نە بێژەیەکی تۆمارکراو.'),
+  shared: tr('A spelling in common', 'Awayekî nivîskî yê hevpar', 'ڕێنووسێکی هاوبەش'),
+  sharedIntro: tr('Other meanings in the list use the same written form. That alone does not establish a shared origin.', 'Di lîsteyê de ji bo wateyên din jî heman awayê nivîskî heye. Ev yek bi tena xwe koka hevpar îspat nake.', 'واتاگەلێکی تری لیستەکە هەمان شێوەی نووسراویان هەیە. ئەمە بە تەنها ڕەچەڵەکی هاوبەش ناسەلمێنێت.'),
+  dossiers: tr('In the encyclopedia', 'Di ansîklopediyê de', 'لە ئینسایکڵۆپیدیادا'),
+  handbook: tr('Another kind of lexical evidence', 'Cureyekî din ê belgeya peyvan', 'جۆرێکی تری بەڵگەی وشەیی'),
+  samples: tr('The handbook lists this meaning in its separate speaker samples from Diyarbakir and Duhok, and from Erbil and Sanandaj. Those examples record particular speakers; they are not the source of the dictionary forms above.', 'Pirtûk vê wateyê di nimûneyên xwe yên cuda de dide: ji axêverên Diyarbekir û Dihokê, û ji axêverên Hewlêr û Sineyê. Ew nimûne axaftina kesên diyarkirî tomar dikin; ew çavkaniya formên ferhengê yên li jor nînin.', 'کتێبەکە ئەم واتایە لە نموونە جیاوازەکانی ئاخێوەرانی دیاربەکر و دهۆک و هەولێر و سنەدا تۆمار دەکات. ئەو نموونانە قسەی ئاخێوەرانی دیاریکراون و سەرچاوەی شێوە فەرهەنگییەکانی سەرەوە نین.'),
+  sources: tr('Printed pages', 'Rûpelên çapa pirtûkê', 'لاپەڕەکانی چاپی کتێب'),
+  continue: tr('Explore further', 'Zêdetir bibîne', 'زیاتر بگەڕێ'),
+  search: tr('Search for this form', 'Li vê formê bigere', 'بەدوای ئەم شێوەیەدا بگەڕێ'),
+  fullList: tr('Back to the list', 'Vegere lîsteyê', 'بگەڕێوە بۆ لیستەکە'),
+  worlds: tr('Exhibition worlds', 'Cîhanên pêşangehê', 'جیهانەکانی پێشانگا'),
+  neighbors: tr('Neighbors in the list', 'Rêzên cîran di lîsteyê de', 'تۆمارە دراوسێکانی لیست'),
+  previous: tr('Previous meaning', 'Wateya berê', 'واتای پێشوو'),
+  next: tr('Next meaning', 'Wateya din', 'واتای دواتر'),
+};
+const explanation = {
+  likely: tr('The entry suggests a probable origin, not a certain one.', 'Ferheng kokeke muhtemel pêşniyar dike, ne kokeke teqez.', 'فەرهەنگەکە بنەچەیەکی ئەگەری پێشنیار دەکات، نەک بنەچەیەکی دڵنیا.'),
+  inherited: tr('The entry treats this form as passed down through earlier stages of the language, rather than as a loan.', 'Li gorî ferhengê ev form ji qonaxên berê yên ziman maye, ne ku ji zimanekî din hatiye deynkirin.', 'بەپێی تۆمارەکە، ئەم شێوەیە لە قۆناغەکانی پێشووی زمانەکەوە بەمیرات ماوەتەوە، نەک لە زمانێکی ترەوە وەرگیرابێت.'),
+  borrowed: tr('The entry identifies another language as a source. The label does not say when or by what route the form entered Kurdish.', 'Ferheng zimanekî din wek çavkanî nîşan dide. Ev nîşan nabêje ku form kengî an ji kîjan rê ket kurdî.', 'تۆمارەکە زمانێکی تر وەک سەرچاوە دیاری دەکات. ئەم نیشانەیە ناڵێت شێوەکە کەی یان بە چ ڕێگایەک هاتووەتە ناو کوردی.'),
+  derived: tr('The entry proposes this as an earlier base for the word. The label alone does not tell us the intermediate stages or how the word was formed.', 'Ferheng vê formê wek bingeheke kevntir a peyvê pêşniyar dike. Ev nîşan bi tena xwe qonaxên navîn an awayê çêbûna peyvê nîşan nade.', 'تۆمارەکە ئەم شێوەیە وەک بنەمایەکی کۆنتر بۆ وشەکە پێشنیار دەکات. ئەم نیشانەیە بە تەنها قۆناغەکانی نێوان یان چۆنیەتی دروستبوونی وشەکە ڕوون ناکاتەوە.'),
+};
+const originTags: Record<string, string> = {ar:'ar', 'fa-cls':'fa', hy:'hy'};
+const usage = listNotes[row.id];
+---
+<div class="word-study">
+  <div class="folio-grid study-grid">
+    <article>
+      <header class="study-meta">
+        <p class="kicker">{copy.item[lang]} <bdi>{printed.format(row.id)}</bdi></p>
+        {wordMeaning(row,lang) !== row.gloss && <p><strong>{copy.gloss[lang]}:</strong> <bdi lang="en" dir="ltr">{row.gloss}</bdi></p>}
+      </header>
+      <section class="type-case" aria-labelledby="word-forms-heading">
+        <h2 id="word-forms-heading">{sourceForms[lang]}</h2>
+        {usage && <div id="usage" class="usage-note">
+          <p>{usage.text[lang]}</p>
+          {usage.evidence.length > 0 && <ul class="sample-sources field-source">{usage.evidence.map(source=><li><Source {lang} {source}/></li>)}</ul>}
+        </div>}
+        <div class="form-panels">
+          <section class="northern-panel">
+            <h3>{wordVarieties.kmr[lang]}</h3>
+            <ul class="northern-forms" role="list">
+              {[...new Set(row.kmr)].map(form => <li><bdi lang="kmr" dir="ltr">{form}</bdi></li>)}
+            </ul>
+          </section>
+          <section class="central-panel">
+            <h3>{wordVarieties.ckb[lang]}</h3>
+            <table class="central-table">
+              <thead><tr><th scope="col">{copy.spellings[lang]}</th><th scope="col">{wordVarieties.latin[lang]}</th></tr></thead>
+              <tbody>
+                {row.ckb.map((form, i) => <tr><td><bdi lang="ckb" dir="rtl">{form}</bdi></td><td><bdi lang="ckb-Latn" dir="ltr">{row.latin[i]}</bdi></td></tr>)}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+      {row.readings.length > 0 && (
+        <section class="study-section" aria-labelledby="word-notes-heading">
+          <h2 id="word-notes-heading">{copy.notes[lang]}</h2>
+          <p>{copy.notesIntro[lang]}</p>
+          <ul class="reading-list" role="list">
+            {row.readings.map(({form,ipa,origin}) => (
+              <li class="reading-card">
+                <h3><bdi lang="kmr" dir="ltr">{form}</bdi></h3>
+                <dl>
+                  {ipa.length > 0 && <div><dt>{wordVarieties.ipa[lang]}</dt><dd class="ipa-values">{ipa.map(value => <bdi dir="ltr">{value}</bdi>)}</dd></div>}
+                  {origin && (
+                    <div class="origin-note" data-reconstruction={origin.form.startsWith('*') ? '' : undefined}>
+                      <dt>{copy.origin[lang]}</dt>
+                      <dd>
+                        <p class="origin-line"><span class="origin-type">{originRelations[origin.relation][lang]}</span> <span>{originLanguages[origin.language][lang]}</span> <bdi class="origin-form" lang={originTags[origin.language]} dir="auto">{origin.form}</bdi></p>
+                        <p>{(routes[form] ?? explanation[origin.relation])[lang]}</p>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                <p class="field-source"><a href={readingSource(form).url} rel="external">{dictionary[lang]}: <bdi lang="kmr" dir="ltr">{form}</bdi></a></p>
+              </li>
+            ))}
+          </ul>
+          {reconstructed && <p class="star-note field-source">{copy.star[lang]}</p>}
+        </section>
+      )}
+      {note && <section id="comparison" class="study-section" aria-labelledby="comparison-title">
+        <h2 id="comparison-title">{tr('A second reading','Xwendineke din','خوێندنەوەیەکی تر')[lang]}</h2>
+        <p>{note.text[lang]}</p>
+        <ul class="sample-sources field-source">{note.evidence.map(source=><li><Source {lang} {source}/></li>)}</ul>
+      </section>}
+      {sample && (
+        <section class="study-section sample" aria-labelledby="word-samples-heading">
+          <h2 id="word-samples-heading">{copy.handbook[lang]}</h2>
+          <p>{copy.samples[lang]}</p>
+          <ul class="sample-sources field-source" aria-label={copy.sources[lang]}>
+            <li><Source {lang} source={{chapter:2,pages:[sample[0],sample[0]]}}/></li>
+            <li><Source {lang} source={{chapter:3,pages:[sample[1],sample[1]]}}/></li>
+          </ul>
+          {hasSoundStory && <a class="text-link" href={url(lang, '/stories/water/')}>{stories[0].title[lang]} <Icon name="arrow"/></a>}
+        </section>
+      )}
+    </article>
+
+    <aside class="study-aside">
+      {entries.length > 0 && (
+        <section class="field-sheet" aria-labelledby="word-dossiers-heading">
+          <h2 id="word-dossiers-heading">{copy.dossiers[lang]}</h2>
+          <ul class="field-list dossier-list" role="list">
+            {entries.map(entry => (
+              <li>
+                <a class="dossier-link" href={url(lang, `/encyclopedia/${entry.id}/`)}>{entry.title[lang]} <Icon name="arrow"/></a>
+                <p>{entry.intro[lang]}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {sharedSpelling.length > 0 && (
+        <section class="field-sheet" aria-labelledby="word-shared-heading">
+          <h2 id="word-shared-heading">{copy.shared[lang]}</h2>
+          <p class="field-source">{copy.sharedIntro[lang]}</p>
+          <ul class="field-list shared-list" role="list">
+            {sharedSpelling.map(({entry,forms}) => (
+              <li>
+                <a href={studyPath(entry.id)}>{wordMeaning(entry,lang)}</a>
+                <span class="shared-forms">{[...forms].map(form => <bdi dir="auto">{form}</bdi>)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section class="field-sheet" aria-labelledby="word-further-heading">
+        <h2 id="word-further-heading">{copy.continue[lang]}</h2>
+        <div class="field-list">
+          <a href={searchPath}>{copy.search[lang]} <Icon name="search"/></a>
+          <a href={url(lang, `${sections.words.path}#word-${row.id}`)}>{copy.fullList[lang]} <Icon name="arrow"/></a>
+        </div>
+        <nav class="world-links field-trail" aria-label={copy.worlds[lang]}>
+          {exhibits.map(world => <a href={url(lang, `/worlds/${world.id}/`)}>{world.title[lang]}</a>)}
+        </nav>
+      </section>
+    </aside>
+  </div>
+
+  <nav class="neighbors" aria-label={copy.neighbors[lang]}>
+    {[previous,next].map((entry,i) => entry && (
+      <a class:list={['neighbor', { 'neighbor-next': i === 1 }]} href={studyPath(entry.id)} rel={i === 0 ? 'prev' : 'next'}>
+        <span class="field-source">{i === 0 ? copy.previous[lang] : copy.next[lang]} · <bdi>{printed.format(entry.id)}</bdi></span>
+        <span class="neighbor-name">{wordMeaning(entry, lang)}</span>
+      </a>
+    ))}
+  </nav>
+  <WordCredit {lang}/>
+</div>
+
+<style>
+  .usage-note {margin-block:1rem;padding-inline-start:1rem;border-inline-start:2px solid var(--green);overflow-wrap:anywhere;line-height:1.55}
+  .study-grid {gap:clamp(1.6rem,4vw,4.2rem);padding-block:clamp(1.5rem,3.8vw,3.35rem)}
+  .word-study {overflow-wrap:anywhere}
+  .study-meta {margin-block-end:1.35rem}
+  .study-meta p+p {margin-block-start:.4rem}
+  .study-meta small {color:var(--muted)}
+  .type-case {border-block-start:3px solid var(--green);background:var(--cream);padding:clamp(1rem,2.4vw,2rem)}
+  .type-case h2,.study-section h2 {font-size:clamp(1.68rem,3vw,2.7rem);margin-block-end:.65em}
+  .form-panels {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(.65rem,2vw,1.65rem)}
+  .form-panels h3 {font-size:clamp(1.22rem,2.2vw,1.68rem);margin-block-end:.65rem;color:var(--green)}
+  .central-panel {border-inline-start:1px solid var(--rule);padding-inline-start:clamp(.65rem,2vw,1.65rem)}
+  .northern-forms,.reading-list {list-style:none;padding:0}
+  .northern-forms {display:flex;flex-wrap:wrap;gap:.45rem .95rem}
+  .northern-forms li {font:500 clamp(1.62rem,4vw,2.9rem)/1.2 var(--serif);color:var(--deep);border-block-end:1px solid var(--rule);padding:.12rem .16rem}
+  .central-table {inline-size:100%;border-collapse:collapse;table-layout:fixed;text-align:start}
+  .central-table :is(th,td) {text-align:start;border-block-end:1px solid var(--rule);padding-block:.36rem;padding-inline:.06rem .3rem}
+  .central-table th {color:var(--muted);font-size:.77rem;line-height:1.35}
+  .central-table td {font-weight:650;font-size:clamp(.92rem,2.1vw,1.25rem);color:var(--deep)}
+  .central-table td:first-child {font:500 clamp(1.55rem,3.7vw,2.8rem)/1.3 'Noto Naskh Arabic Variable',serif}
+  .study-section {padding-block:clamp(1.35rem,3.2vw,2.5rem);border-block-end:1px solid var(--rule)}
+  .study-section>p {max-inline-size:66ch}
+  .reading-list {display:grid;gap:.85rem;margin-block-start:1rem}
+  .reading-card {padding:clamp(.85rem,2vw,1.4rem);border:1px solid var(--rule);border-inline-start:3px solid var(--gold)}
+  .reading-card h3 {color:var(--green);margin-block-end:.4rem}
+  .reading-card dl>div {margin-block:.65rem}
+  .reading-card dt {font-size:.83rem;font-weight:750;color:var(--muted)}
+  .ipa-values {display:flex;flex-wrap:wrap;gap:.2rem .75rem;font-size:1.25rem}
+  .origin-line {display:flex;align-items:baseline;gap:.35rem .7rem;flex-wrap:wrap;margin-block:.28rem .2rem}
+  .origin-type {font-size:.85rem;font-weight:750;color:var(--green)}
+  .origin-form {font-family:var(--serif);font-size:1.34rem}
+  [data-reconstruction] .origin-form {color:var(--clay)}
+  .star-note {border-inline-start:2px solid var(--gold);padding-inline-start:.85rem;margin-block-start:1rem}
+  .sample-sources {display:flex;gap:.25rem 1rem;flex-wrap:wrap;padding:0;list-style:none;margin-block:.55rem}
+  .study-aside {display:grid;align-content:start;gap:1rem}
+  .study-aside h2 {margin-block-start:0}
+  .dossier-link {display:flex;gap:.5rem;align-items:center;font-weight:750}
+  .dossier-link svg {flex:none}
+  .dossier-list p {margin-block-start:.35rem;font-size:.95rem}
+  .study-aside .field-list>li:last-child {padding-block-end:.35rem;border-block-end:0}
+  .shared-list li {display:flex;align-items:baseline;justify-content:space-between;gap:.4rem;flex-wrap:wrap}
+  .shared-list a {font-weight:700}
+  .shared-forms {display:inline-flex;flex-wrap:wrap;gap:.2rem .6rem;color:var(--muted)}
+  .world-links {padding-block-end:0}
+  .neighbors {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+  .neighbor {display:grid;justify-items:start;gap:.25rem;padding:clamp(.72rem,2vw,1.25rem);border:1px solid var(--rule);border-block-start:3px solid var(--green);text-decoration:none}
+  .neighbor:hover {border-color:var(--clay)}
+  .neighbor-name {font:500 clamp(1.2rem,2.4vw,1.7rem)/1.3 var(--serif);text-decoration:underline}
+  .neighbor-next {grid-column:2;justify-items:end;text-align:end}
+  @media (max-width:510px) {.form-panels {grid-template-columns:minmax(0,1fr);gap:1rem}.central-panel {border-inline-start:0;border-block-start:1px solid var(--rule);padding-inline-start:0;padding-block-start:.9rem}}
+  @media print {
+    .study-grid {padding-block:1rem}
+    .type-case,.reading-card {background:transparent;break-inside:avoid}
+    .study-aside,.neighbors {display:none!important}
+  }
+</style>

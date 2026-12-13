@@ -1,0 +1,14 @@
+---
+import Field from '../../../layouts/Field.astro';
+import Listening from '../../../components/Listening.astro';
+import { localePaths, type Lang } from '../../../data/site';
+import { tr } from '../../../data/schema';
+export const getStaticPaths=localePaths;
+interface Props {lang:Lang}
+const { lang }=Astro.props;
+const title=tr("Hear a word","Guh bide peyvekê","گوێ لە وشەیەک بگرە");
+const intro=tr("Each voice belongs to an individual speaker. Follow the written word as you listen.","Her deng dengê kesekî ye. Di dema guhdarkirinê de nivîsa peyvê bişopîne.","هەر دەنگێک هی تاکێکە. لە کاتی گوێگرتندا سەیری نووسینی وشەکە بکە.");
+---
+<Field {lang} section="listen" path="/listen/" title={title[lang]} intro={intro[lang]}>
+  <Listening {lang}/>
+</Field>

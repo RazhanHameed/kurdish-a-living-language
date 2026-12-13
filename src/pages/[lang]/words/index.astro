@@ -1,0 +1,14 @@
+---
+import Field from '../../../layouts/Field.astro';
+import Observatory from '../../../components/Observatory.astro';
+import { localePaths, type Lang } from '../../../data/site';
+import { tr } from '../../../data/schema';
+export const getStaticPaths=localePaths;
+interface Props {lang:Lang}
+const { lang }=Astro.props;
+const title=tr("One meaning, many forms","Wateyek, gelek awayên gotinê","یەک واتا، چەندین شێوە");
+const intro=tr("Compare 207 everyday meanings in Northern and Central Kurdish. Open a row to see spellings, pronunciations and evidence for a word’s history.","٢٠٧ wateyên rojane di kurdiya bakur û ya navendî de berawird bike. Ji bo nivîsîn, bilêvkirin û dîroka peyvê rêzekê veke.","٢٠٧ واتای ڕۆژانە لە کوردیی باکوور و ناوەندیدا بەراورد بکە. ڕیزێک بکەرەوە بۆ بینینی ڕێنووس و بێژە و بەڵگەکانی مێژووی وشەکە.");
+---
+<Field {lang} section="words" path="/words/" title={title[lang]} intro={intro[lang]}>
+  <Observatory {lang}/>
+</Field>

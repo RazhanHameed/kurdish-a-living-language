@@ -1,0 +1,519 @@
+---
+import { tr } from '../data/schema';
+import { url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+
+const lenses = ['printer', 'teacher', 'learner'] as const;
+type Lens = typeof lenses[number];
+const stops = [
+  { id: 'hevi', chapter: 16, pages: '468', work: 'Hînkerê Zimanê Kurdî' },
+  { id: 'iraq', chapter: 17, pages: '485' },
+  { id: 'hawar', chapter: 16, pages: '469–472', work: 'Hawar' },
+] as const;
+type Scene = {
+  date: string;
+  context: string;
+  title: string;
+  account: string;
+  notes: Record<Lens, string>;
+};
+type Copy = {
+  opening: string;
+  beforeWork: string;
+  afterWork: string;
+  latin: string;
+  arabic: string;
+  specimens: string;
+  chapter: string;
+  page: string;
+  pages: string;
+  lensTitle: string;
+  lensIntro: string;
+  lensLabels: Record<Lens, string>;
+  timeline: string;
+  scenes: Record<typeof stops[number]['id'], Scene>;
+  experiment: {
+    label: string;
+    title: string;
+    setup: string;
+    subject: string;
+    subjectDay: string;
+    medium: string;
+    mediumDay: string;
+    question: string;
+    answer: string;
+  };
+  writing: string;
+  history: string;
+  coauthors: string;
+};
+
+const copy = {
+  en: {
+    opening: 'One issue, two scripts',
+    beforeWork: 'In May 1932, the first issue of',
+    afterWork: 'appeared in Damascus. It used both Arabic and Latin characters. Putting a script into print is one decision. Which readers can pick it up and read it is another matter.',
+    latin: 'Hawar Latin', arabic: 'Modified Perso-Arabic',
+    specimens: 'The two letters can represent the same sound in Kurdish. These are modern typeset examples, not lettering taken from the magazine.',
+    chapter: 'Chapter', page: 'p.', pages: 'pp.',
+    lensTitle: 'Follow a decision',
+    lensIntro: 'Read the same three moments through the work of a printer, a teacher or a learner. These are questions we bring to the record, not the words of people who were there.',
+    lensLabels: { printer: 'Printer', teacher: 'Teacher', learner: 'Learner' },
+    timeline: 'From textbook to periodical',
+    scenes: {
+      hevi: {
+        date: '1921', context: 'Hêvî student committee', title: 'Two varieties in one textbook',
+        account: 'Student members of Hêvî published a coursebook for learning both Northern and Central Kurdish. One book could make room for more than one variety. Its publication does not tell us how widely it was used in schools.',
+        notes: {
+          printer: 'With two varieties in one volume, how would you mark which forms belong to which variety without making one look like a footnote to the other?',
+          teacher: 'Would you teach one variety first or compare the two from the first lesson? The same book could serve either approach.',
+          learner: 'If you recognize one form from home, it can be a starting point for learning another. A difference on the page need not mean that what you say at home is wrong.',
+        },
+      },
+      iraq: {
+        date: 'Late 1920s', context: 'Iraq · Primary schools', title: 'Which grammar should schools use?',
+        account: 'For Central Kurdish, Tawfiq Wahby proposed an Arabic-based spelling system that changed how vowels were marked. Sa‘id Sidqi stayed closer to established Arabic and Persian spelling conventions. The state backed Sidqi’s grammar in 1928, but Wahby’s script later gained ground among Kurdish writers.',
+        notes: {
+          printer: 'Both proposals could use Arabic-based letters. That still left a practical choice: keep familiar spelling conventions or reset the type with different marks for Kurdish vowels.',
+          teacher: 'State backing can decide which grammar reaches your classroom. The one authors come to use outside school need not be the same.',
+          learner: 'A new way to mark vowels can give you clues to pronunciation. But if you already read a different way, you have conventions to relearn.',
+        },
+      },
+      hawar: {
+        date: 'May 1932', context: 'Damascus · Periodical press', title: 'Two scripts at first; later, one',
+        account: 'Hawar used Arabic and Latin characters from its first issue through July 1933. From April 1934 it printed only in Latin characters. That tells us when the magazine changed its practice, not whether all its readers changed theirs.',
+        notes: {
+          printer: 'When an issue uses two scripts, the layout has to accommodate two directions of reading. Moving to Latin alone changes the work of making the page.',
+          teacher: 'A periodical gives a class something to read beyond exercises. Whether it is useful on day one depends on which letters your pupils already know.',
+          learner: 'Knowing the Kurdish you hear and knowing the letters that carry it are different skills. You can have the first and still need time for the second.',
+        },
+      },
+    },
+    experiment: {
+      label: 'Imagine two school days', title: 'Same arithmetic. A different language of instruction.',
+      setup: 'Both schools teach Kurdish. Both ask pupils to work out how many objects are in three groups of four.',
+      subject: 'Kurdish as a subject', subjectDay: 'You read and write in Kurdish during the Kurdish lesson. In maths you explain your answer in another language.',
+      medium: 'Kurdish as the medium', mediumDay: 'You have the Kurdish lesson here too. In maths and your other classes, Kurdish is the language the teacher uses to teach. You explain your arithmetic in Kurdish.',
+      question: 'What changed between the two schools?',
+      answer: 'Not the maths and not whether there is a Kurdish lesson. What changed is the language you use to learn another subject. Knowing which script a book uses does not tell you which language a school teaches in.',
+    },
+    writing: 'Look more closely at the writing systems', history: 'Follow the history of schooling and language policy',
+    coauthors: 'and colleagues',
+  },
+  kmr: {
+    opening: 'Hejmarek, du alfabe',
+    beforeWork: 'Di Gulana 1932an de, hejmara yekem a kovara',
+    afterWork: 'li Şamê derket. Hem tîpên erebî hem jî tîpên latînî tê de hatin bikaranîn. Bijartina tîpên çapê biryarek e; ka kî dikare wan bixwîne, meseleke din e.',
+    latin: 'Alfabeya latînî ya Hawarê', arabic: 'Alfabeya farisî-erebî ya guherandî',
+    specimens: 'Ev her du tîp dikarin di kurdî de heman dengî nîşan bidin. Ev mînakên çapê yên îroyîn in; ji kovarê nehatine girtin.',
+    chapter: 'Beş', page: 'r.', pages: 'r.',
+    lensTitle: 'Li pey biryarekê here',
+    lensIntro: 'Li van her sê deman ji aliyê çapker, mamoste an xwendekar ve binêre. Ev pirsên me yên li ser belgeyan in, ne gotinên kesên wê demê ne.',
+    lensLabels: { printer: 'Çapker', teacher: 'Mamoste', learner: 'Xwendekar' },
+    timeline: 'Ji pirtûka dersê heta kovarê',
+    scenes: {
+      hevi: {
+        date: '1921', context: 'Komîteya xwendekaran a Hêvî', title: 'Du cureyên kurdî di pirtûkekê de',
+        account: 'Xwendekarên endamên Hêvî pirtûkeke dersê weşandin ji bo fêrbûna kurdiya bakur û kurdiya navendî. Di pirtûkekê de ji her du cureyan re cih hebû. Lê ji weşandina wê nayê zanîn ku li dibistanan çiqas hat bikaranîn.',
+        notes: {
+          printer: 'Dema her du cure di pirtûkekê de ne, tu çawa nîşan didî ku her awayê gotinê ji kîjan cureyê ye, bê ku yekê wek tiştekî ne girîng nîşan bidî?',
+          teacher: 'Ma tu pêşî yekê hîn dikî, an ji dersa yekem ve her duyan ber hev didî? Heman pirtûk ji bo her du rêyan jî dikare bi kar bê.',
+          learner: 'Heke tu awayekî gotinê ji malê nas dikî, tu dikarî ji wî dest pê bikî û yê din hîn bibî. Cudahiya li ser rûpelê nayê wê wateyê ku axaftina te ya li malê şaş e.',
+        },
+      },
+      iraq: {
+        date: 'Dawiya salên 1920î', context: 'Iraq · Dibistanên seretayî', title: 'Kîjan rêziman ji bo dibistanan?',
+        account: 'Ji bo kurdiya navendî, Tewfîq Wehbî pêşniyar kir ku awayê nîşandana dengdêran di nivîsa bi tîpên erebî de bê guhertin. Seîd Sidqî ji kevneşopiya nivîsa erebî û farisî zêdetir nêzîk ma. Di 1928an de dewletê piştgirî da rêzimana Sidqî, lê paşê nivîsa Wehbî di nav nivîskarên kurdî de belavtir bû.',
+        notes: {
+          printer: 'Di her du pêşniyaran de tîpên erebî dikarin bên bikaranîn. Lê dîsa divê tu biryar bidî: awayê nivîsê yê naskirî bihêlî an ji bo dengdêrên kurdî nîşanên cuda bi kar bînî?',
+          teacher: 'Piştgiriya dewletê dikare diyar bike kîjan rêziman digihîje pola te. Rêzimana ku nivîskar li derveyî dibistanê bi kar tînin ne mecbûr e heman be.',
+          learner: 'Nîşanên nû yên dengdêran dikarin alîkar bin ku tu bizanibî peyvek çawa tê bilêvkirin. Lê heke tu berê bi awayekî din dixwînî, divê tu qaîdeyên nû yên nivîsê hîn bibî.',
+        },
+      },
+      hawar: {
+        date: 'Gulana 1932an', context: 'Şam · Kovar', title: 'Pêşî du alfabe, paşê yek',
+        account: 'Ji hejmara yekem heta Tîrmeha 1933an, Hawar bi tîpên erebî û latînî hat çapkirin. Ji Nîsana 1934an û pê ve tenê tîpên latînî hatin bikaranîn. Em dizanin kovarê kengî awayê çapê guherand; em nizanin gelo hemû xwendevan jî bi wê re derbasî tîpên latînî bûn.',
+        notes: {
+          printer: 'Dema hejmarek bi du alfabeyan tê çapkirin, divê di rêzkirina rûpelê de her du aliyên xwendinê bên hesibandin. Bi tîpên latînî tenê, karê amadekirina rûpelê diguhere.',
+          teacher: 'Bi kovarekê, xwendekarên te dikarin ji bilî rahênanan tiştekî din bixwînin. Lê bikaranîna wê ji roja yekem ve girêdayî tîpên ku ew jixwe nas dikin e.',
+          learner: 'Fêmkirina kurdiya ku tu dibihîzî û naskirina tîpên ku ew pê tê nivîsîn du jêhatîbûnên cuda ne. Dibe ku tu kurdî baş fêm bikî, lê hîn ji bo xwendina tîpan dem pêwîst be.',
+        },
+      },
+    },
+    experiment: {
+      label: 'Du rojên dibistanê bîne ber çavên xwe', title: 'Heman hesab, zimanekî din ê dersê',
+      setup: 'Her du dibistan dersa kurdî didin. Her du jî ji xwendekaran dipirsin ku di sê komên çar-çar de bi tevahî çend tişt hene.',
+      subject: 'Kurdî wek ders', subjectDay: 'Di dersa kurdî de tu bi kurdî dixwînî û dinivîsî. Di dersa hesabê de tu bersiva xwe bi zimanekî din rave dikî.',
+      medium: 'Kurdî wek zimanê perwerdeyê', mediumDay: 'Li vir jî dersa kurdî heye. Lê mamoste dersa hesabê û dersên din jî bi kurdî dide. Tu bersiva hesabê bi kurdî rave dikî.',
+      question: 'Di navbera her du dibistanan de çi guherî?',
+      answer: 'Ne hesab guherî, ne jî hebûna dersa kurdî. Zimanê ku tu derseke din pê hîn dibî guherî. Ji alfabeya pirtûkekê nayê zanîn ku li dibistanê ders bi kîjan zimanî tê dayîn.',
+    },
+    writing: 'Ji nêz ve li alfabeyan binêre', history: 'Dîroka dibistan û siyaseta zimanî bişopîne',
+    coauthors: 'û hevkarên wî',
+  },
+  ckb: {
+    opening: 'یەک ژمارە، دوو ئەلفوبێ',
+    beforeWork: 'لە ئایاری ١٩٣٢دا، ژمارەی یەکەمی گۆڤاری',
+    afterWork: 'لە دیمەشق بڵاو کرایەوە. هەم پیتی عەرەبی و هەم پیتی لاتینی تێدا بە کار هات. هەڵبژاردنی پیتەکان بۆ چاپ بڕیارێکە؛ ئەوەی کێ دەتوانێت بیانخوێنێتەوە، بابەتێکی دیکەیە.',
+    latin: 'ئەلفوبێی لاتینیی هاوار', arabic: 'ئەلفوبێی گۆڕدراوی فارسی‌ـ‌عەرەبی',
+    specimens: 'ئەم دوو پیتە دەتوانن هەمان دەنگ لە کوردیدا نیشان بدەن. ئەمانە نموونەی چاپی ئەمڕۆن و لە گۆڤارەکەوە وەرنەگیراون.',
+    chapter: 'بەشی', page: 'ل.', pages: 'ل.',
+    lensTitle: 'شوێن بڕیارێک بگرە',
+    lensIntro: 'لە دیدی چاپکەر، مامۆستا یان فێرخوازەوە لە هەمان سێ ڕووداو بڕوانە. ئەمانە پرسیاری ئێمەن لە بەڵگەکان، نەک قسەی کەسانی ئەو سەردەمە.',
+    lensLabels: { printer: 'چاپکەر', teacher: 'مامۆستا', learner: 'فێرخواز' },
+    timeline: 'لە کتێبی وانەوە تا گۆڤار',
+    scenes: {
+      hevi: {
+        date: '١٩٢١', context: 'کۆمیتەی خوێندکارانی هێڤی', title: 'دوو شێوەی کوردی لە یەک کتێبدا',
+        account: 'خوێندکارانی ئەندامی هێڤی کتێبێکی وانەیان بۆ فێربوونی کوردیی باکوور و کوردیی ناوەندی بڵاو کردەوە. لە یەک کتێبدا جێگا بۆ هەردووکیان هەبوو. بەڵام بڵاوکردنەوەی کتێبەکە نایسەلمێنێت کە تا چەند لە قوتابخانەدا بە کار هاتووە.',
+        notes: {
+          printer: 'کاتێک دوو شێوەی کوردی لە یەک کتێبدان، چۆن نیشان دەدەیت هەر وشەیەک هی کامیانە، بەبێ ئەوەی یەکێکیان وەک شتێکی لاوەکی دەربکەوێت؟',
+          teacher: 'سەرەتا یەکێکیان فێر دەکەیت، یان لە وانەی یەکەمەوە هەردووکیان بەراورد دەکەیت؟ هەمان کتێب بۆ هەردوو ڕێگاکە بە کار دێت.',
+          learner: 'ئەگەر یەک شێوە لە ماڵەوە بناسیت، دەتوانیت لەوەوە دەست پێ بکەیت بۆ فێربوونی ئەوی دیکە. جیاوازیی نووسینەکە بەو مانایە نییە کە قسەکردنت لە ماڵەوە هەڵەیە.',
+        },
+      },
+      iraq: {
+        date: 'کۆتایی دەیەی ١٩٢٠', context: 'عێراق · قوتابخانە سەرەتاییەکان', title: 'کام ڕێزمان بۆ قوتابخانە؟',
+        account: 'تۆفیق وەهبی پێشنیاری کرد لە نووسینی کوردیی ناوەندی بە پیتی عەرەبی، شێوازی نیشاندانی بزوێنەکان بگۆڕدرێت. سەعید سەدقی زیاتر پابەندی نەریتی نووسینی عەرەبی و فارسی بوو. دەوڵەت لە ١٩٢٨دا پشتیوانی لە ڕێزمانی سەدقی کرد، بەڵام دواتر شێوازی نووسینی وەهبی لەنێو کوردی‌نووساندا زیاتر بە کار هات.',
+        notes: {
+          printer: 'لە هەردوو پێشنیارەکەدا دەتوانرێت پیتی بنەعەرەبی بە کار بهێنرێت. بەڵام هێشتا هەڵبژاردنێک ماوە: شێوازی ئاشنای نووسین بپارێزیت یان نیشانەی جیاواز بۆ بزوێنەکانی کوردی بە کار بهێنیت؟',
+          teacher: 'پشتیوانیی دەوڵەت دەکرێت دیاری بکات کام ڕێزمان بگاتە پۆلەکەت. ئەوەی نووسەران لە دەرەوەی قوتابخانە بە کاری دەهێنن، لەوانەیە هەمان ڕێزمان نەبێت.',
+          learner: 'نیشانەی نوێی بزوێنەکان دەتوانێت یارمەتیت بدات بزانیت وشەیەک چۆن دەخوێندرێتەوە. بەڵام ئەگەر بە ڕێگایەکی دیکە ڕاهاتبیت، دەبێت لەگەڵ شێوازە نوێیەکە ڕابێیت.',
+        },
+      },
+      hawar: {
+        date: 'ئایاری ١٩٣٢', context: 'دیمەشق · گۆڤار', title: 'سەرەتا دوو ئەلفوبێ، دواتر یەک',
+        account: 'هاوار لە ژمارەی یەکەمەوە تا تەممووزی ١٩٣٣ بە پیتی عەرەبی و لاتینی چاپ کرا. لە نیسانی ١٩٣٤ەوە تەنیا بە پیتی لاتینی چاپ کرا. ئەمە نیشان دەدات گۆڤارەکە کەی شێوازی چاپی گۆڕی، نەک ئەوەی هەموو خوێنەرەکانی شێوازی خوێندنەوەیان گۆڕیبێت.',
+        notes: {
+          printer: 'کاتێک ژمارەیەک بە دوو ئەلفوبێ چاپ دەکرێت، دەبێت هەردوو ئاڕاستەی خوێندنەوە لە ڕێکخستنی لاپەڕەدا لەبەرچاو بگیرێن. بەکارهێنانی تەنیا پیتی لاتینی کاری ڕێکخستنی لاپەڕە دەگۆڕێت.',
+          teacher: 'قوتابییەکان لە گۆڤاردا شتێکی جیاواز لە ڕاهێنانی وانە دەخوێننەوە. بەڵام ئەوەی لە ڕۆژی یەکەمەوە بۆیان بەسوود بێت، پەیوەستە بەوەی کام پیتانە دەناسن.',
+          learner: 'تێگەیشتن لەو کوردییەی دەیبیستیت و ناسینی ئەو پیتانەی پێیان دەنووسرێت دوو لێهاتوویی جیاوازن. لەوانەیە یەکەمیانت هەبێت و هێشتا بۆ دووەمیان پێویستت بە کات بێت.',
+        },
+      },
+    },
+    experiment: {
+      label: 'دوو ڕۆژی قوتابخانە بخە بەرچاوی خۆت', title: 'هەمان ژمێریاری، زمانێکی دیکە بۆ وانە',
+      setup: 'لە هەردوو قوتابخانەکەدا وانەی کوردی دەوترێتەوە. هەردووکیان لە قوتابییەکان دەپرسن کە لە سێ کۆمەڵەی چوار دانەییدا، بە کۆی گشتی چەند دانە هەیە.',
+      subject: 'کوردی وەک وانە', subjectDay: 'لە وانەی کوردیدا بە کوردی دەخوێنیتەوە و دەنووسیت. لە وانەی ژمێریاریدا بە زمانێکی دیکە وەڵامەکەت ڕوون دەکەیتەوە.',
+      medium: 'کوردی وەک زمانی وانەوتنەوە', mediumDay: 'لێرەش وانەی کوردیت هەیە. بەڵام مامۆستا وانەی ژمێریاری و وانەکانی دیکەش بە کوردی دەڵێتەوە. تۆش وەڵامی ژمێریارییەکەت بە کوردی ڕوون دەکەیتەوە.',
+      question: 'چی لە نێوان دوو قوتابخانەکەدا گۆڕا؟',
+      answer: 'نە ژمێریارییەکە گۆڕا، نە بوونی وانەی کوردی. ئەوەی گۆڕا، زمانەکەیە کە وانەیەکی دیکەی پێ فێر دەبیت. لە ئەلفوبێی کتێبێکەوە نازانیت وانە لە قوتابخانەکە بە چ زمانێک دەوترێتەوە.',
+    },
+    writing: 'لە نزیکەوە لە ئەلفوبێکان بڕوانە', history: 'شوێن مێژووی قوتابخانە و سیاسەتی زمان بگرە',
+    coauthors: 'و هاوکارانی',
+  },
+} satisfies Record<Lang, Copy>;
+
+const t = copy[lang];
+const storyPath = url(lang, '/stories/print/');
+const lensChanged = tr('Timeline notes updated', 'Nîşeyên rêza dîrokî hatin guhertin', 'تێبینییەکانی هێڵی کاتی نوێ کرانەوە');
+const newspaperContext = tr('Another chapter in the history of the Kurdish press:', 'Beşeke din ji dîroka çapemeniya kurdî:', 'بەشێکی دیکە لە مێژووی ڕۆژنامەگەریی کوردی:');
+const newspaperLabel = tr('the newspaper', 'rojnameya', 'ڕۆژنامەی');
+const historicalContext = tr('Historical context', 'Paşxaneya dîrokî', 'پاشخانەی مێژوویی');
+const equation = tr('3 × 4', '3 × 4', '٣ × ٤');
+---
+
+<div class="print-story" data-print-story>
+  <section class="wrap opening" aria-labelledby="print-opening">
+    <div>
+      <h2 id="print-opening">{t.opening}</h2>
+      <p class="lede">{t.beforeWork} <a class="work-link" href={url(lang, '/encyclopedia/hawar/')}><cite><bdi lang="kmr" dir="ltr">Hawar</bdi></cite></a> {t.afterWork}</p>
+      <a class="citation" href={url(lang, '/library/16/')}>
+        <bdi dir="ltr">Salih Akin</bdi> · {t.chapter} <bdi dir="ltr">16</bdi> · {t.pages} <bdi dir="ltr">469–472</bdi>
+      </a>
+    </div>
+    <figure class="type-plate">
+      <div class="type-specimens">
+        <div class="specimen">
+          <bdi class="letter" lang="kmr" dir="ltr">Ş</bdi>
+          <span>{t.latin}</span>
+        </div>
+        <div class="specimen">
+          <bdi class="letter arabic-letter" lang="ckb" dir="rtl">ش</bdi>
+          <span>{t.arabic}</span>
+        </div>
+      </div>
+      <figcaption class="field-source">
+        {t.specimens}
+        <a class="citation" href={url(lang, '/library/1/')}>
+          {t.chapter} <bdi dir="ltr">1</bdi> · {t.pages} <bdi dir="ltr">6–8</bdi>
+        </a>
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="lens-band" aria-labelledby="print-lens-title">
+    <div class="wrap lens-inner">
+      <h2 id="print-lens-title">{t.lensTitle}</h2>
+      <p>{t.lensIntro}</p>
+      <ul class="lens-choices" role="list" aria-labelledby="print-lens-title">
+        {lenses.map((lens) => (
+          <li><a href={`${storyPath}?lens=${lens}#print-note-${lens}`} data-print-lens={lens} data-announcement={`${lensChanged[lang]}: ${t.lensLabels[lens]}`}>{t.lensLabels[lens]}</a></li>
+        ))}
+      </ul>
+      <p class="sr-only" role="status" data-print-status></p>
+    </div>
+  </section>
+
+  <section class="wrap section timeline" aria-labelledby="print-timeline">
+    <h2 id="print-timeline">{t.timeline}</h2>
+    <ol class="stops" role="list">
+      {stops.map((stop, index) => {
+        const scene = t.scenes[stop.id];
+        return (
+          <li class="stop">
+            <div class="stop-context">
+              <bdi class="stop-date">{scene.date}</bdi>
+              <p>{scene.context}</p>
+              {'work' in stop && <cite><bdi lang="kmr" dir="ltr">{stop.work}</bdi></cite>}
+            </div>
+            <div class="stop-account">
+              <h3>{scene.title}</h3>
+              <p>{scene.account}</p>
+              <a class="citation" href={url(lang, `/library/${stop.chapter}/`)}>
+                <bdi dir="ltr">{stop.chapter === 16 ? 'Salih Akin' : 'Michiel Leezenberg'}</bdi> · {t.chapter} <bdi dir="ltr">{stop.chapter}</bdi> · {stop.id === 'hawar' ? t.pages : t.page} <bdi dir="ltr">{stop.pages}</bdi>
+              </a>
+            </div>
+            <div class="stop-notes">
+              {lenses.map((lens) => (
+                <div class="margin-note" id={index === 0 ? `print-note-${lens}` : undefined} data-print-note={lens}>
+                  <h4 class="kicker">{t.lensLabels[lens]}</h4>
+                  <p>{scene.notes[lens]}</p>
+                </div>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="newspaper">{newspaperContext[lang]} <a class="work-link" href={url(lang, '/encyclopedia/kurdistan-newspaper/')}>{newspaperLabel[lang]} <cite><bdi lang="kmr" dir="ltr">Kurdistan</bdi></cite></a></p>
+  </section>
+
+  <section class="section classroom" aria-labelledby="print-classroom">
+    <div class="wrap">
+      <p class="kicker">{t.experiment.label}</p>
+      <h2 id="print-classroom">{t.experiment.title}</h2>
+      <p class="lede">{t.experiment.setup}</p>
+      <div class="lesson-spread">
+        <p class="equation" aria-hidden="true"><bdi dir="ltr">{equation[lang]}</bdi></p>
+        <div class="lesson">
+          <h3>{t.experiment.subject}</h3>
+          <p>{t.experiment.subjectDay}</p>
+        </div>
+        <div class="lesson">
+          <h3>{t.experiment.medium}</h3>
+          <p>{t.experiment.mediumDay}</p>
+        </div>
+      </div>
+      <details class="reflection">
+        <summary>{t.experiment.question}</summary>
+        <p>{t.experiment.answer}</p>
+      </details>
+      <p class="field-source">{historicalContext[lang]}: <a class="citation" href={url(lang, '/library/20/')}>
+        <bdi dir="ltr">Şehmus Kurt</bdi> {t.coauthors} · {t.chapter} <bdi dir="ltr">20</bdi> · {t.pages} <bdi dir="ltr">544–545</bdi>
+      </a></p>
+      <ul class="related" role="list">
+        <li><a class="text-link" href={url(lang, '/worlds/writing/')}>{t.writing} <span class="arrow" aria-hidden="true">→</span></a></li>
+        <li><a class="text-link" href={url(lang, '/worlds/history/')}>{t.history} <span class="arrow" aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+  const story = document.querySelector('[data-print-story]');
+  if (story) {
+    const links = Array.from(story.querySelectorAll<HTMLAnchorElement>('a[data-print-lens]'));
+    const notes = story.querySelectorAll<HTMLElement>('[data-print-note]');
+    const status = story.querySelector('[data-print-status]');
+    const noteFragment = '#print-note-';
+    let selected: HTMLAnchorElement | undefined;
+
+    function syncLens() {
+      const address = new URL(location.href);
+      const requested = address.searchParams.get('lens');
+      const linkedNote = links.find(link => `${noteFragment}${link.dataset.printLens}` === address.hash);
+      const active = links.find(link => link.dataset.printLens === requested) ?? linkedNote ?? links[0];
+      if (!active) return;
+
+      for (const link of links) {
+        const target = link.dataset.printLens!;
+        address.searchParams.set('lens', target);
+        if (linkedNote) address.hash = `${noteFragment}${target}`;
+        link.href = address.href;
+        if (link === active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+
+      if (selected === active) return;
+      for (const note of notes) note.hidden = note.dataset.printNote !== active.dataset.printLens;
+      if (selected && status) status.textContent = active.dataset.announcement ?? '';
+      selected = active;
+    }
+
+    for (const link of links) {
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (link.href !== location.href) history.pushState(null, '', link.href);
+        syncLens();
+      });
+    }
+    window.addEventListener('popstate', syncLens);
+    window.addEventListener('hashchange', syncLens);
+    window.addEventListener('pageshow', event => { if (event.persisted) syncLens(); });
+    syncLens();
+  }
+</script>
+
+<style>
+  .print-story { overflow-wrap: anywhere }
+  .opening {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.7rem, 5vw, 5rem);
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    border-block-start: 1px solid var(--rule);
+  }
+  .print-story h2, .print-story h3 { color: var(--deep) }
+  .opening .lede, .classroom .lede { margin-block: 0.9rem }
+  .citation { color: var(--green); font-size: 0.84rem; font-weight: 700 }
+  .citation:hover { color: var(--clay) }
+  .work-link { color: var(--green) }
+  .work-link:hover { color: var(--clay) }
+  .citation:lang(ckb) { font-size: 1rem }
+  .type-specimens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: clamp(0.65rem, 2vw, 1.7rem);
+    color: var(--paper);
+    background: var(--deep);
+  }
+  .specimen {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    text-align: center;
+    border-block: 1px solid var(--gold);
+    padding: 0.7rem 0.4rem;
+  }
+  .specimen + .specimen { border-inline-start: 1px solid var(--gold) }
+  .letter { font: 450 clamp(4.5rem, 11vw, 9.5rem)/1.07 var(--serif) }
+  .arabic-letter { font-family: 'Noto Naskh Arabic Variable', serif; color: #efd39e }
+  .specimen span { font-size: 0.82rem; font-weight: 700 }
+  .specimen span:lang(ckb) { font-size: 1rem }
+  figcaption { margin-block-start: 0.75rem; font-size: 0.87rem; color: var(--muted) }
+  figcaption:lang(ckb) { font-size: 1rem }
+  figcaption a { display: block; width: fit-content; margin-block-start: 0.3rem }
+  .lens-band { background: var(--cream); border-block: 1px solid var(--rule) }
+  .lens-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem clamp(1rem, 5vw, 5rem);
+    padding-block: clamp(1.6rem, 4vw, 3.2rem);
+  }
+  .lens-inner p { max-inline-size: 57ch }
+  .lens-choices, .related, .stops { padding: 0; list-style: none }
+  .lens-choices { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.4rem }
+  .lens-choices a {
+    display: block;
+    min-block-size: 44px;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-weight: 750;
+    text-decoration: none;
+  }
+  .lens-choices a:hover { text-decoration: underline }
+  .lens-choices [aria-current] { color: var(--paper); background: var(--green) }
+  .timeline h2 { margin-block-end: 1.5rem }
+  .stops { border-block: 1px solid var(--rule) }
+  .stop {
+    display: grid;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.2rem clamp(1.2rem, 3vw, 3rem);
+    padding-block: clamp(1.45rem, 3vw, 2.8rem);
+    padding-inline-start: clamp(1rem, 2.2vw, 2rem);
+    border-inline-start: 1px solid var(--rule);
+    position: relative;
+  }
+  .stop + .stop { border-block-start: 1px solid var(--rule) }
+  .stop::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: -0.3rem;
+    inset-block-start: calc(clamp(1.45rem, 3vw, 2.8rem) + 0.55rem);
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    border-radius: 50%;
+    background: var(--clay);
+  }
+  .stop-date {
+    display: block;
+    color: var(--clay);
+    font: 500 clamp(1.4rem, 2.25vw, 2.15rem)/1.2 var(--serif);
+  }
+  .stop-date:lang(ckb) { line-height: 1.5 }
+  .stop-context p, .stop-context cite {
+    display: block;
+    margin-block-start: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .stop-account p, .margin-note p { margin-block: 0.65rem }
+  .margin-note { padding-inline-start: 0.85rem; border-inline-start: 2px solid var(--gold) }
+  .margin-note + .margin-note { margin-block-start: 1.15rem }
+  .margin-note[hidden] + .margin-note { margin-block-start: 0 }
+  .margin-note:target { border-inline-start-color: var(--clay) }
+  .newspaper { margin-block-start: 1.4rem; max-inline-size: 65ch }
+  .classroom { background: var(--cream); border-block: 1px solid var(--rule) }
+  .classroom h2 { max-inline-size: 25ch; margin-block-start: 0.55rem }
+  .lesson-spread {
+    margin-block: clamp(1.35rem, 3vw, 2.4rem) 1.15rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .equation {
+    grid-column: 1 / -1;
+    padding: 0.75rem 1rem 0.5rem;
+    text-align: center;
+    font: 450 clamp(2.5rem, 6vw, 5rem)/1.1 var(--serif);
+    color: var(--paper);
+    background: var(--green);
+  }
+  .lesson { padding: clamp(1rem, 3vw, 2rem) }
+  .lesson p { max-inline-size: 47ch; margin-block-start: 0.6rem }
+  .lesson + .lesson { border-inline-start: 1px solid var(--rule) }
+  .reflection { max-inline-size: 65ch; margin-block-end: 0.65rem }
+  .reflection summary { min-block-size: 44px; padding-block: 0.55rem; color: var(--green); font-weight: 750 }
+  .reflection summary:hover { text-decoration: underline }
+  .reflection p { padding-block: 0.4rem 0.75rem }
+  .related { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin-block-start: 1.6rem }
+  .related a { text-align: start }
+  @media (max-width: 860px) {
+    .stop { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.6fr) }
+    .stop-notes { grid-column: 2 }
+  }
+  @media (max-width: 600px) {
+    .opening, .lens-inner, .stop, .lesson-spread { grid-template-columns: minmax(0, 1fr) }
+    .lens-choices, .stop-notes { grid-column: auto }
+    .lesson + .lesson { border-inline-start: 0; border-block-start: 1px solid var(--rule) }
+  }
+  @media print {
+    .lens-choices, .related { display: none }
+    .type-specimens, .equation { background: transparent; color: var(--ink) }
+    .arabic-letter { color: var(--ink) }
+    .stop { break-inside: avoid }
+    .margin-note[hidden] { display: block }
+    .margin-note[hidden] + .margin-note { margin-block-start: .65rem }
+    .reflection::details-content { content-visibility: visible }
+  }
+</style>

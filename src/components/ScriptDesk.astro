@@ -1,0 +1,506 @@
+---
+import { tr } from '../data/schema';
+import { editors, url, type Lang, type Text } from '../data/site';
+
+type Script = 'hawar' | 'cyrillic' | 'arabic';
+type Family = 'vowels' | 'stops' | 'ambiguity' | 'position';
+interface Props {
+  lang: Lang;
+  scripts: readonly { id: Script; name: Text; language: string; dir: 'ltr' | 'rtl' }[];
+}
+const { lang, scripts } = Astro.props;
+const ltr = (text: string) => `\u2066${text}\u2069`;
+
+interface Entry {
+  families: readonly Family[];
+  forms: readonly string[];
+  label: Text;
+  note?: Text;
+  caution?: boolean;
+}
+interface Sheet {
+  scope: Text;
+  sample: string;
+  entries: readonly Entry[];
+}
+
+const families = [
+  { id: 'all', label: tr('All signs', 'Hemû nîşan', 'هەموو نیشانەکان') },
+  { id: 'vowels', label: tr('Vowels', 'Dengdêr', 'بزوێنەکان') },
+  { id: 'stops', label: tr('Aspirated stops', 'Bêdengên teqok ên bi pif', 'نەبزوێنە تەقینەوەییە پفدارەکان') },
+  { id: 'ambiguity', label: tr('More than one reading', 'Ji yekê zêdetir xwendin', 'زیاتر لە یەک خوێندنەوە') },
+  { id: 'position', label: tr('At the start and elsewhere', 'Li destpêkê û li cihên din', 'لە سەرەتا و شوێنەکانی تر') },
+] as const;
+
+const stops = tr('Aspiration not marked', 'Pif nayê nîşandan', 'پف دیاری ناکرێت');
+const consonants = tr('Other consonants', 'Bêdengên din', 'نەبزوێنەکانی تر');
+const vowelLetters = tr('Vowel letters', 'Tîpên dengdêr', 'پیتە بزوێنەکان');
+const sharedShape = tr('Vowel or consonant', 'Dengdêr an bêdeng', 'بزوێن یان نەبزوێن');
+const initial = tr('Vowels with a carrier', 'Dengdêrên bi hilgir', 'بزوێنەکان لەگەڵ هەڵگر');
+const heldVowelNote = tr(
+  'Shown here as word openings. The carrier can also occur before a vowel that follows another vowel.',
+  'Li vir ev şêwe li destpêka peyvê tên nîşandan. Hilgir dikare li pêş dengdêreke ku li pey dengdêreke din tê jî xuya bibe.',
+  'لێرەدا وەک سەرەتای وشە پیشان دراون. هەڵگر هەروەها دەکرێت پێش بزوێنێک بێت کە دوای بزوێنێکی تر دێت.',
+);
+
+const sheets: Record<Script, Sheet> = {
+  hawar: {
+    scope: tr('The standard Northern Kurdish inventory described by Akin: eight vowels and twenty-three consonants.', 'Alfabeya standard a kurdiya bakur li gor Akin: heşt dengdêr û bîst û sê bêdeng.', `پیتەکانی ستانداردی کوردیی باکوور بە پێی باسەکەی ${ltr('Akin')}: هەشت بزوێن و بیست و سێ نەبزوێن.`),
+    sample: 'e ê i î u û w y ç k p t',
+    entries: [
+      { families: ['vowels', 'position'], forms: ['a', 'e', 'ê', 'i', 'î', 'o', 'u', 'û'], label: vowelLetters, note: tr('These vowel letters do not take a carrier at the start of a word.', 'Ev tîpên dengdêr li destpêka peyvê hilgir nagirin.', 'ئەم پیتە بزوێنانە لە سەرەتای وشەدا هەڵگریان ناوێت.') },
+      { families: ['stops', 'ambiguity'], forms: ['ç', 'k', 'p', 't'], label: stops, caution: true, note: tr('The spelling does not tell you whether the consonant is released with a puff of air.', 'Rastnivîs nîşan nade ka bêdeng bi pif derdikeve an na.', 'لە ڕێنووسەکەوە دیار نییە نەبزوێنەکە بە پفێکی هەوا دەردەچێت یان نا.') },
+      { families: ['ambiguity'], forms: ['w', 'y'], label: tr('Separate consonant letters', 'Tîpên cuda yên bêdeng', 'پیتە نەبزوێنە جیاوازەکان'), note: tr('These are distinct from the vowel letters, unlike the two shared shapes on the Perso-Arabic sheet.', 'Berevajî her du nîşanên hevpar ên li rûpela farisî-erebî, ev tîp ji tîpên dengdêr cuda ne.', 'بە پێچەوانەی دوو شێوە هاوبەشەکەی تەختەی فارسی-عەرەبی، ئەمانە لە پیتە بزوێنەکان جیاوازن.') },
+      { families: [], forms: ['b', 'c', 'd', 'f', 'g', 'h', 'j', 'l', 'm', 'n', 'q', 'r', 's', 'ş', 'v', 'x', 'z'], label: consonants },
+    ],
+  },
+  cyrillic: {
+    scope: tr(
+      `A selection from the Kurdish Cyrillic convention in the Handbook, with one encoded variant identified in the Library of Congress (LoC) table. Based on the speakers consulted, chapter 21 (p. 569) reports the opposite sound values for ${ltr('Ч / Ч’')} in the Soviet spelling tradition: the plain form represents an aspirated sound, and the apostrophized form an unaspirated sound.`,
+      `Hilbijêrkek ji rêbaza kîrîlî ya kurdî di destpirtûkê de, bi varyanteke kodkirî ji tabloya Library of Congress (LoC). Nivîskarên beşa 21ê (r. 569), li gor axêverên ku bi wan re axivîn, dibêjin ku di kevneşopa nivîsê ya Sovyetê de nirxên dengî yên ${ltr('Ч / Ч’')} berevajî ne: şêweya bê apostrof dengekî bi pif û ya bi apostrof dengekî bê pif nîşan dide.`,
+      `هەڵبژاردەیەک لە شێوازی سیریلیی کوردی لە دەستنامەکەدا، لەگەڵ شێوەیەکی تری کۆدکراو لە خشتەی ${ltr('Library of Congress (LoC)')}. نووسەرانی بەشی ٢١ (ل. ٥٦٩)، بە پشتبەستن بە قسەی ئەو ئاخێوەرانەی ڕایان لێ وەرگرتوون، دەڵێن لە نەریتی ڕێنووسی سۆڤیەتیدا بەهای دەنگیی ${ltr('Ч / Ч’')} پێچەوانەیە: شێوەی بێ ئەپۆسترۆف دەنگێکی پفدار و شێوەی بە ئەپۆسترۆف دەنگێکی بێ‌پف نیشان دەدات.`,
+    ),
+    sample: 'е ә ь и ӧ у w й ч ч’ к к’ п п’ т т’',
+    entries: [
+      { families: ['vowels', 'position'], forms: ['а', 'ә', 'е', 'ь', 'и', 'о', 'ӧ', 'у'], label: vowelLetters, note: tr('This selection includes a letter for the short vowel left unwritten in the third plate. It needs no carrier at the start of a word.', 'Di vê hilbijêrkê de tîpek ji bo dengdêra kurt heye ku di panela sêyemîn de nayê nivîsîn. Li destpêka peyvê pêdivî bi hilgir nîne.', 'ئەم هەڵبژاردەیە پیتێکیشی تێدایە بۆ بزوێنە کورتەکە کە لە تەختەی سێیەمدا نانووسرێت. لە سەرەتای وشەدا پێویستی بە هەڵگر نییە.') },
+      { families: ['stops'], forms: ['ч', 'к', 'п', 'т'], label: tr('Stops without the puff (LoC, note 6)', 'Bêdengên teqok ên bê pif (LoC, nota 6)', `نەبزوێنە تەقینەوەییە بێ‌پفەکان (${ltr('LoC')}، تێبینیی ٦)`) },
+      { families: ['stops'], forms: ['ч’', 'к’', 'п’', 'т’'], label: tr('Stops with the puff (LoC, note 6)', 'Bêdengên teqok ên bi pif (LoC, nota 6)', `نەبزوێنە تەقینەوەییە پفدارەکان (${ltr('LoC')}، تێبینیی ٦)`), note: tr('The apostrophe distinguishes these from the plain forms. The desk also accepts a straight apostrophe here.', 'Apostrof van tîpan ji şêweyên bê apostrof cuda dike. Ev amûr li vir apostrofa rast jî nas dike.', 'ئەپۆسترۆف ئەمانە لە شێوەکانی بێ ئەپۆسترۆف جیا دەکاتەوە. ئەم ئامرازە لێرەدا ئەپۆسترۆفی ڕاستیش دەناسێتەوە.') },
+      { families: ['ambiguity'], forms: ['w', 'ԝ', 'й'], label: tr('Consonants with their own signs', 'Bêdengên bi nîşanên xwe', 'نەبزوێنەکان بە نیشانەی تایبەت بە خۆیان'), note: tr('The first two signs represent the same consonant here: the Handbook prints the Latin form, while the Library of Congress table uses the Cyrillic character. Neither is the vowel.', 'Her du nîşanên pêşîn li vir heman bêdengê nîşan didin: destpirtûk şêweya latînî û tabloya Library of Congress tîpa kîrîlî bi kar tîne. Yek ji wan jî dengdêr nîne.', `دوو نیشانەی یەکەم لێرەدا هەمان نەبزوێن نیشان دەدەن: لە دەستنامەکەدا شێوە لاتینییەکە و لە خشتەی ${ltr('Library of Congress')} پیتە سیریلییەکە بەکار هاتووە. هیچ کامیان بزوێن نییە.`) },
+      { families: [], forms: ['б', 'щ', 'д', 'ф', 'г', 'һ', 'ж', 'л', 'м', 'н', 'р', 'с', 'ш', 'в', 'х', 'з'], label: consonants },
+    ],
+  },
+  arabic: {
+    scope: tr('A selection from the modified Perso-Arabic convention in the Handbook, with carrier and short-vowel notes from the Library of Congress reference. This is not a complete Sorani spelling guide.', 'Hilbijêrkek ji rêbaza farisî-erebî ya guhertî di destpirtûkê de ye. Agahiyên li ser hilgir û dengdêra kurt ji çavkaniya Library of Congress in. Ev rêbernameyeke temam a rastnivîsa soranî nîne.', `هەڵبژاردەیەک لە شێوازی فارسی-عەرەبیی گۆڕدراو لە دەستنامەکەدا؛ تێبینییەکانی هەڵگر و بزوێنی کورت لە سەرچاوەی ${ltr('Library of Congress')} ـەوە هاتوون. ئەمە ڕێبەرێکی تەواوی ڕێنووسی سۆرانی نییە.`),
+    sample: 'ئا ئە ئێ ێ ئۆ ۆ ئو و ئی ی ئوو وو ئ بِ چ ک پ ت',
+    entries: [
+      { families: ['vowels', 'position'], forms: ['ئا', 'ئە', 'ئێ', 'ئۆ', 'ئو', 'ئی', 'ئوو'], label: initial, note: heldVowelNote },
+      { families: ['vowels', 'position'], forms: ['ا', 'ە', 'ێ', 'ۆ'], label: tr('Vowel letters without the carrier', 'Tîpên dengdêr ên bê hilgir', 'پیتە بزوێنەکان بەبێ هەڵگر'), note: tr('Compare with the row above. The difference in the written forms is not a change of vowel.', 'Bi rêza li jor bide ber hev. Cudahî di nivîsê de ye, ne di dengdêrê de.', 'لەگەڵ ڕیزی سەرەوە بەراوردی بکە. جیاوازییەکە لە شێوەی نووسیندایە، نە لە بزوێنەکەدا.') },
+      { families: ['vowels', 'ambiguity', 'position'], forms: ['و', 'ی', 'ي'], label: sharedShape, caution: true, note: tr('The first sign can be short u or consonantal w. The other pair shows two encodings of a shape used for long î or consonantal y. Recognition does not decide the reading.', 'Nîşana yekem dikare u ya kurt an bêdenga w be. Her du yên din du kodên nîşana î ya dirêj an bêdenga y ne. Naskirina şêweyê xwendinê diyar nake.', `نیشانەی یەکەم دەکرێت بزوێنی کورتی ${ltr('u')} یان نەبزوێنی ${ltr('w')} بێت. دوو نیشانەکەی تر دوو کۆدی یەک شێوەن بۆ بزوێنی درێژی ${ltr('î')} یان نەبزوێنی ${ltr('y')}. ناسینەوەی شێوەکە خوێندنەوەکە دیاری ناکات.`) },
+      { families: ['vowels', 'ambiguity', 'position'], forms: ['وو'], label: tr('A doubled shape', 'Nîşana dubarekirî', 'نیشانەی دووبارەکراو'), caution: true, note: tr('This sequence can write a long vowel. Highlighting two adjacent shapes does not prove that they form a single vowel in your text.', 'Ev rêz dikare dengdêreke dirêj binivîse. Nîşankirina du şêweyên li pey hev nayê wê wateyê ku di nivîsa te de ew yek dengdêr in.', 'ئەم زنجیرەیە دەکرێت بزوێنێکی درێژ بنووسێت. دیاریکردنی دوو شێوەی پەی‌درپەی بەڵگە نییە کە لە دەقەکەتدا یەک بزوێن بن.') },
+      { families: ['position', 'ambiguity'], forms: ['ئ'], label: tr('The carrier by itself', 'Hilgir bi tenê', 'هەڵگر بە تەنیا'), caution: true, note: tr('A carrier is not a vowel letter by itself. A following short vowel may be left unwritten.', 'Hilgir bi tenê ne tîpa dengdêr e. Dengdêra kurt a li pey hilgir dikare neyê nivîsîn.', 'هەڵگر بە تەنیا پیتی بزوێن نییە. دەکرێت بزوێنە کورتەکەی دوای خۆی نەنووسرێت.') },
+      { families: ['vowels', 'ambiguity'], forms: ['ِ'], label: tr('Optional mark for the short vowel', 'Nîşana ne mecbûrî ji bo dengdêra kurt', 'نیشانەی ئیختیاری بۆ بزوێنی کورت'), note: tr('The mark belongs under a letter; the dotted circle is just a display aid. The desk never inserts a missing vowel.', 'Ev nîşan dikeve bin tîpê; bazina bi xal tenê ji bo nîşandanê ye. Amûr dengdêreke nenivîsî lê zêde nake.', 'نیشانەکە لە ژێر پیت جێ دەگرێت؛ بازنەی خاڵ‌خاڵ تەنها بۆ پیشاندانە. ئامرازەکە بزوێنێکی نەنووسراو زیاد ناکات.') },
+      { families: ['stops', 'ambiguity'], forms: ['چ', 'ک', 'ك', 'پ', 'ت'], label: stops, caution: true, note: tr('These spellings leave the puff unmarked. The two forms of kaf are shown as separate encoded signs.', 'Ev nivîs pif nîşan nadin. Her du şêweyên kafê wek du nîşanên bi kodên cuda tên nîşandan.', 'ئەم شێوازانە پف دیاری ناکەن. دوو شێوەکەی کاف وەک دوو نیشانە بە کۆدی جیاواز پیشان دراون.') },
+      { families: [], forms: ['ب', 'ج', 'د', 'ف', 'گ', 'ھ', 'ژ', 'ل', 'ڵ', 'م', 'ن', 'ق', 'ر', 'ڕ', 'س', 'ش', 'ڤ', 'خ', 'ز'], label: consonants },
+    ],
+  },
+};
+
+const t = {
+  kicker: tr('Reading room', 'Odeya xwendinê', 'ژووری خوێندنەوە'),
+  title: tr('Script Workbench', 'Maseya xebata bi xetan', 'مێزی کار بە خەتەکان'),
+  intro: tr('Browse a writing system, compare one feature at a time, then see what the chart can and cannot tell you about a line of your own.', 'Li xetekê binêre, her carê taybetiyekê berawird bike û paşê bibîne ka tablo li ser rêzek ji nivîsa te çi dikare bibêje û çi nikare bibêje.', 'خەتێک بپشکنە، هەر جار تایبەتمەندییەک بەراورد بکە، پاشان ببینە خشتەکە لەسەر دێڕێک لە نووسینەکەت چی دەڵێت و چی ناتوانێت بڵێت.'),
+  system: tr('Writing system', 'Xeta nivîsê', 'خەتی نووسین'),
+  family: tr('Contrast to explore', 'Cudahiya ku tu dixwazî bibînî', 'جیاوازییەک بۆ پشکنین'),
+  worksheet: tr('Chart of signs', 'Tabloya nîşanan', 'خشتەی نیشانەکان'),
+  sample: tr('Practice strip · signs, not a sentence', 'Rêza temrînê · nîşan in, ne hevok', 'دێڕی ڕاهێنان · نیشانەن، نە ڕستە'),
+  load: tr('Load this sample', 'Vê nimûneyê bixe nav nivîsê', 'ئەم نموونەیە بخەرە ناو دەقەکە'),
+  sourceExample: tr('Published sound contrast', 'Cudahiya dengî ya çapkirî', 'جیاوازیی دەنگیی بڵاوکراوە'),
+  aspiration: tr('These are Akin’s two transcribed Northern Kurdish words. His raised h marks a puff of air; it is not an extra letter in standard Hawar.', 'Ev du peyvên kurdiya bakur in ku Akin bi nîşanên dengî nivîsîne. H-ya biçûk a li jor pifê nîşan dide; ew di Hawara standard de tîpeke zêde nîne.', `ئەم دوو وشەیەی کوردیی باکوور ${ltr('Akin')} بە نیشانەی دەنگی نووسیونی. نیشانەی بەرزکراوەی ${ltr('h')} پفی هەوا نیشان دەدات؛ پیتێکی زیادەی هاواری ستاندارد نییە.`),
+  inspect: tr('Inspect a line of text', 'Rêzek nivîsê binirxîne', 'دێڕێک دەق بپشکنە'),
+  input: tr('Text to inspect', 'Nivîsa ku tu dixwazî binirxînî', 'دەق بۆ پشکنین'),
+  inputHelp: tr('Type or paste up to 600 characters, or load a practice strip. Inspection uses the whole selected chart, even when you filter it. Your text stays in this tab and is not put in the address.', 'Heta 600 nîşanan binivîse an bizeliqîne, an jî rêza temrînê bixe nav nivîsê. Amûr hemû tabloya hilbijartî bi kar tîne, tevî ku tu tenê beşek jê dibînî. Nivîsa te di vê pelê de dimîne û nakeve navnîşanê.', 'دەقێکی تا ٦٠٠ نیشانە بنووسە یان بیلکێنە، یان دێڕێکی ڕاهێنان دابنێ. تەنانەت بە پاڵێوەریش، ئامرازەکە هەموو خشتە هەڵبژێردراوەکە بەکار دەهێنێت. دەقەکەت لەم تابەدا دەمێنێتەوە و ناخرێتە ناونیشانەکەوە.'),
+  clear: tr('Clear text', 'Nivîsê jê bibe', 'دەقەکە بسڕەوە'),
+  result: tr('Marked text', 'Nivîsa nîşankirî', 'دەقی نیشانەکراو'),
+  empty: tr('Your marked text will appear here. Try a practice strip to see the differences in the chart.', 'Nivîsa te ya nîşankirî dê li vir xuya bibe. Rêza temrînê biceribîne da ku cudahiyên di tabloyê de bibînî.', 'دەقە نیشانەکراوەکەت لێرە پیشان دەدرێت. دێڕێکی ڕاهێنان تاقی بکەوە بۆ بینینی جیاوازییەکانی خشتەکە.'),
+  known: tr('In the chart', 'Di tabloyê de', 'لە خشتەکەدا'),
+  caution: tr('Needs context', 'Pêdivî bi kontekstê heye', 'پێویستی بە دەوروبەر هەیە'),
+  outside: tr('Outside this chart', 'Li derveyî vê tabloyê', 'لە دەرەوەی ئەم خشتەیە'),
+  notes: tr('Why these signs need context', 'Çima ev nîşan bi kontekstê tên xwendin', 'بۆچی ئەم نیشانانە پێویستیان بە دەوروبەر هەیە'),
+  method: tr('The desk marks written signs and some sequences, not words or sounds. It leaves numbers, punctuation and spaces alone. A sign outside this chart is not necessarily a spelling error.', 'Amûr nîşanên nivîskî û hin rêzên nîşanan diyar dike, ne peyv an deng. Ew dest nade hejmaran, nîşanên xalbendiyê û valahiyan. Nîşana ku di vê tabloyê de tune ye ne hewce ye ku xeletiya rastnivîsê be.', 'ئامرازەکە نیشانە نووسراوەکان و هەندێ زنجیرەیان جیا دەکاتەوە، نە وشە یان دەنگ. ژمارە و خاڵبەندی و بۆشایی وەک خۆیان دەهێڵێتەوە. نیشانەیەکی دەرەوەی ئەم خشتەیە بە ناچاری هەڵەی ڕێنووس نییە.'),
+  noJs: tr('All three charts and their examples are shown below. The text inspector needs JavaScript.', 'Her sê tablo û nimûneyên wan li jêr in. Amûra nirxandina nivîsê bi JavaScript dixebite.', 'هەرسێ خشتە و نموونەکانیان لە خوارەوە پیشان دراون. پشکنەری دەق پێویستی بە JavaScript هەیە.'),
+  scope: tr('Sources & scope', 'Çavkanî û sînor', 'سەرچاوە و سنوور'),
+} satisfies Record<string, Text>;
+
+const legend = ['known', 'caution', 'outside'] as const;
+---
+
+<section class="script-desk" aria-labelledby="script-desk-title" data-script-desk>
+  <header class="desk-head">
+    <p class="kicker">{t.kicker[lang]}</p>
+    <h3 id="script-desk-title">{t.title[lang]}</h3>
+    <p class="lede">{t.intro[lang]}</p>
+  </header>
+  <noscript><p class="field-source">{t.noJs[lang]}</p></noscript>
+
+  <div class="field-tools desk-controls" data-desk-controls hidden>
+    <label for="script-desk-system">{t.system[lang]}
+      <select id="script-desk-system" name="desk-script" aria-controls="script-desk-chart script-desk-inspector" data-desk-system>
+        {scripts.map(script => <option value={script.id}>{script.name[lang]}</option>)}
+      </select>
+    </label>
+    <label for="script-desk-family">{t.family[lang]}
+      <select id="script-desk-family" name="desk-family" aria-controls="script-desk-chart" data-desk-family>
+        {families.map(family => <option value={family.id}>{family.label[lang]}</option>)}
+      </select>
+    </label>
+  </div>
+  <p class="sr-only" role="status" data-desk-chart-status></p>
+
+  <div class="desk-grid">
+    <div id="script-desk-chart" class="desk-chart" role="region" aria-label={t.worksheet[lang]}>
+      {scripts.map(script => {
+        const sheet = sheets[script.id];
+        return (
+          <section class="field-sheet desk-sheet" data-desk-sheet={script.id} aria-labelledby={`script-sheet-${script.id}`}>
+            <h4 id={`script-sheet-${script.id}`}>{script.name[lang]}</h4>
+            <p class="field-source">{sheet.scope[lang]}</p>
+            <dl class="desk-entries">
+              {sheet.entries.map(entry => (
+                <div class="desk-entry" data-desk-entry={entry.families.join(' ')} data-caution={entry.caution ? 'yes' : undefined}>
+                  <dt data-entry-label>{entry.label[lang]}</dt>
+                  <dd>
+                    <div class="signs">
+                      {entry.forms.map(form => <bdi lang={script.language} dir={script.dir} data-form={form}>{form === 'ِ' ? '◌ِ' : form}</bdi>)}
+                    </div>
+                    {entry.note && <p class="entry-note" data-entry-note>{entry.note[lang]}</p>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div class="practice-strip">
+              <p class="kicker">{t.sample[lang]}</p>
+              <bdi class="strip-signs" lang={script.language} dir={script.dir}>{sheet.sample}</bdi>
+              <button type="button" class="field-choice" data-desk-sample={sheet.sample} hidden>{t.load[lang]}</button>
+            </div>
+          </section>
+        );
+      })}
+      <figure class="desk-attestation" data-desk-stop-example>
+        <figcaption class="kicker">{t.sourceExample[lang]}</figcaption>
+        <dl class="attested-words">
+          <div><dt><bdi lang="kmr-Latn" dir="ltr">pʰar</bdi></dt><dd>{tr('part', 'beş', 'بەش')[lang]}</dd></div>
+          <div><dt><bdi lang="kmr-Latn" dir="ltr">par</bdi></dt><dd>{tr('last year', 'par', 'پارسال')[lang]}</dd></div>
+        </dl>
+        <p>{t.aspiration[lang]} <a href={url(lang, '/library/16/')}><bdi lang="en" dir="ltr">Akin</bdi>{tr(', p. 471', ', r. 471', '، ل. ٤٧١')[lang]}</a>.</p>
+      </figure>
+    </div>
+
+    <section class="desk-inspect no-print" id="script-desk-inspector" aria-labelledby="script-inspect-title" data-desk-inspector hidden>
+      <h4 id="script-inspect-title">{t.inspect[lang]}</h4>
+      <p class="field-source" id="script-desk-help">{t.inputHelp[lang]}</p>
+      <label for="script-desk-text">{t.input[lang]}</label>
+      <textarea id="script-desk-text" data-desk-input dir="auto" cols="20" rows="3" maxlength="600" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="script-desk-help"></textarea>
+      <div class="field-tools inspect-controls">
+        <button type="button" data-desk-clear disabled>{t.clear[lang]}</button>
+      </div>
+      <div class="desk-result">
+        <h5>{t.result[lang]}</h5>
+        <p class="field-source" data-desk-empty>{t.empty[lang]}</p>
+        <p class="marked-text" dir="auto" data-desk-preview hidden></p>
+        <div role="status" aria-atomic="true">
+          <ul class="desk-legend">
+            {legend.map(mark => <li><span class="swatch" data-mark={mark} aria-hidden="true"></span><bdi data-count={mark} dir="ltr">0</bdi> {t[mark][lang]}</li>)}
+          </ul>
+        </div>
+        <div class="desk-findings" data-desk-notes hidden>
+          <h5>{t.notes[lang]}</h5>
+          <ul></ul>
+        </div>
+        <p class="field-source">{t.method[lang]}</p>
+      </div>
+    </section>
+  </div>
+
+  <aside class="field-source desk-sources" aria-labelledby="script-desk-sources">
+    <p class="kicker" id="script-desk-sources">{t.scope[lang]}</p>
+    <ul>
+      <li><a href={url(lang, '/library/1/')}><bdi lang="en" dir="ltr">{editors}, “Introduction”</bdi>{tr(', ch. 1, pp. 6–8, Table 1.3', ', beşa 1, r. 6–8, tablo 1.3', '، بەشی ١، ل. ٦–٨، خشتەی ١٫٣')[lang]}</a></li>
+      <li><a href={url(lang, '/library/16/')}><bdi lang="en" dir="ltr">Salih Akin, “Standardization of Northern Kurdish”</bdi>{tr(', ch. 16, pp. 470–471', ', beşa 16, r. 470–471', '، بەشی ١٦، ل. ٤٧٠–٤٧١')[lang]}</a></li>
+      <li><a href={url(lang, '/library/21/')}><bdi lang="en" dir="ltr">Behrooz Chamanara, Michael L. Chyet &amp; Zaniar Naghshbandi, “Kurdish Lexicography”</bdi>{tr(', ch. 21, p. 569', ', beşa 21, r. 569', '، بەشی ٢١، ل. ٥٦٩')[lang]}</a></li>
+      <li><a href="https://www.loc.gov/catdir/cpso/romanization/kurdish.pdf"><bdi lang="en" dir="ltr">Library of Congress, <cite>Kurdish Romanization Table</cite></bdi>{tr(' (2012), pp. 1–4, notes 2–3, 5–6 (PDF)', ' (2012), r. 1–4, notên 2–3, 5–6 (PDF)', ' (٢٠١٢)، ل. ١–٤، تێبینییەکانی ٢–٣، ٥–٦ (PDF)')[lang]}</a></li>
+    </ul>
+    <p>{tr('The charts select written signs from particular descriptions. The practice strips are editorial arrangements, not quotations, reconstructed words, or instructions for transliteration.', 'Tablo nîşanên nivîskî ji çend danasînên diyar hildibijêrin. Rêzên temrînê ji bo vê pêşangehê hatine rêzkirin; ne neqil in, ne peyvên ji nû ve hatine avakirin û ne jî rêber in ji bo veguhastina tîpan ji xetekê bo xeteke din.', 'خشتەکان هەندێک نیشانەی نووسراو لە چەند وەسفێکی دیاریکراو هەڵدەبژێرن. دێڕەکانی ڕاهێنان بۆ ئەم پێشانگایە ڕیز کراون؛ نە گێڕانەوەن، نە وشەی بونیات‌نراوەی مێژوویین و نە ڕێنمایی گواستنەوەی پیتن لە خەتێکەوە بۆ خەتێکی تر.')[lang]}</p>
+  </aside>
+</section>
+
+<script>
+  type Mark = 'known' | 'caution' | 'outside';
+  type Match = { entry: HTMLElement; mark: 'known' | 'caution' };
+  const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : null;
+  const segments = (text: string) => segmenter
+    ? Array.from(segmenter.segment(text), ({ segment }) => segment)
+    : text.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [];
+  const plain = /^[\s\p{N}\p{P}]+$/u;
+
+  for (const desk of document.querySelectorAll<HTMLElement>('[data-script-desk]')) {
+    const system = desk.querySelector<HTMLSelectElement>('[data-desk-system]')!;
+    const family = desk.querySelector<HTMLSelectElement>('[data-desk-family]')!;
+    const controls = desk.querySelector<HTMLElement>('[data-desk-controls]')!;
+    const chartStatus = desk.querySelector<HTMLElement>('[data-desk-chart-status]')!;
+    const example = desk.querySelector<HTMLElement>('[data-desk-stop-example]')!;
+    const inspector = desk.querySelector<HTMLElement>('[data-desk-inspector]')!;
+    const input = desk.querySelector<HTMLTextAreaElement>('[data-desk-input]')!;
+    const clear = desk.querySelector<HTMLButtonElement>('[data-desk-clear]')!;
+    const empty = desk.querySelector<HTMLElement>('[data-desk-empty]')!;
+    const preview = desk.querySelector<HTMLElement>('[data-desk-preview]')!;
+    const notes = desk.querySelector<HTMLElement>('[data-desk-notes]')!;
+    const noteList = notes.querySelector('ul')!;
+    const counters = desk.querySelectorAll<HTMLElement>('[data-count]');
+    const numbers = new Intl.NumberFormat(document.documentElement.lang);
+
+    const sheets = [...desk.querySelectorAll<HTMLElement>('[data-desk-sheet]')].map(sheet => {
+      const id = sheet.dataset.deskSheet!;
+      const matchingKey = (text: string) => {
+        const key = text.normalize('NFC').toLowerCase();
+        return id === 'cyrillic' ? key.replace(/['ʼ]/g, '’') : key;
+      };
+      const lookup = new Map<string, Match>();
+      let longest = 1;
+      const entries = [...sheet.querySelectorAll<HTMLElement>('[data-desk-entry]')].map(entry => {
+        const mark = entry.dataset.caution ? 'caution' : 'known';
+        for (const { dataset: { form = '' } } of entry.querySelectorAll<HTMLElement>('[data-form]')) {
+          lookup.set(matchingKey(form), { entry, mark });
+          longest = Math.max(longest, segments(form).length);
+        }
+        return { entry, families: entry.dataset.deskEntry!.split(' ') };
+      });
+      return { id, sheet, entries, matchingKey, lookup, longest };
+    });
+    let active = sheets[0];
+
+    function inspect() {
+      const text = input.value;
+      const hasText = text.trim().length > 0;
+      empty.hidden = hasText;
+      preview.hidden = !hasText;
+      clear.disabled = text.length === 0;
+      const counted: Record<Mark, number> = { known: 0, caution: 0, outside: 0 };
+      const why = new Set<HTMLElement>();
+      const output = document.createDocumentFragment();
+      if (hasText) {
+        const units = segments(text);
+        const keys = units.map(active.matchingKey);
+        const kasra = active.lookup.has('ِ');
+        let run = '';
+        let runMark: Mark | undefined;
+        function flushRun() {
+          if (!run) return;
+          if (runMark) {
+            const span = document.createElement('span');
+            span.dataset.mark = runMark;
+            span.textContent = run;
+            output.append(span);
+          } else output.append(run);
+          run = '';
+        }
+
+        for (let start = 0; start < units.length;) {
+          // Prefer the longest listed sequence. This is a glyph match, not a reading.
+          const limit = Math.min(active.longest, units.length - start);
+          let width = 1;
+          let key = keys[start];
+          let match = active.lookup.get(key);
+          for (let length = 2; length <= limit; length++) {
+            key += keys[start + length - 1];
+            const longer = active.lookup.get(key);
+            if (longer) {
+              match = longer;
+              width = length;
+            }
+          }
+          if (!match && kasra && keys[start].endsWith('ِ')) {
+            // Highlight a supported base with an explicit kasra as one visual unit.
+            match = active.lookup.get(keys[start].slice(0, -1));
+          }
+          let original = units[start];
+          for (let offset = 1; offset < width; offset++) original += units[start + offset];
+          start += width;
+          const mark = match?.mark ?? (plain.test(original) ? undefined : 'outside');
+          if (mark) counted[mark]++;
+          if (match?.mark === 'caution') why.add(match.entry);
+          if (mark !== runMark) flushRun();
+          runMark = mark;
+          run += original;
+        }
+        flushRun();
+      }
+      preview.replaceChildren(output);
+      for (const counter of counters) {
+        const value = numbers.format(counted[counter.dataset.count as Mark]);
+        if (counter.textContent !== value) counter.textContent = value;
+      }
+      const findings = document.createDocumentFragment();
+      for (const entry of why) {
+        const row = document.createElement('li');
+        const label = document.createElement('strong');
+        label.textContent = entry.querySelector('[data-entry-label]')!.textContent;
+        row.append(label, ': ', entry.querySelector('[data-entry-note]')!.textContent ?? '');
+        findings.append(row);
+      }
+      noteList.replaceChildren(findings);
+      notes.hidden = why.size === 0;
+    }
+
+    function renderChart(announce: boolean) {
+      const previous = active;
+      active = sheets.find(sheet => sheet.id === system.value) ?? sheets[0];
+      const filter = family.value;
+      for (const sheet of sheets) {
+        sheet.sheet.hidden = sheet !== active;
+        for (const { entry, families } of sheet.entries) {
+          entry.hidden = filter !== 'all' && !families.includes(filter);
+        }
+      }
+      example.hidden = filter !== 'all' && filter !== 'stops';
+      if (announce) {
+        chartStatus.textContent = `${system.selectedOptions[0].textContent} · ${family.selectedOptions[0].textContent}`;
+      }
+      if (!announce || active !== previous) inspect();
+    }
+
+    function restore(announce: boolean) {
+      const params = new URLSearchParams(location.search);
+      for (const control of [system, family]) {
+        control.value = params.get(control.name) ?? '';
+        if (control.selectedIndex < 0) control.selectedIndex = 0;
+      }
+      renderChart(announce);
+    }
+
+    for (const control of [system, family]) {
+      control.addEventListener('change', () => {
+        const next = new URL(location.href);
+        if (control.selectedIndex === 0) next.searchParams.delete(control.name);
+        else next.searchParams.set(control.name, control.value);
+        if (next.href !== location.href) history.pushState(null, '', next);
+        renderChart(true);
+      });
+    }
+    window.addEventListener('popstate', () => restore(true));
+    input.addEventListener('input', inspect);
+    clear.addEventListener('click', () => {
+      input.value = '';
+      inspect();
+      input.focus();
+    });
+    for (const preset of desk.querySelectorAll<HTMLButtonElement>('[data-desk-sample]')) {
+      preset.addEventListener('click', () => {
+        input.value = preset.dataset.deskSample!;
+        inspect();
+        input.focus();
+      });
+      preset.hidden = false;
+    }
+    restore(false);
+    inspector.hidden = false;
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .script-desk {
+    margin-block-start: clamp(2.5rem, 6vw, 5.5rem);
+    padding-block-start: clamp(1.5rem, 4vw, 3rem);
+    border-block-start: 1px solid var(--rule);
+  }
+  .desk-head { display: grid; gap: .55rem; margin-block-end: 1.4rem; }
+  .desk-head h3 { font-size: clamp(1.85rem, 3.9vw, 3.25rem); color: var(--green); }
+  .desk-controls[hidden] { display: none; }
+  .desk-controls:not([hidden]) {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-block: 1rem; border-block: 1px solid var(--rule); gap: .75rem 1.15rem;
+  }
+  .desk-controls label { display: grid; gap: .3rem; font-weight: 700; min-inline-size: 0; }
+  .desk-controls select { inline-size: 100%; }
+  .desk-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.5rem);
+    align-items: start;
+  }
+  .desk-grid:has(.desk-inspect[hidden]) { display: block; }
+  .desk-chart { min-inline-size: 0; }
+  .desk-sheet + .desk-sheet:not([hidden]) { margin-block-start: 1.1rem; }
+  .desk-sheet[hidden] + .desk-sheet:not([hidden]) { margin-block-start: 0; }
+  .desk-sheet h4, .desk-inspect h4 { font-size: clamp(1.4rem, 2.5vw, 2rem); color: var(--green); margin-block-end: .45rem; }
+  .desk-entries { margin-block: .9rem; }
+  .desk-entry:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr);
+    gap: .5rem .85rem;
+    align-items: baseline;
+    padding-block: .8rem;
+    border-block-start: 1px solid var(--rule);
+  }
+  .desk-entry dt { font-weight: 750; line-height: 1.4; }
+  .signs { display: flex; flex-wrap: wrap; gap: .32rem; }
+  .signs bdi {
+    display: grid; place-items: center;
+    min-inline-size: 1.8rem; min-block-size: 1.8rem;
+    padding: .15rem .35rem; background: var(--paper);
+    border: 1px solid var(--rule); border-radius: .2rem;
+    font: 520 1.22rem/1.1 var(--serif);
+  }
+  bdi:dir(rtl) { font-family: 'Noto Naskh Arabic Variable', serif; }
+  .desk-entry[data-caution] bdi { border-block-end: 2px dashed var(--clay); }
+  .desk-entry p.entry-note { color: var(--muted); font-size: .86rem; line-height: 1.55; margin-block-start: .45rem; }
+  .desk-entry p.entry-note:lang(ckb) { font-size: 1.02rem; line-height: 1.7; }
+  .practice-strip {
+    display: grid; justify-items: start; gap: .4rem;
+    padding: .85rem; background: var(--paper);
+    border-inline-start: 2px solid var(--gold);
+  }
+  .strip-signs { font: 500 1.3rem/1.55 var(--serif); word-spacing: .16em; }
+  .practice-strip button { margin-block-start: .2rem; text-align: start; }
+  .practice-strip button:hover { background: var(--green); color: var(--paper); }
+  .desk-attestation {
+    margin-block-start: 1rem; padding: 1rem;
+    border: 1px solid var(--rule); border-inline-start: 3px solid var(--gold);
+  }
+  .attested-words { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-block: .55rem; }
+  .attested-words dt { color: var(--green); font: 550 1.5rem/1.15 var(--serif); }
+  .attested-words dd, .desk-attestation p { color: var(--muted); font-size: .94rem; }
+  .desk-attestation a { color: var(--green); }
+  .desk-inspect:not([hidden]) {
+    display: grid; gap: .55rem;
+    min-inline-size: 0; padding: clamp(.85rem, 2vw, 1.5rem);
+    border: 1px solid var(--rule); border-block-start: 3px solid var(--gold);
+  }
+  .desk-inspect label { font-weight: 750; margin-block-start: .4rem; }
+  .desk-inspect textarea {
+    display: block; inline-size: 100%; min-inline-size: 0; resize: vertical;
+    background: var(--paper); border: 1px solid #7f9187;
+    border-radius: .25rem; padding: .6rem;
+  }
+  .inspect-controls { margin-block: 0 .4rem; }
+  .desk-result { display: grid; gap: .5rem; border-block-start: 1px solid var(--rule); padding-block-start: .75rem; }
+  .desk-result h5 { margin: 0; font-size: .95rem; }
+  .marked-text {
+    padding: .65rem; min-block-size: 3rem; background: var(--cream);
+    white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext;
+    line-height: 1.95; font-size: 1.13rem;
+  }
+  .marked-text :global([data-mark='known']), .swatch[data-mark='known'] {
+    background: #d7e8d8; text-decoration: underline solid #456a54; text-underline-offset: .15em;
+  }
+  .marked-text :global([data-mark='caution']), .swatch[data-mark='caution'] {
+    background: #f3ddb5; text-decoration: underline dashed #885718; text-underline-offset: .15em;
+  }
+  .marked-text :global([data-mark='outside']), .swatch[data-mark='outside'] {
+    background: #f0dad3; text-decoration: underline dotted var(--clay); text-underline-offset: .15em;
+  }
+  .desk-legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-size: .82rem; }
+  .desk-legend bdi { font-weight: 750; }
+  .swatch { display: inline-block; inline-size: .85em; block-size: .85em; border: 1px solid var(--muted); margin-inline-end: .25rem; }
+  .swatch[data-mark='caution'] { border-style: dashed; }
+  .swatch[data-mark='outside'] { border-style: dotted; }
+  .desk-findings { border-inline-start: 2px solid var(--gold); padding-inline-start: .6rem; font-size: .9rem; }
+  .desk-findings ul, .desk-sources ul { padding-inline-start: 1.25em; }
+  .desk-sources { display: grid; gap: .45rem; margin-block-start: 1.25rem; }
+  .desk-sources li + li { margin-block-start: .35rem; }
+  .desk-sources li > a { display: inline-block; min-block-size: 24px; padding-block: .2rem; }
+  @media (max-width: 56rem) {
+    .desk-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 38rem) {
+    .desk-controls:not([hidden]), .desk-entry:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media print {
+    .desk-grid { display: block; }
+    .desk-sheet, .desk-attestation { background: none; }
+    .desk-sheet[hidden], .desk-attestation[hidden] { display: block; }
+    .desk-entry[hidden] { display: grid; }
+    .desk-entry, .practice-strip, .desk-attestation { break-inside: avoid; }
+    .signs bdi, .practice-strip { background: none; }
+  }
+</style>

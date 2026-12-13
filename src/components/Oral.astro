@@ -1,0 +1,171 @@
+---
+import { tr } from '../data/schema';
+import { stories, url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const [, printStory, voiceStory] = stories;
+const t = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+---
+
+<section class="oral" aria-labelledby="oral-title">
+  <header class="oral-intro">
+    <p class="kicker">{t('The listening room', 'Odeya guhdariyê', 'ژووری گوێگرتن')}</p>
+    <h2 id="oral-title">{t('Between the page and the voice', 'Di navbera rûpel û deng de', 'لە نێوان لاپەڕە و دەنگدا')}</h2>
+    <p class="lede">{t('Writing can carry words beyond the room where they were spoken. A voice can bring words on a page back into a room. What changes on the way?', 'Nivîs dikare peyvan ji odeya ku lê hatine gotin derbasî cihên din bike. Deng dikare peyvên li ser rûpelê dîsa bîne nav odeyekê. Di vê navberê de çi diguhere?', 'نووسین دەتوانێت وشەکان بباتە دەرەوەی ئەو ژوورەی لێی گوتراون. دەنگ دەتوانێت وشەکانی سەر لاپەڕە بگەڕێنێتەوە ناو ژوورێک. لەم نێوانەدا چی دەگۆڕێت؟')}</p>
+  </header>
+
+  <div class="oral-essay">
+    <div class="essay-text">
+      <p>{t('Newspapers and translation opened up new uses for written Kurdish prose. A novel could also make a local way of speaking visible: the speech of Germiyan shapes the language of', 'Rojname û werger rê li ber bikaranînên nû yên pexşana kurdî vekirin. Roman jî dikaribû axaftina herêmekê bide naskirin: axaftina Germiyanê bandorê li zimanê vê romanê kiriye:', 'ڕۆژنامە و وەرگێڕان ڕێگایان بۆ بەکارهێنانی نوێی پەخشانە نووسراوەکانی کوردی کردەوە. ڕۆمانیش دەیتوانی شێوازی قسەکردنی ناوچەیەک بناسێنێت؛ قسەکردنی گەرمیان کاریگەریی لەسەر زمانی ئەم ڕۆمانە هەیە:')}
+        <cite><bdi lang="ckb-Latn" dir="ltr">Gemall</bdi></cite> (<bdi dir="ltr">Xusrew Caf</bdi>). <a class="evidence" href={url(lang, '/library/25/')}><bdi dir="ltr">Khezri</bdi> · {t('ch. 25, pp. 640–642', 'beşa 25, rr. 640–642', 'بەشی ٢٥، ل. ٦٤٠ تا ٦٤٢')}</a></p>
+      <p>{t('A text need not stop being oral when it is written down. In Literary Gorani, manuscripts preserve', 'Dema metnek tê nivîsandin, dikare dîsa di kevneşopiya devkî de bimîne. Di goraniya edebî de, destnivîs metnên vê kevneşopiyê diparêzin:', 'دەقێک دوای نووسینەوەشی دەتوانێت بەشێک بێت لە نەریتی زارەکی. لە گۆرانیی ئەدەبیدا، دەستنووسەکان دەقەکانی ئەم نەریتە دەپارێزن:')}
+        <cite><bdi dir="ltr">Shanama</bdi></cite>. {t('Those texts are also learned by heart and performed aloud. A manuscript can preserve the words without telling a reader how to deliver them or on what occasion.', 'Ew metn ji ber jî tên kirin û bi deng tên gotin. Destnivîs dikare peyvan biparêze bêyî ku nîşan bide ew çawa û di kîjan rewşê de tên gotin.', 'ئەو دەقانە لەبەر دەکرێن و بە دەنگیش دەگوترێن. دەستنووس دەتوانێت وشەکان بپارێزێت، بەبێ ئەوەی نیشان بدات چۆن و لە چ بۆنەیەکدا دەگوترێن.')} <a class="evidence" href={url(lang, '/library/26/')}><bdi dir="ltr">Robins</bdi> · {t('ch. 26, pp. 650–651', 'beşa 26, rr. 650–651', 'بەشی ٢٦، ل. ٦٥٠ تا ٦٥١')}</a></p>
+    </div>
+    <aside class="room-note field-sheet" aria-labelledby="room-note-title">
+      <p class="kicker">{t('Words and voices', 'Peyv û deng', 'وشە و دەنگ')}</p>
+      <h3 id="room-note-title">{t('Reading without a recording', 'Xwendin bêyî tomara dengî', 'خوێندنەوە بەبێ تۆماری دەنگی')}</h3>
+      <p>{t('No performance recording is cleared for this exhibit. The reading desk below uses written accounts; no knowledge of Kurdish is needed to follow them.', 'Ji bo vê pêşangehê destûra weşandina tomara tu îcrayekê nehatiye dayîn. Maseya xwendinê ya li jêr li ser vegotinên nivîskî ava bûye; ji bo têgihiştina wan ne hewce ye ku tu kurdî bizanî.', 'مۆڵەت نییە هیچ تۆمارێکی ئەدا لەم پێشانگایەدا بڵاو بکرێتەوە. مێزی خوێندنەوەی خوارەوە پشت بە باسە نووسراوەکان دەبەستێت؛ بۆ تێگەیشتن لێیان پێویست ناکات کوردی بزانیت.')}</p>
+      <p>{t('For pronunciation, the listening collection has recordings of individual words from', 'Ji bo bilêvkirinê, di berhevoka guhdariyê de tomarên peyvên yek bi yek hene. Tomar ji vê projeyê ne:', 'بۆ بیستنی شێوازی دەربڕین، لە کۆمەڵەی دەنگەکاندا تۆماری وشە بە وشە هەیە لەم پڕۆژەیەوە:')}
+        <bdi lang="fr" dir="ltr">Lingua Libre</bdi>. {t('These are not performances or recordings of', 'Ev ne îcra ne û ne jî tomarên', 'ئەم کلیپانە ئەدا نین و تۆماری')} <bdi lang="kmr" dir="ltr">qewl</bdi>{t('.', ' in.', ' نین.')}</p>
+      <a class="text-link" href={url(lang, '/listen/')}>{t('Hear individual words', 'Li peyvên yek bi yek guhdarî bike', 'گوێ لە وشەکان دانە دانە بگرە')}</a>
+    </aside>
+  </div>
+
+  <div class="reading-desk">
+    <header class="desk-note">
+      <p class="kicker">{t('Three ways to listen', 'Sê awayên guhdariyê', 'سێ ڕێگای گوێگرتن')}</p>
+      <h3>{t('Listen for more than words', 'Ne tenê li peyvan guhdarî bike', 'گوێ تەنها لە وشەکان مەگرە')}</h3>
+      <p>{t('Open a section to see how performers and listeners name a form, make it their own, or pass it on.', 'Beşekê veke û binêre kesên ku berhemê bi deng dibêjin û yên ku lê guhdarî dikin, çawa nav lê dikin, çawa wê dikin ya xwe an çawa wê digihînin kesên din.', 'بەشێک بکەرەوە و ببینە ئەداکار و گوێگر چۆن ناو لە شێوازێک دەنێن، چۆن دەیکەنە هی خۆیان، یان چۆن دەیگوازنەوە بۆ کەسانی تر.')}</p>
+    </header>
+    <div class="lenses">
+      <details name="oral-lens" id="name" open>
+        <summary><span class="lens-number" aria-hidden="true">{t('01', '01', '٠١')}</span><span class="lens-title">{t('What is it called?', 'Navê wê çi ye?', 'ناوی چییە؟')}</span><span class="lens-mark" aria-hidden="true"></span></summary>
+        <div class="lens-text">
+          <p>{t('One word can name very different things. Start with the Kurmanji word', 'Peyvek dikare navê tiştên pir cuda be. Ji vê peyva kurmancî dest pê bike:', 'یەک وشە دەتوانێت ناوی شتی زۆر جیاواز بێت. لەم وشەیەی کورمانجییەوە دەست پێ بکە:')} <bdi lang="kmr" dir="ltr"><strong>qewl</strong></bdi>.</p>
+          <dl class="word-notes">
+            <div>
+              <dt>{t('Word origin', 'Koka peyvê', 'ڕەچەڵەکی وشە')}</dt>
+              <dd>{t('According to the Kurmanji entry in', 'Li gorî madeya kurmancî ya', 'بەپێی ماددەی کورمانجیی')}
+                <a class="evidence" href="https://ku.wiktionary.org/wiki/qewl#Et%C3%AEmoloj%C3%AE"><bdi lang="kmr" dir="ltr">Wîkîferheng</bdi></a>{t(', the word comes from Arabic', 'ê, peyv ji erebî hatiye:', '، وشەکە لە عەرەبی وەرگیراوە:')}
+                <bdi dir="ltr"><bdi lang="ar-Latn" dir="ltr">qawl</bdi> <bdi lang="ar" dir="rtl">قَوْل</bdi></bdi>{t(', “saying” or “utterance.”', ' bi wateya «gotin» an «tiştekî gotî».', ' بە مانای «گوتە» یان «وتە».')}</dd>
+            </div>
+            <div>
+              <dt>{t('In everyday speech', 'Di axaftina rojane de', 'لە قسەی ڕۆژانەدا')}</dt>
+              <dd><bdi lang="kmr" dir="ltr">qewl</bdi> {t('can mean a pledge;', 'dikare bi wateya «soz» be;', 'دەتوانێت بە مانای «بەڵێن» بێت؛')} <bdi lang="kmr" dir="ltr">qewl dan</bdi> {t('means “to give one’s word.”', 'ango «soz dan».', 'واتە «بەڵێن دان».')}
+                <a class="evidence" href="https://ku.wiktionary.org/wiki/qewl#Navd%C3%AAr"><bdi lang="kmr" dir="ltr">Wîkîferheng</bdi> · {t('sense 1', 'wateya 1', 'مانای ١')}</a></dd>
+            </div>
+            <div>
+              <dt>{t('Two uses in oral traditions', 'Du bikaranîn di kevneşopiyên devkî de', 'دوو بەکارهێنان لە نەریتە زارەکییەکاندا')}</dt>
+              <dd><bdi dir="ltr">Robins</bdi> {t('records the term for a devotional hymn in Êzidi tradition and for a tale about princes in some Muslim settings in Botan or Hekari. Neither use can be assumed for every speaker there.', 'du bikaranînan qeyd dike: di kevneşopiya Êzidiyan de straneke olî ye; li Botan an li Hekariyê, di hin derdorên misilmanan de, çîrokeke li ser mîran e. Em nikarin bibêjin ku hemû axêverên wan civak û herêman peyvê wisa bi kar tînin.', 'دوو بەکارهێنان تۆمار دەکات: لە نەریتی ئێزیدیدا سرودێکی ئایینییە؛ لە هەندێک ژینگەی موسڵماناندا لە بۆتان یان هەکاری، چیرۆکێکە دەربارەی میرەکان. ناتوانین گریمانەی ئەوە بکەین کە هەموو ئاخێوەرانی ئەو کۆمەڵ و ناوچانە وشەکە بەم مانایانە بەکار دەهێنن.')}
+                <a class="evidence" href={url(lang, '/library/26/')}><bdi dir="ltr">Robins</bdi> · {t('ch. 26, p. 649', 'beşa 26, r. 649', 'بەشی ٢٦، ل. ٦٤٩')}</a></dd>
+            </div>
+          </dl>
+          <p>{t('The reverse also happens: a form can go by several names. Depending on the locality, the melodized Kurmanji form may be called', 'Berevajî vê yekê jî çêdibe: dibe ku çend navên cureyekê hebin. Li gorî cihê, ji vê cureya kurmancî ya bi melodî re', 'پێچەوانەکەشی ڕوو دەدات: شێوازێک دەتوانێت چەند ناوێکی هەبێت. بەپێی شوێن، بەم شێوازە ئاوازدارەی کورمانجی دەگوترێت')} <i><bdi lang="kmr" dir="ltr">kilam</bdi></i>{t(',', ',', '،')} <i><bdi lang="kmr" dir="ltr">lawik</bdi></i> {t('or even', 'an jî', 'یان تەنانەت')} <i><bdi lang="kmr" dir="ltr">stran</bdi></i>{t('. The last name can also mean a shorter song.', ' dibêjin. Ev navê dawî ji bo straneke kurtir jî tê bikaranîn.', '؛ ناوی کۆتایی بۆ گۆرانییەکی کورتریش بەکار دێت.')}
+            {t('In contrast, the southeastern form', 'Lê cureyeke li başûrê rojhilatê heye bi navê', 'بە پێچەوانەوە، ئەو شێوازەی لە باشووری ڕۆژهەڵات پێی دەگوترێت')} <i><bdi dir="ltr">hore</bdi></i> {t('follows a regular metre even in improvisation.', 'ku tewra dema îcraker ji xwe ve dibêje, pîvana wê birêkûpêk dimîne.', 'تەنانەت کاتێک ئەداکار لە خۆوە دەڵێت، کێشەکەی ڕێکوپێک دەمێنێتەوە.')}
+            <a class="evidence" href={url(lang, '/library/26/')}><bdi dir="ltr">Robins</bdi> · {t('ch. 26, pp. 649–651', 'beşa 26, rr. 649–651', 'بەشی ٢٦، ل. ٦٤٩ تا ٦٥١')}</a></p>
+          <p class="prompt"><strong>{t('Notice who names it.', 'Bala xwe bide ka kî nav lê kiriye.', 'سەرنج بدە کێ ناوی لێ ناوە.')}</strong> {t('Is the label the performer’s, the listeners’, or the collector’s? The same heading in another collection may not point to the same practice.', 'Ev nav yê kesê ku berhemê dibêje ye, yê guhdaran e, an yê berhevkar e? Di berhevokeke din de dibe ku heman nav ji bo tiştekî din bê bikaranîn.', 'ناوەکە هی ئەداکارە، هی گوێگرانە، یان هی کۆکەرەوەیە؟ لە کۆمەڵەیەکی تردا، هەمان سەردێڕ لەوانەیە بۆ کردارێکی جیاواز بەکار بهێنرێت.')}</p>
+          <a class="text-link" href={url(lang, '/encyclopedia/qewl/')}>{t('Read the encyclopedia entry:', 'Madeya ansîklopediyê bixwîne:', 'ماددەی ئینسایکڵۆپیدیا بخوێنەوە:')} <bdi lang="kmr" dir="ltr">qewl</bdi></a>
+        </div>
+      </details>
+      <details name="oral-lens" id="occasion">
+        <summary><span class="lens-number" aria-hidden="true">{t('02', '02', '٠٢')}</span><span class="lens-title">{t('What does the occasion ask of the voice?', 'Rewş ji deng çi dixwaze?', 'بۆنەکە چی لە دەنگ دەخوازێت؟')}</span><span class="lens-mark" aria-hidden="true"></span></summary>
+        <div class="lens-text">
+          <p><bdi lang="fr" dir="ltr">Amy de la Bretèque</bdi> {t('describes dance songs in which a steady beat keeps dancers together. In the speech shaped by melody that she documents, a voice may stretch some syllables and hurry through others. A listener might respond with a sigh or a shift in posture. A lullaby, or', 'stranên govendê vedibêje ku rîtma wan a birêkûpêk gavên govendgeran dixe hev. Di axaftina bi melodî ya ku ew qeyd dike de, deng dikare hin kîteyan dirêj bike û hinên din zû bibêje. Guhdar dikare bi axînekê an bi guhertina awayê rûniştina xwe bersivê bide. Ji bo xewandina zarokekî', 'باسی گۆرانیی هەڵپەڕکێ دەکات کە ڕیتمە جێگیرەکەیان هەنگاوەکانی هەڵپەڕکێکاران هاوکات دەکات. لەو قسە ئاوازدارانەی تۆماری کردوون، دەنگ هەندێک بڕگە درێژ دەکاتەوە و هەندێکی تر بە خێرایی دەڵێت. گوێگر لەوانەیە بە ئاخێک یان بە گۆڕینی شێوازی دانیشتنی وەڵام بداتەوە. بۆ خەواندنی منداڵ، لایەلایە یان')} <i><bdi lang="kmr" dir="ltr">lorî</bdi></i>{t(', serves a different purpose: helping a child fall asleep.', ' tê gotin; armanca wê cuda ye.', ' دەگوترێت؛ لەم بۆنەیەدا ئامانجەکە جیاوازە.')}</p>
+          <p class="prompt"><strong>{t('Notice pace and response.', 'Bala xwe bide lez û bersivê.', 'سەرنج بدە خێرایی و کاردانەوە.')}</strong> {t('In a written account, look for a description of who was there and how they responded. A line of printed words alone cannot tell you where the voice slowed or who moved with it.', 'Di vegotineke nivîskî de bigere ka kî li wir bû û çawa bersiv da. Rêzeke çapkirî bi tenê nîşan nade deng li ku hêdî bû an kî li gel dengê xwe hejand.', 'لە باسێکی نووسراودا بگەڕێ بزانە کێ ئامادە بووە و چۆن کاردانەوەی نیشان داوە. یەک دێڕی چاپکراو بە تەنها نایسەلمێنێت کە دەنگ لە کوێ هێواش بووەوە یان کێ لەگەڵیدا جووڵاوە.')}</p>
+          <a class="evidence" href={url(lang, '/library/27/')}><bdi lang="fr" dir="ltr">Amy de la Bretèque</bdi> · {t('ch. 27, pp. 663–665', 'beşa 27, rr. 663–665', 'بەشی ٢٧، ل. ٦٦٣ تا ٦٦٥')}</a>
+        </div>
+      </details>
+      <details name="oral-lens" id="learning">
+        <summary><span class="lens-number" aria-hidden="true">{t('03', '03', '٠٣')}</span><span class="lens-title">{t('Who can learn it, and from whom?', 'Kî dikare wê hîn bibe, û ji kê?', 'کێ دەتوانێت فێری بێت و لە کێوە؟')}</span><span class="lens-mark" aria-hidden="true"></span></summary>
+        <div class="lens-text">
+          <p>{t('Keeping a record and keeping a tradition going are different tasks.', 'Tomarkirin û zindîhiştina kevneşopiyekê ne heman kar in.', 'تۆمارکردن و زیندوو ڕاگرتنی نەریت دوو کاری جیاوازن.')} <bdi dir="ltr">Robins</bdi>
+            {t('describes forms that take practice both to perform and to listen to. Even the act of writing something down can change its delivery: in one account, the pace of note-taking slowed the telling enough for the performer to lose the thread.', 'behsa cureyên ku hem gotin hem jî guhdarîkirina wan pratîkê dixwaze dike. Tewra nivîsandin dikare awayê gotinê biguherîne: di nimûneyekê de, ji ber ku nivîsandin dirêj dikir, vegotin ew qas hêdî bû ku vegêr ji bîr kir ka li ku mabû.', 'باسی شێوازگەلێک دەکات کە هەم ئەداکردن و هەم گوێگرتن لێیان ڕاهێنانی دەوێت. تەنانەت نووسینەوە دەتوانێت شێوازی گوتن بگۆڕێت: لە یەک باسدا، دەق نووسینەوە گێڕانەوەکەی هێندە هێواش کردەوە کە لە بیری گێڕەر چووەوە کە لە کوێی چیرۆکەکەدا بوو.')}</p>
+          <p>{t('Learning to read brings another set of conditions. Teachers of heritage Kurdish describe materials that do not adequately serve learners familiar with different varieties or scripts. Those accounts describe classrooms, not every family’s experience.', 'Hînbûna xwendinê mercên din derdixe pêş. Mamosteyên ku kurdî wek zimanê mîratê hîn dikin, dibêjin materyal ji bo fêrxwazên ku bi zarava an alfabeyên cuda nas in têrê nakin. Ev vegotin li ser polan in, ne li ser serpêhatiya her malbatekê.', 'فێربوونی خوێندنەوە مەرجی تری هەیە. مامۆستایانی کوردی وەک زمانی میرات باس لە کەرەستەگەلێک دەکەن کە بە تەواوی بە کەڵکی فێرخوازانی ئاشنا بە شێوەزار یان ئەلفوبێی جیاواز نایەن. ئەم باسانە لەسەر پۆلەکانن، نەک لەسەر ئەزموونی هەر خێزانێک.')}
+            <bdi dir="ltr">Brizić</bdi> {t('and colleagues show how a child might speak Kurdish at home and learn to read and write in another language at school.', 'û hevkarên xwe nîşan didin ku zarokek dikare li malê bi kurdî biaxive û li dibistanê bi zimanekî din xwendin û nivîsandinê hîn bibe.', 'و هاوکارانی نیشان دەدەن کە چۆن منداڵێک لە ماڵەوە بە کوردی قسە دەکات و لە قوتابخانەدا بە زمانێکی تر فێری خوێندنەوە و نووسین دەبێت.')}</p>
+          <p class="prompt"><strong>{t('Notice how it’s learned.', 'Bala xwe bide awayê hînbûnê.', 'سەرنج بدە چۆن فێری دەبن.')}</strong> {t('Who showed the speaker how to tell it? Who knew when to listen or respond? Someone may know a family telling by heart without being able to read it in a printed collection.', 'Kê nîşanî vegêran da ku wê çawa bibêje? Kê dizanibû kengî guhdarî bike an bersivê bide? Dibe ku kesek vegotineke malbata xwe ji ber bizane, lê nikare wê di berhevokeke çapkirî de bixwîne.', 'کێ فێری گێڕەر کردووە چۆن بیگێڕێتەوە؟ کێ دەیزانی کەی گوێ بگرێت یان وەڵام بداتەوە؟ لەوانەیە کەسێک گێڕانەوەیەکی خێزانی لەبەر بێت، بەڵام نەتوانێت لە کۆمەڵەیەکی چاپکراودا بیخوێنێتەوە.')}</p>
+          <ul class="lens-sources field-source">
+            <li><a class="evidence" href={url(lang, '/library/26/')}><bdi dir="ltr">Robins</bdi> · {t('ch. 26, pp. 651–652', 'beşa 26, rr. 651–652', 'بەشی ٢٦، ل. ٦٥١ تا ٦٥٢')}</a></li>
+            <li><a class="evidence" href={url(lang, '/library/23/')}><bdi dir="ltr">Sharifi</bdi> {t('and colleagues · ch. 23, pp. 610–613', 'û hevkar · beşa 23, rr. 610–613', 'و هاوکارانی · بەشی ٢٣، ل. ٦١٠ تا ٦١٣')}</a></li>
+            <li><a class="evidence" href={url(lang, '/library/24/')}><bdi dir="ltr">Brizić</bdi> {t('and colleagues · ch. 24, pp. 616, 625', 'û hevkar · beşa 24, rr. 616, 625', 'و هاوکارانی · بەشی ٢٤، ل. ٦١٦ و ٦٢٥')}</a></li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="oral-coda">
+    <p>{t('A surviving account shows that something was documented, not that it can be circulated. Before sharing a recording, find out what the performers agreed could be heard and by whom.', 'Vegotineke ku maye nîşan dide ku tiştek hatiye tomarkirin, ne ku weşandina wê destûr e. Berî parvekirina tomarekê, bizane kesên ku di tomarê de diaxivin an distirên razî bûne ku çi bê bihîstin û kî wê bibihîze.', 'مانەوەی باسێک نیشان دەدات شتێک تۆمار کراوە، نەک ئەوەی دەکرێت بڵاو بکرێتەوە. پێش بڵاوکردنەوەی تۆمارێک، بزانە ئەداکاران ڕازی بوون چی ببیسترێت و کێ بیبیستێت.')}</p>
+    <div class="oral-links">
+      <a class="text-link" href={url(lang, '/stories/voice/')}>{voiceStory.title[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="text-link" href={url(lang, '/stories/print/')}>{printStory.title[lang]} <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oral { padding-block-start: clamp(2.5rem, 6vw, 5rem); overflow-wrap: anywhere; }
+  .oral-intro h2 { margin-block: .4rem .8rem; }
+  .oral-essay { display: grid; align-items: start; gap: 1.35rem clamp(2rem, 6vw, 6rem); margin-block: clamp(1.5rem, 4vw, 3rem); }
+  .essay-text { max-inline-size: 65ch; }
+  .essay-text p + p { margin-block-start: .85rem; }
+  .evidence { color: var(--green); font-size: .875rem; font-weight: 650; }
+  .evidence:hover { color: var(--clay); }
+  .room-note h3 { margin-block: .35rem .55rem; }
+  .room-note p:not(.kicker) { color: var(--muted); max-inline-size: 44ch; }
+  .room-note .text-link { margin-block-start: .5rem; }
+  .reading-desk { display: grid; background: var(--cream); border-block: 1px solid var(--rule); }
+  .desk-note { background: var(--deep); color: var(--paper); padding: clamp(1rem, 3.2vw, 2.5rem); }
+  .desk-note .kicker { color: #ebc88e; }
+  .desk-note h3 { margin-block: .65rem .75rem; font-size: clamp(1.9rem, 3.5vw, 3.25rem); }
+  .desk-note p:last-child { max-inline-size: 32ch; }
+  .lenses { padding-inline: clamp(.85rem, 3.2vw, 2.5rem); }
+  .lenses details + details { border-block-start: 1px solid var(--rule); }
+  .lenses summary {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: clamp(.6rem, 2vw, 1.4rem);
+    min-block-size: 44px; padding-block: 1rem; list-style: none;
+  }
+  .lenses summary::-webkit-details-marker { display: none; }
+  .lenses summary:focus-visible { outline-offset: 2px; }
+  .lenses summary:hover .lens-title { color: var(--clay); }
+  .lens-number { color: var(--clay); font: 750 .8rem/1.5 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: .1em; }
+  .lens-title { color: var(--green); font: 550 clamp(1.32rem, 2.25vw, 1.85rem)/1.13 var(--serif); }
+  .lens-title:lang(ckb) { line-height: 1.5; }
+  .lens-mark { position: relative; align-self: center; inline-size: .8rem; block-size: .8rem; color: var(--green); }
+  .lens-mark::before, .lens-mark::after { content: ''; position: absolute; inset: 0; margin: auto; }
+  .lens-mark::before { block-size: 0; border-block-start: 2px solid currentColor; }
+  .lens-mark::after { inline-size: 0; border-inline-start: 2px solid currentColor; }
+  details[open] .lens-mark::after { display: none; }
+  .lens-text { max-inline-size: 64ch; padding-block-end: 1.1rem; }
+  .lens-text p + p { margin-block-start: .75rem; }
+  .oral p:lang(ckb):not(.kicker), .word-notes dd:lang(ckb) { font-size: max(1.08rem, 1em); line-height: 1.9; }
+  .word-notes { margin-block: .8rem 1rem; border-block-start: 1px solid var(--rule); }
+  .word-notes > div { padding-block: .6rem; border-block-end: 1px solid var(--rule); }
+  .word-notes dt { color: var(--green); font-weight: 750; }
+  .prompt { margin-block: .75rem .55rem; padding-inline-start: .75rem; border-inline-start: 2px solid var(--gold); }
+  .lens-sources { margin-block-start: .5rem; padding: 0; list-style: none; }
+  .oral-coda { display: grid; gap: .75rem; margin-block-start: clamp(1rem, 3vw, 2rem); }
+  .oral-coda > p { max-inline-size: 66ch; color: var(--muted); font-size: .92rem; }
+  .oral-links { display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; }
+  .oral .text-link { display: inline-block; align-content: center; min-block-size: 44px; }
+  .oral-links .arrow { display: inline-block; margin-inline-start: .3em; }
+  @media (min-width: 52rem) {
+    .oral-essay { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+    .reading-desk { grid-template-columns: minmax(0, 1fr) minmax(0, 2.3fr); }
+    .lenses { padding-block: .3rem; }
+    .lens-text { margin-inline-start: clamp(2.15rem, 3.2vw, 2.85rem); }
+  }
+  @media print {
+    .oral { padding-block-start: 1.25rem; }
+    .oral-essay, .reading-desk { display: block; }
+    .reading-desk, .desk-note { background: transparent; color: var(--ink); }
+    .desk-note { padding-inline: 0; }
+    .desk-note .kicker { color: var(--clay); }
+    .lenses { padding-inline: 0; }
+    .lenses details::details-content { content-visibility: visible; }
+    .lenses summary { break-after: avoid; }
+    .lens-text { margin-inline-start: 0; }
+    .word-notes > div { break-inside: avoid; }
+    .lenses .lens-mark { display: none; }
+  }
+</style>

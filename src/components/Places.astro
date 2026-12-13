@@ -1,0 +1,219 @@
+---
+import Atlas from './Atlas.astro';
+import { tr } from '../data/schema';
+import { url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const number = new Intl.NumberFormat(lang, { minimumIntegerDigits: 2, useGrouping: false });
+const views = [
+  { id: 'range', label: t('Described range', 'Herêma ku tê behskirin', 'ناوچە لە وەسفدا') },
+  { id: 'sites', label: t('Sampled sites', 'Cihên nimûneyan', 'شوێنەکانی نموونەکان') },
+  { id: 'feature', label: t('One feature', 'Taybetiyek', 'یەک تایبەتمەندی') },
+] as const;
+const plate = (n: number) => t(`Plate ${number.format(n)}`, `Tabloya ${number.format(n)}`, `تابلۆی ${number.format(n)}`);
+const question = (n: number) => t(`Question ${number.format(n)}`, `Pirsa ${number.format(n)}`, `پرسیاری ${number.format(n)}`);
+const pages = (ch: number, pp: string) =>
+  t(`ch. ${ch}, pp. ${pp}`, `beşa ${ch}, r. ${pp}`, `بەشی ${ch}، ل. ${pp}`);
+
+const range = [
+  { label: t('Across borders', 'Li her du aliyên sînoran', 'لە هەردوو لای سنوورەکان'), names: [t('Turkey', 'Tirkiye', 'تورکیا'), t('Syria', 'Sûriye', 'سووریا'), t('Iraq', 'Iraq', 'عێراق'), t('Iran', 'Îran', 'ئێران')] },
+  { label: t('Other contexts named', 'Cihên din ên ku navê wan derbas dibe', 'شوێنەکانی دیکە کە ناویان هاتووە'), names: [t('Armenia', 'Ermenistan', 'ئەرمەنستان'), t('Khorasan', 'Xorasan', 'خوراسان'), t('Western Europe', 'Ewropaya Rojava', 'ئەورووپای ڕۆژئاوا')] },
+];
+const samples = [
+  { label: t('Northern Kurdish', 'Kurdiya bakur', 'کوردیی باکوور'), names: [t('Bismil district (Diyarbakır)', 'Navçeya Bismilê (Amed)', 'ناوچەی بسمل (ئامەد)'), t('Duhok', 'Dihok', 'دهۆک')] },
+  { label: t('Central Kurdish', 'Kurdiya navîn', 'کوردیی ناوەندی'), names: [t('Erbil', 'Hewlêr', 'هەولێر'), t('Sanandaj', 'Sine', 'سنە')] },
+];
+const agent = t('Agent', 'Biker', 'بکەر');
+const object = t('Object', 'Berkar', 'بەرکار');
+const orders = [
+  {
+    label: t('Mukri', 'Mukrî', 'موکری'),
+    order: t('Agent marker usually first; object marker first with a third-person singular agent.', 'Bi gelemperî nîşana biker pêşî tê; dema ku biker kesê sêyem ê yekjimar e, nîşana berkar pêşî tê.', 'بە گشتی نیشانەی بکەر پێشتر دێت؛ کاتێک بکەر کەسی سێیەمی تاکە، نیشانەی بەرکار پێشتر دێت.'),
+  },
+  {
+    label: t('Erbil and Sulaymaniyah varieties', 'Awayên axaftinê yên Hewlêr û Silêmaniyê', 'شێوەکانی هەولێر و سلێمانی'),
+    order: t('The order can vary with a third-person plural agent', 'Heke biker kesê sêyem ê pirjimar be, rêz dikare biguhere', 'ئەگەر بکەر کەسی سێیەمی کۆ بێت، ڕیزەکە دەتوانێت بگۆڕێت'),
+  },
+  { label: t('Jafi and some other varieties', 'Cafî û hin awayên din', 'جافی و هەندێک شێوەی دیکە'), order: [object, agent] },
+];
+---
+
+<section class="atlas" aria-labelledby="atlas-title">
+  <header class="atlas-intro">
+    <p class="kicker">{t('The living atlas', 'Atlasa zindî', 'ئەتڵەسی زیندوو')}</p>
+    <h2 id="atlas-title">{t('What does a mark on a map mean?', 'Nîşanek li ser nexşeyê çi dibêje?', 'نیشانەیەک لەسەر نەخشە چی دەڵێت؟')}</h2>
+    <p class="lede">{t('A description can name a broad range. A dot can locate a sample. A mark for a grammatical pattern tells us something narrower still. These three plates show what each kind of evidence can tell us.', 'Di wesfekê de mirov dikare navê herêmeke berfireh bîne. Xalek cihê nimûneyekê nîşan dide. Nîşana qalibekî rêzimanî agahiyeke hê taybettir dide. Ev sê tablo nîşan didin ku ji her cure belgeyê em çi fêr dibin.', 'وەسفێک دەتوانێت ناوی ناوچەیەکی فراوان بهێنێت. خاڵێک دەتوانێت شوێنی نموونەیەک دیاری بکات. نیشانەی نەخشێکی ڕێزمانی زانیارییەکی دیاریکراوتر دەدات. ئەم سێ تابلۆیە پیشان دەدەن لە هەر جۆرە بەڵگەیەک چی فێر دەبین.')}</p>
+  </header>
+
+  <div class="atlas-reader">
+    <fieldset class="atlas-switch">
+      <legend>{t('Choose a plate', 'Tabloyekê hilbijêre', 'تابلۆیەک هەڵبژێرە')}</legend>
+      {views.map((view, index) => (
+        <label>
+          <input type="radio" name="atlas-plate" value={view.id} checked={index === 0} />
+          <span>{view.label}</span>
+        </label>
+      ))}
+    </fieldset>
+
+    <div class="atlas-panel range-panel">
+      <figure class="plate">
+        <div class="plate-heading"><span>{plate(1)}</span><span>{views[0].label}</span></div>
+        <div class="chart">
+          {range.map(({ label, names }) => (
+            <div>
+              <p class="chart-meta">{label}</p>
+              <ul class="chart-label range-track">{names.map(name => <li><bdi>{name}</bdi></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <figcaption><span class="mark range-mark" aria-hidden="true"></span><span>{t('The dashed line groups places named together. It is not a border or a migration route.', 'Xeta qutqut navên cihên ku bi hev re hatine anîn kom dike. Ew ne sînor e ne jî rêya koçê ye.', 'هێڵی پچڕپچڕ ئەو شوێنانە پێکەوە کۆ دەکاتەوە کە ناویان پێکەوە هاتووە. نە سنوورە و نە ڕێڕەوی کۆچە.')}</span></figcaption>
+      </figure>
+      <div class="reading">
+        <p class="kicker">{question(1)} · {t('Where is Kurdish spoken?', 'Li ku derê bi kurdî diaxivin?', 'لە کوێ بە کوردی دەئاخێون؟')}</p>
+        <h3>{t('A range named in words', 'Herêmek bi peyvan', 'ناوچەیەک بە وشە وەسف کراوە')}</h3>
+        <p>{t('The authors describe a contiguous region spanning parts of Turkey, Syria, Iraq and Iran. They also discuss older settlements in places such as Armenia and Khorasan and later diaspora communities in Western Europe.', 'Nivîskar herêmeke yekgirtî bi beşên Tirkiye, Sûriye, Iraq û Îranê re vedibêjin. Ew behsa niştecihên kevintir ên wek Ermenistan û Xorasanê û civakên diyasporayê yên nûtir li Ewropaya Rojava jî dikin.', 'نووسەران ناوچەیەکی یەکگرتوو وەسف دەکەن کە بەشێک لە تورکیا، سووریا، عێراق و ئێران دەگرێتەوە. باس لە نیشتەجێبوونی کۆنتر لە شوێنەکانی وەک ئەرمەنستان و خوراسان و لە کۆمەڵگەکانی دواتری تاراوگە لە ئەورووپای ڕۆژئاواش دەکەن.')}</p>
+        <p><strong>{t('Read the names, not an area.', 'Li navan binêre, ne li rûbera herêmê.', 'ناوەکان بخوێنەوە، نەک ڕووبەری ناوچەکە.')}</strong> {t('This description does not count speakers or tell us how a community speaks at home or names its speech.', 'Ev wesf ne hejmara axêveran dide, ne jî dibêje ku civakek li malê çawa diaxive an navê çi li axaftina xwe dike.', 'ئەم وەسفە نە ژمارەی ئاخێوەران دەدات و نە دەڵێت کۆمەڵگەیەک لە ماڵەوە چۆن دەئاخێوێت یان چی بە شێوەی ئاخاوتنی خۆی دەڵێت.')}</p>
+        <a class="evidence" href={url(lang, '/library/15/')}><bdi>Anonby &amp; Sheyholislami</bdi> · {pages(15, '402–404')}</a>
+      </div>
+    </div>
+
+    <div class="atlas-panel sites-panel">
+      <figure class="plate">
+        <div class="plate-heading"><span>{plate(2)}</span><span>{views[1].label}</span></div>
+        <div class="chart">
+          {samples.map(({ label, names }) => (
+            <div>
+              <p class="chart-meta">{label}</p>
+              <ul class="chart-label site-track">{names.map(name => <li><bdi>{name}</bdi></li>)}</ul>
+            </div>
+          ))}
+        </div>
+        <figcaption><span class="mark site-mark" aria-hidden="true"></span><span>{t('Each dot marks a named sample. The spacing does not show distance or how widely a variety is spoken.', 'Her xal nimûneyeke bi nav nîşan dide. Valahiya navbera xalan ne dûrbûnê nîşan dide ne jî ku awayekî axaftinê li çiqas cihan tê axaftin.', 'هەر خاڵێک نموونەیەکی ناولێهێنراو پیشان دەدات. بۆشایی نێوان خاڵەکان نە دووری پیشان دەدات و نە ئەوەی شێوەیەکی ئاخاوتن تا چەند بڵاوە.')}</span></figcaption>
+      </figure>
+      <div class="reading">
+        <p class="kicker">{question(2)} · {t('Where did these forms come from?', 'Ev form ji ku derê hatine?', 'ئەم شێوە وشانە لە کوێوە هاتوون؟')}</p>
+        <h3>{t('A dot with a source', 'Xalek bi çavkaniyekê', 'خاڵێک لەگەڵ سەرچاوەکەی')}</h3>
+        <p><bdi>Öpengin &amp; Haig</bdi> · <a class="evidence" href={url(lang, '/library/2/')}>{pages(2, '40–42')}</a><br/>{t('The first comparison pairs a speaker from the Bismil district of Diyarbakır with a Bahdini speaker from Duhok city.', 'Di berawirdkirina yekem de axêverek ji navçeya Bismilê ya Amedê û axêvereke Behdînî ji bajarê Dihokê hene.', 'لە بەراوردی یەکەمدا ئاخێوەرێک لە ناوچەی بسملی ئامەد لەگەڵ ئاخێوەرێکی بادینیی شاری دهۆک بەراورد دەکرێت.')}</p>
+        <p><bdi>Öpengin</bdi> · <a class="evidence" href={url(lang, '/library/3/')}>{pages(3, '75–79')}</a><br/>{t('The next chapter compares words from two Hewleri and two Erdelani speakers (Erbil and Sanandaj).', 'Beşa din peyvên du axêverên Hewlêrî û du axêverên Erdelanî (Hewlêr û Sine) berawird dike.', 'بەشی دواتر وشەکانی دوو ئاخێوەری هەولێری و دوو ئاخێوەری ئەردەڵانی (هەولێر و سنە) بەراورد دەکات.')}</p>
+        <p><strong>{t('Read the sample, not the city.', 'Li nimûneyê binêre, ne li tevahiya bajêr.', 'نموونەکە بخوێنەوە، نەک هەموو شارەکە.')}</strong> {t('A place without a dot may simply be missing from these lists.', 'Dibe ku cihekî bê xal tenê di van lîsteyan de tune be.', 'لەوانەیە شوێنێکی بێ خاڵ تەنها لەم لیستانەدا نەهاتبێت.')}</p>
+        <a class="text-link" href={url(lang, '/stories/water/')}>{t('Compare the Duhok and Erbil forms', 'Formên Dihok û Hewlêrê berawird bike', 'شێوە وشەکانی دهۆک و هەولێر بەراورد بکە')} <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="atlas-panel feature-panel">
+      <figure class="plate">
+        <div class="plate-heading"><span>{plate(3)}</span><span>{views[2].label}</span></div>
+        <div class="chart">
+          <p class="chart-meta">{t('Central Kurdish · after the past stem', 'Kurdiya navîn · piştî reha dema borî', 'کوردیی ناوەندی · دوای بنەی ڕابردوو')}</p>
+          <dl class="order-track">
+            {orders.map(({ label, order }) => (
+              <div><dt>{label}</dt><dd class="chart-label">
+                {typeof order === 'string' ? order : <><span>{order[0]}</span><span class="arrow" aria-hidden="true">→</span><span class="sr-only">{t('then', 'paşê', 'پاشان')}</span><span>{order[1]}</span></>}
+              </dd></div>
+            ))}
+          </dl>
+        </div>
+        <figcaption><span class="mark feature-mark arrow" aria-hidden="true">→</span><span>{t('The arrow indicates the order of person markers, not movement. The rows summarize patterns, not zones with fixed edges.', 'Tîr rêza nîşanên kesan dide, ne rêya tevgerê. Rêz qaliban kurt dikin, ne herêmên bi sînorên sabît.', 'تیرەکە ڕیزی نیشانەکانی کەس پیشان دەدات، نەک جووڵە. ڕیزەکان پوختەی نەخشە ڕێزمانییەکانن، نەک ناوچەی سنووردار.')}</span></figcaption>
+      </figure>
+      <div class="reading">
+        <p class="kicker">{question(3)} · {t('Where does this pattern occur?', 'Ev qalib li ku derê tê dîtin?', 'ئەم نەخشە ڕێزمانییە لە کوێ دەبینرێت؟')}</p>
+        <h3>{t('A pattern, not a boundary', 'Qalibek, ne sînorek', 'نەخشێکی ڕێزمانی، نەک سنوورێک')}</h3>
+        <p>{t('In the past transitive constructions compared in chapter 9, the agent marker usually comes first in Mukri. With a third-person singular agent, the object marker comes first. In Jafi and some other varieties, the object marker comes first. The Erbil and Sulaymaniyah examples show both orders when the agent is third-person plural. The plate omits differences in how the markers attach.', 'Di hevokên dema borî yên bi lêkerên gerguhêz ku di beşa 9an de hatine berawirdkirin de, li Mukrî bi gelemperî nîşana biker pêşî tê. Lê dema ku biker kesê sêyem ê yekjimar e, nîşana berkar pêşî tê. Di Cafî û hin awayên din ên axaftinê de nîşana berkar pêşî tê. Nimûneyên Hewlêr û Silêmaniyê dema ku biker kesê sêyem ê pirjimar e, her du rêzan nîşan didin. Tablo cudahiyên di girêdana nîşanan de nade nîşan.', 'لەو ڕستانەی ڕابردوودا کە کرداری تێپەڕیان هەیە و لە بەشی ٩ بەراورد کراون، لە موکریدا بە گشتی نیشانەی بکەر پێشتر دێت. کاتێک بکەر کەسی سێیەمی تاکە، نیشانەی بەرکار پێشتر دێت. لە جافی و هەندێک شێوەی دیکەدا نیشانەی بەرکار پێشتر دێت. نموونەکانی هەولێر و سلێمانی، کاتێک بکەر کەسی سێیەمی کۆیە، هەردوو ڕیزەکە پیشان دەدەن. تابلۆکە جیاوازییەکانی شێوازی لکاندنی نیشانەکان پیشان نادات.')}</p>
+        <p><strong>{t('Separate the pattern from its explanation.', 'Qalib ji şiroveya wî cuda bike.', 'نەخشە ڕێزمانییەکە لە لێکدانەوەکەی جیا بکەوە.')}</strong> {t('The chapter proposes earlier Gorani influence as an explanation. The observed orders do not establish that history on their own, and the diagram does not infer a marker order from any word list.', 'Beş bandora berê ya goranî wek şirove pêşniyar dike. Rêzên ku hatine dîtin bi serê xwe wê dîrokê îspat nakin û tablo jî rêza nîşanan ji lîsteyên peyvan dernaxe.', 'بەشەکە کاریگەریی پێشووی گۆرانی وەک لێکدانەوە پێشنیار دەکات. ئەو ڕیزانەی بینراون بە تەنها ئەو مێژووە ناسەلمێنن و تابلۆکە ڕیزی نیشانەکان لە هیچ لیستێکی وشەوە دەرناهێنێت.')}</p>
+        <a class="evidence" href={url(lang, '/library/9/')}><bdi>Mohammadirad</bdi> · {pages(9, '262–277')} · {t('Mukri exception: p. 263, ex. 8', 'Îstîsnaya Mukrî: r. 263, nimûne 8', 'ئیستیسنای موکری: ل. ٢٦٣، نموونەی ٨')}</a>
+      </div>
+    </div>
+  </div>
+
+  <p class="atlas-method field-source">{t('The three plates are editorial diagrams, not maps to scale or historical reconstructions. Chapter 15 distinguishes geographic maps from conceptual ones, such as family trees and diagrams of perceived similarity. These ask different questions about how varieties relate.', 'Ev sê tablo ji bo vê pêşangehê hatine amadekirin; ne nexşeyên bi pîvan in ne jî ji nû ve avakirina rewşên dîrokî ne. Beşa 15an nexşeyên erdnîgarî ji şemayên wek dara malbata zimanan û nîşandana wekheviyên ku axêver dibînin cuda dike. Her şema bi awayekî din têkiliya navbera awayên axaftinê dipirse.', 'ئەم سێ تابلۆیە بۆ ئەم پێشانگایە دروست کراون؛ نە نەخشەی بە پێوەرن و نە بازسازیی مێژوویین. بەشی ١٥ جیاوازیی نێوان نەخشەی جوگرافی و نەخشەی چەمکی، وەک داری بنەماڵەی زمانەکان یان وێنەی لێکچوون بە بۆچوونی ئاخێوەران، ڕوون دەکاتەوە. ئەمانە ڕێگای جیاوازن بۆ پرسیارکردن لە پەیوەندیی شێوەکانی ئاخاوتن بە یەکتر.')} <a href={url(lang, '/library/15/')}><bdi>Anonby &amp; Sheyholislami</bdi> · {pages(15, '404, 408–416, 451–458')}</a>.</p>
+
+  <Atlas {lang} />
+
+  <aside class="atlas-margin field-sheet" aria-labelledby="atlas-margin-title">
+    <h3 id="atlas-margin-title">{t('Beyond the main frame', 'Li derveyî çarçoveya nexşeyê', 'لە دەرەوەی چوارچێوەی نەخشەکە')}</h3>
+    <div>
+      <p>{t('In diaspora classrooms, the variety or alphabet in teaching materials may differ from what learners know at home. The teachers’ accounts describe particular classrooms and communities, not language use across an entire country.', 'Di dersên diyasporayê de dibe ku awayê axaftinê an alfabeya di materyalên dersê de ji ya ku xwendekar li malê dizanin cuda be. Vegotinên mamosteyan behsa pol û civakên taybet dikin, ne bikaranîna ziman li tevahiya welatekî.', 'لە پۆلەکانی تاراوگەدا لەوانەیە شێوەی ئاخاوتن یان ئەلفوبێی کەرەستەی وانەکان لەوە جیاواز بێت کە فێرخوازان لە ماڵەوە دەیزانن. گێڕانەوەکانی مامۆستایان باس لە پۆل و کۆمەڵگەی دیاریکراو دەکەن، نەک بەکارهێنانی زمان لە سەرتاسەری وڵاتێک.')} <a class="evidence" href={url(lang, '/library/23/')}><bdi>Sharifi</bdi> {t('and colleagues', 'û hevkar', 'و هاوکاران')} · {pages(23, '608–613')}</a>.</p>
+      <p>{t('Contact is not simply proximity. A word can reach Kurdish through an intermediary language. Putting communities next to each other on a map cannot establish how a word traveled.', 'Têkiliya zimanan tenê nêzîkbûna cihan nîne. Peyvek dikare bi navgîniya zimanekî din bigihîje kurdî. Nêzîkbûna civakan li ser nexşeyê nîşan nade ku peyvek bi kîjan rêyê hatiye.', 'پەیوەندیی زمانەکان تەنها نزیکیی شوێن نییە. وشەیەک دەکرێت لە ڕێی زمانێکی ناوبژیوانەوە بگاتە کوردی. پیشاندانی کۆمەڵگەکان لە تەنیشت یەکدی لەسەر نەخشە نایسەلمێنێت وشەیەک چ ڕێیەکی بڕیوە.')} <a class="evidence" href={url(lang, '/library/14/')}><bdi>Matras</bdi> · {pages(14, '385, 389–396')}</a>.</p>
+    </div>
+  </aside>
+</section>
+
+<style>
+  .atlas { padding-block-start: clamp(2.5rem, 6vw, 5rem); }
+  .atlas-intro h2 { margin-block: .4rem .8rem; }
+  .atlas-reader { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
+  .atlas-switch { display: none; }
+  @supports selector(:has(*)) {
+    .atlas-switch {
+      display: flex; flex-wrap: wrap; gap: .45rem; min-inline-size: 0;
+      margin: 0 0 1.15rem; padding: 0; border: 0;
+    }
+  }
+  .atlas-switch legend { margin-block-end: .6rem; padding: 0; font-size: .88rem; font-weight: 750; }
+  .atlas-switch label {
+    display: flex; align-items: center; gap: .55rem; min-block-size: 44px;
+    padding: .5rem .85rem; border: 1px solid var(--rule); cursor: pointer;
+    color: var(--green); font-size: .88rem; font-weight: 750; line-height: 1.4;
+  }
+  .atlas-switch input { flex: none; inline-size: 1rem; block-size: 1rem; margin: 0; accent-color: var(--green); }
+  .atlas-switch label:has(input:checked) { border-color: var(--green); background: var(--cream); }
+  .atlas-switch label:focus-within { outline: 2px solid var(--clay); outline-offset: 2px; }
+  .atlas-switch input:focus-visible { outline-offset: 2px; }
+  .atlas-panel { display: grid; gap: clamp(1.35rem, 4vw, 4rem); align-items: start; }
+  .atlas-panel + .atlas-panel { margin-block-start: 1.75rem; }
+  @media screen {
+    .atlas-reader:has(input[value='range']:checked) .atlas-panel:not(.range-panel),
+    .atlas-reader:has(input[value='sites']:checked) .atlas-panel:not(.sites-panel),
+    .atlas-reader:has(input[value='feature']:checked) .atlas-panel:not(.feature-panel) { display: none; }
+    .atlas-reader:has(input:checked) .atlas-panel { margin-block-start: 0; }
+  }
+  .plate { background: var(--deep); color: var(--paper); padding: clamp(.85rem, 2.4vw, 1.75rem); min-inline-size: 0; }
+  .plate-heading {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem;
+    border-block-end: 1px solid #79988b; padding-block-end: .75rem;
+    color: #ebc88e; font-size: .75rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .chart { display: grid; gap: 1.15rem; margin-block: clamp(.85rem, 2.4vw, 1.5rem); }
+  .chart-meta { color: #ebc88e; font-weight: 750; font-size: .77rem; }
+  .chart-label { font: 520 clamp(1.08rem, 1.65vw, 1.4rem)/1.3 var(--serif); }
+  .chart-label:lang(ckb) { line-height: 1.6; }
+  .range-track, .site-track { padding: .55rem 0 0; display: flex; gap: .35rem 1rem; flex-wrap: wrap; list-style: none; margin-block-start: .45rem; }
+  .range-track { border-block-start: 1px dashed #ebc88e; }
+  .site-track { border-block-start: 1px solid #79988b; }
+  .site-track li { display: flex; align-items: baseline; gap: .45rem; }
+  .site-track li::before, .site-mark::before { content: ''; flex: none; display: inline-block; inline-size: .5rem; block-size: .5rem; border-radius: 50%; background: #ebc88e; }
+  .order-track { margin-block-start: -.75rem; }
+  .order-track > div { display: grid; gap: .25rem; padding-block: .5rem; border-block-start: 1px solid #79988b; }
+  .order-track dt { font-size: .84rem; color: #ebc88e; }
+  .order-track dd { display: flex; flex-wrap: wrap; gap: .25rem .65rem; }
+  .plate figcaption {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: .65rem;
+    border-block-start: 1px solid #79988b; padding-block-start: .8rem; font-size: .85rem;
+  }
+  .plate .mark { inline-size: 1.2rem; text-align: center; color: #ebc88e; }
+  .range-mark { border-block-start: 2px dashed currentColor; align-self: start; margin-block-start: .64em; }
+  .reading h3 { margin-block: .5rem .75rem; }
+  .reading > p + p { margin-block-start: .7rem; }
+  .reading > p, .atlas-method { max-inline-size: 68ch; }
+  .reading > a { margin-block-start: .8rem; }
+  .evidence { color: var(--green); font-weight: 650; }
+  .evidence:hover { color: var(--clay); }
+  .atlas-method { margin-block-start: 1.25rem; }
+  .atlas-margin { display: grid; align-items: start; gap: .75rem clamp(1.75rem, 5vw, 5rem); margin-block-start: clamp(1.75rem, 4vw, 3rem); border-block-start: none; border-inline-start: 3px solid var(--gold); }
+  .atlas-margin h3 { margin: 0; }
+  .atlas-margin p { max-inline-size: 66ch; }
+  @media (min-width: 54rem) {
+    .atlas-panel { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); }
+    .atlas-margin { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  }
+  @media print {
+    .atlas-switch { display: none; }
+    .plate { background: white; color: var(--ink); border: 1px solid var(--rule); break-inside: avoid; }
+    .plate-heading, .plate .mark, .chart-meta, .order-track dt { color: var(--green); }
+    .site-track li::before, .site-mark::before { background: var(--green); }
+    .range-track { border-color: var(--green); }
+  }
+</style>

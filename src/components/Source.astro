@@ -1,0 +1,8 @@
+---
+import { chapters } from '../data/handbook';
+import type { Citation } from '../data/schema';
+import { url, type Lang } from '../data/site';
+interface Props { lang:Lang; source:Citation }
+const {lang, source:s}=Astro.props;
+---
+{'chapter' in s ? <a href={url(lang,`/library/${s.chapter}/#source`)}><bdi dir="ltr">{chapters[s.chapter-1].author} · §{s.chapter} · {s.pages[0]}{s.pages[0]!==s.pages[1] && `–${s.pages[1]}`}</bdi></a> : <a href={s.url} rel="external"><bdi dir="auto">{s.author} · <cite>{s.title}</cite> · {s.locator}</bdi> ↗</a>}

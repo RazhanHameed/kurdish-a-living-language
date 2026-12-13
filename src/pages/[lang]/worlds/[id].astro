@@ -1,0 +1,285 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { locales, worlds, url, type Lang } from '../../../data/site';
+import { edition } from '../../../data/reader';
+import { tr } from '../../../data/schema';
+import { sections, further } from '../../../data/sections';
+import { dossiers } from '../../../data/graph';
+import WorldMark from '../../../components/WorldMark.astro';
+import Actions from '../../../components/Actions.astro';
+import Icon from '../../../components/Icon.astro';
+import Grammar from '../../../components/Grammar.astro';
+import Speech from '../../../components/Speech.astro';
+import Alphabet from '../../../components/Alphabet.astro';
+import Places from '../../../components/Places.astro';
+import Timeline from '../../../components/Timeline.astro';
+import Oral from '../../../components/Oral.astro';
+export const getStaticPaths = () => locales.flatMap(lang => worlds.map((world,i) => ({ params:{lang,id:world.id},props:{lang,i} })));
+interface Props { lang: Lang; i: number }
+const { lang,i } = Astro.props;
+const world = worlds[i], next = worlds[(i+1)%worlds.length];
+const numbers = new Intl.NumberFormat(lang, {
+  minimumIntegerDigits: 2, numberingSystem: lang === 'ckb' ? 'arab' : 'latn',
+});
+const { entries } = edition(lang);
+const group = dossiers.filter(d=>d.world===world.id);
+const desk = world.id==='culture'||world.id==='sound'?sections.listen:sections.words;
+const Gallery = { language:Grammar, sound:Speech, writing:Alphabet, geography:Places, history:Timeline, culture:Oral }[world.id];
+---
+<Layout {lang} path={`/worlds/${world.id}/`} title={world.title[lang]}>
+  <header class="gallery ink-panel" data-world={world.id}>
+    <div class="wrap gallery-inner">
+      <div class="gallery-copy">
+        <a href={url(lang,'/#worlds')} class="kicker world-index">
+          {tr('Six worlds','Şeş cîhan','شەش جیهان')[lang]} <span><bdi dir="ltr">{numbers.format(i + 1)}</bdi></span>
+        </a>
+        <h1>{world.title[lang]}</h1>
+        <Actions {lang}/>
+      </div>
+      <div class="seal" aria-hidden="true"><WorldMark id={world.id}/></div>
+    </div>
+  </header>
+  <div class="wrap"><Gallery {lang}/></div>
+  <aside class="wayfinding" aria-labelledby="further-heading">
+    <div class="wrap">
+      <div class="reading-directory">
+        <div>
+          <h2 id="further-heading">{further[lang]}</h2>
+          <ul class="related-paths" role="list">
+            <li><a href={url(lang,desk.path)}>{desk.name[lang]}</a></li>
+            {group.map(d => <li><a href={url(lang,`/encyclopedia/${d.id}/`)}><bdi>{d.title[lang]}</bdi></a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 class="kicker">{sections.guides.name[lang]}</h3>
+          <ul class="chapters" role="list">
+            {world.chapters.map(n => (
+              <li><a href={url(lang,`/library/${n}/`)}>
+                <bdi class="chapter-number" dir="ltr">{numbers.format(n)}</bdi>
+                <bdi class="chapter-title">{entries[n-1].title}</bdi>
+                <Icon name="arrow" size={17}/>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div class="world-turn">
+        {world.id === 'language' && <a class="portraits" href={url(lang,'/library/#portraits')}>{tr('Six variety portraits','Şeş cureyên ziman','شەش شێوەی زمان')[lang]} <Icon name="arrow"/></a>}
+        <a class="onward" href={url(lang,`/worlds/${next.id}/`)}>
+          <WorldMark id={next.id}/>
+          <span>
+            <span class="kicker">{tr('Next world','Cîhana din','جیهانی دواتر')[lang]}</span>
+            <span class="next-title">{next.title[lang]}</span>
+          </span>
+          <Icon name="arrow"/>
+        </a>
+      </div>
+    </div>
+  </aside>
+</Layout>
+<script>
+  const radios = document.querySelectorAll<HTMLInputElement>('main input[type=radio]');
+  const letters = document.querySelector<HTMLSelectElement>('#alphabet-letter');
+  const lenses = [...document.querySelectorAll<HTMLDetailsElement>('details[name=oral-lens]')];
+
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    for (const radio of radios) {
+      if (radio.defaultChecked) radio.checked = true;
+    }
+    for (const radio of radios) {
+      if (params.get(radio.name) === radio.value) radio.checked = true;
+    }
+    // Trigger just the exhibits that progressively filter server-rendered text.
+    document.querySelector('[name=timeline-topic]:checked')?.dispatchEvent(new Event('change', { bubbles:true }));
+    if (letters) {
+      letters.value = params.get(letters.name) ?? '';
+      if (letters.selectedIndex < 0) letters.selectedIndex = 0;
+      letters.dispatchEvent(new Event('change'));
+    }
+    if (lenses.length) {
+      const selected = params.get('lens');
+      const active = selected === 'closed' ? null : lenses.find(l => l.id === selected) ?? lenses[0];
+      for (const lens of lenses) lens.open = lens === active;
+    }
+  }
+
+  function remember(name:string, value:string) {
+    const current = new URL(location.href);
+    if (current.searchParams.get(name) === value) return;
+    current.searchParams.set(name, value);
+    history.pushState(null, '', current);
+  }
+  restore();
+  window.addEventListener('popstate', restore);
+  for (const control of [...radios, ...(letters ? [letters] : [])]) {
+    control.addEventListener('input', () => remember(control.name, control.value));
+  }
+  for (const lens of lenses) {
+    lens.addEventListener('toggle', () => {
+      const selected = lenses.find(l => l.open)?.id ?? 'closed';
+      if (selected === 'name' && !new URLSearchParams(location.search).has('lens')) return;
+      remember('lens', selected);
+    });
+  }
+</script>
+<style>
+  .gallery {
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--world-field);
+    color: var(--paper);
+    border-block-end: 1px solid #ffce7540;
+  }
+  .gallery[data-world="language"] { --world-field: #12413e; }
+  .gallery[data-world="sound"] { --world-field: #1c3551; }
+  .gallery[data-world="writing"] { --world-field: #472937; }
+  .gallery[data-world="geography"] { --world-field: #1e3c2d; }
+  .gallery[data-world="history"] { --world-field: #432f23; }
+  .gallery[data-world="culture"] { --world-field: #352d4e; }
+  .gallery-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(5rem, 24vw, 22rem);
+    align-items: center;
+    gap: clamp(.5rem, 4vw, 4rem);
+    min-block-size: clamp(10.5rem, 15vw, 13rem);
+    padding-block: clamp(.9rem, 1.9vw, 1.5rem);
+  }
+  .gallery :global(:focus-visible) { outline-color: var(--sun, #ffce75); }
+  .world-index {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    min-block-size: 44px;
+    color: var(--sun, #ffce75);
+    text-decoration: none;
+  }
+  .world-index span { border-inline-start: 1px solid currentColor; padding-inline-start: .75rem; }
+  .world-index:is(:hover, :focus-visible) { color: var(--paper); text-decoration: underline; }
+  h1 {
+    margin-block: .05em .13em;
+    font-size: clamp(2.25rem, 5.7vw, 5.2rem);
+    overflow-wrap: anywhere;
+  }
+  .seal { position: relative; z-index: -1; display: grid; place-items: center; color: var(--sun, #ffce75); }
+  .seal::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inline-size: clamp(15rem, 44vw, 43rem);
+    aspect-ratio: 1.55;
+    background: repeating-radial-gradient(ellipse, transparent 0 16px, #ffce7533 17px, transparent 18px 24px);
+    mask-image: radial-gradient(ellipse, #000 29%, transparent 70%);
+    transform: rotate(-12deg);
+  }
+  .seal :global(.mark) { inline-size: clamp(4.5rem, 10.6vw, 9.5rem); block-size: auto; }
+  .wayfinding {
+    margin-block-start: clamp(2.5rem, 5vw, 5rem);
+    padding-block: clamp(2rem, 4.5vw, 4rem);
+    border-block-start: 1px solid var(--rule);
+    background: var(--cream);
+  }
+  .reading-directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr);
+    gap: clamp(1.5rem, 5vw, 5rem);
+  }
+  .reading-directory h2 { font-size: clamp(2.1rem, 3.5vw, 3.65rem); }
+  .related-paths, .chapters { list-style: none; padding: 0; }
+  .related-paths { margin-block-start: .55rem; }
+  .wayfinding a { transition: color .2s ease, background .2s ease, border-color .2s ease; }
+  .related-paths a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--green);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .related-paths a:is(:hover, :focus-visible), .portraits:is(:hover, :focus-visible) { color: var(--clay); }
+  .chapters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1rem, 3vw, 2.5rem);
+    margin-block-start: .65rem;
+  }
+  .chapters li { display: flex; border-block-start: 1px solid var(--rule); }
+  .chapters a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: .65rem;
+    inline-size: 100%;
+    min-block-size: 44px;
+    padding-block: .7rem;
+    font-size: .94rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .chapters a:lang(ckb) { font-size: 1.08rem; }
+  .chapters a:is(:hover, :focus-visible) { background: var(--paper); color: var(--clay); }
+  .chapter-number { color: var(--clay); font-size: .9em; font-variant-numeric: tabular-nums; }
+  .chapter-title { text-align: match-parent; overflow-wrap: anywhere; }
+  .chapters :global(.arrow) { align-self: center; }
+  .world-turn {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .7rem 2rem;
+    margin-block-start: clamp(1.2rem, 3vw, 2.4rem);
+    padding-block-start: clamp(1rem, 2vw, 1.6rem);
+    border-block-start: 1px solid var(--rule);
+  }
+  .portraits {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: 44px;
+    color: var(--green);
+    font-weight: 650;
+  }
+  .onward {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(.65rem, 1.5vw, 1.3rem);
+    max-inline-size: 100%;
+    margin-inline-start: auto;
+    padding: .65rem clamp(.8rem, 2vw, 1.35rem);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--green);
+    text-decoration: none;
+  }
+  .onward:is(:hover, :focus-visible) { border-color: var(--clay); color: var(--clay); }
+  .onward :global(.mark) { inline-size: clamp(2.25rem, 4vw, 3.15rem); block-size: auto; }
+  .onward .kicker, .next-title { display: block; }
+  .next-title { font: 500 clamp(1.35rem, 2vw, 1.95rem)/1.12 var(--serif); overflow-wrap: anywhere; }
+  .next-title:lang(ckb) { line-height: 1.45; }
+  @media (max-width: 48rem) {
+    .reading-directory { grid-template-columns: minmax(0, 1fr); }
+    .related-paths { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+  }
+  @media (max-width: 34rem) {
+    .gallery-inner { grid-template-columns: minmax(0, 1fr) clamp(3.55rem, 17vw, 5.75rem); }
+    .seal :global(.mark) { inline-size: 100%; }
+    .chapters { grid-template-columns: minmax(0, 1fr); }
+    .onward { inline-size: 100%; }
+  }
+  @media print {
+    .gallery, .wayfinding { background: none; color: black; border-color: var(--rule); }
+    .gallery-inner { display: block; min-block-size: 0; padding-block: 0 .65rem; }
+    .world-index { min-block-size: 0; color: inherit; }
+    .seal, .wayfinding :global(svg) { display: none; }
+    h1 { font-size: 26pt; }
+    .wayfinding { margin-block-start: 1rem; padding-block: 1rem; }
+    .reading-directory { display: block; }
+    .related-paths { display: flex; flex-wrap: wrap; column-gap: .85rem; margin-block-end: .75rem; }
+    .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chapters li, .world-turn { break-inside: avoid; }
+    .wayfinding a { min-block-size: 0; padding-block: .3rem; background: none; color: inherit; }
+    .onward { display: block; }
+  }
+</style>

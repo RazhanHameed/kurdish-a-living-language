@@ -1,0 +1,391 @@
+---
+import { stories, url, type Lang } from '../data/site';
+import { tr } from '../data/schema';
+import Tract from './Tract.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const label = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+const story = stories[0];
+
+const plates = [
+  {
+    id: 'v',
+    number: '01',
+    sound: '[v]',
+    title: label('Lip meets teeth', 'Lêv digihîje diranan', 'لێو دەگاتە ددان'),
+    description: label(
+      'Bring the lower lip lightly against the upper front teeth. Air squeezes through narrow gaps there, creating audible friction as the vocal folds vibrate.',
+      'Lêva jêr sivik bide ber diranên pêş ên jor. Hewa ji valahiyên teng derbas dibe û dengê xişînê çêdibe. Di heman demê de bendên dengê dilerizin.',
+      'لێوی خوارەوە بە سووکی بدە بە ددانە پێشەوەکانی سەرەوە. هەوا لە بۆشاییە تەسکەکاندا تێدەپەڕێت و دەنگی خشە دروست دەکات. لە هەمان کاتدا پەردە دەنگییەکان دەلەرزن.',
+    ),
+    parts: [
+      { name: label('Upper front teeth', 'Diranên pêş ên jor', 'ددانە پێشەوەکانی سەرەوە'), x: 129, y: 92, leader: 'M126 104 L108 152' },
+      { name: label('Lower lip', 'Lêva jêr', 'لێوی خوارەوە'), x: 45, y: 212, leader: 'M54 203 L86 179' },
+    ],
+    jaw: 'M101 164 C93 161 83 169 78 178 C73 185 80 192 88 194 C83 209 95 226 118 228 C159 232 184 237 222 243 C255 247 289 238 310 225 L310 204 C284 208 269 198 250 189 C218 174 194 180 170 184 C147 190 133 193 116 181 C109 176 106 164 101 164 Z',
+    tongue: 'M114 187 C124 177 138 177 154 179 C173 181 188 173 209 174 C251 174 273 195 310 202 L310 223 C269 237 223 236 176 226 C143 220 119 207 114 187 Z',
+    upperLip: 'M101 127 C91 135 81 138 77 146 C77 153 85 155 94 151 L100 146 Q106 134 101 127 Z',
+    lowerLip: 'M101 164 C93 161 83 169 78 178 C73 185 80 191 88 194 C93 186 104 181 110 178 C107 170 105 165 101 164 Z',
+    airflow: 'M287 172 C253 149 231 145 201 147 C168 149 147 161 117 163 M91 160 Q59 161 29 161',
+    arrow: 'M38 155 L28 161 L38 167',
+    airNote: label(
+      'The gap for the air is shown schematically; this side view cannot show the gaps across the mouth.',
+      'Rêya hewayê bi xêzên sade hatiye nîşandan. Dîtina ji kêlekê valahiyên li ser firehiya devê nîşan nade.',
+      'ڕێگای هەوا بە شێوەیەکی هێمایی پیشان دراوە؛ لەم دیمەنەی لای تەنیشتەوە بۆشاییەکان بە پانیی دەم نابینرێن.',
+    ),
+  },
+  {
+    id: 'w',
+    number: '02',
+    sound: '[w]',
+    title: label('Lips round, tongue rises', 'Lêv girover dibin, ziman bilind dibe', 'لێوەکان بازنەیی دەبن، زمان بەرز دەبێتەوە'),
+    description: label(
+      'Round the lips without closing them and raise the back of the tongue toward the soft palate. Air flows through both narrow spaces without audible friction. The vocal folds vibrate here too.',
+      'Lêvan girover bike, lê negire. Paşiya ziman ber bi beşa nerm a ezmanê devê ve bilind bike. Hewa ji her du cihên teng derbas dibe bê ku dengê xişînê çêbibe. Li vir jî bendên dengê dilerizin.',
+      'لێوەکان بازنەیی بکە بەبێ ئەوەی دایانبخەیت. پشتی زمان بەرەو بەشی نەرمەکەی سەقفی دەم بەرز بکەرەوە. هەوا بە هەردوو شوێنە تەسکەکەدا تێدەپەڕێت بەبێ ئەوەی دەنگی خشە بیسترێت. لێرەشدا پەردە دەنگییەکان دەلەرزن.',
+    ),
+    parts: [
+      { name: label('Rounded lips', 'Lêvên girover', 'لێوە بازنەییەکان'), x: 39, y: 111, leader: 'M46 121 L64 144' },
+      { name: label('Back of the tongue', 'Paşiya ziman', 'پشتی زمان'), x: 217, y: 207, leader: 'M222 194 L235 156' },
+      { name: label('Soft palate', 'Beşa nerm a ezmanê devê', 'بەشی نەرمەکەی سەقفی دەم'), x: 276, y: 102, leader: 'M272 115 L261 137' },
+    ],
+    jaw: 'M98 169 C85 162 78 163 66 166 C54 169 56 181 68 184 C82 187 82 198 88 210 C94 223 104 227 121 229 C162 233 184 237 222 243 C255 247 289 238 310 225 L310 204 C282 211 263 194 244 187 C212 175 190 182 166 187 C139 193 117 186 98 169 Z',
+    tongue: 'M107 192 C118 181 139 185 159 181 C183 176 202 154 226 148 C249 142 267 154 275 171 C284 190 295 199 310 201 L310 223 C269 237 223 236 176 226 C143 220 120 208 107 192 Z',
+    upperLip: 'M101 127 C87 130 76 129 65 136 C57 141 57 149 62 153 C67 157 74 154 82 151 C89 147 94 148 99 149 Q107 136 101 127 Z',
+    lowerLip: 'M98 169 C85 162 78 163 66 166 C54 169 56 181 68 184 C79 186 84 179 98 169 Z',
+    airflow: 'M287 166 C265 146 253 135 229 138 C197 143 173 162 147 160 C129 159 124 169 113 170 C94 170 91 157 82 158 C67 162 46 160 29 160',
+    arrow: 'M38 154 L28 160 L38 166',
+  },
+] as const;
+---
+
+<section class="speech-exhibit section" aria-labelledby="speech-title">
+  <header class="exhibit-intro">
+    <p class="kicker">{label('Articulation', 'Çêbûna dengan', 'دەنگسازی')}</p>
+    <h2 id="speech-title" tabindex="-1">{label('Anatomy of Speech', 'Deng çawa ji dev derdikeve?', 'دەنگ چۆن لە دەمەوە دەردەچێت؟')}</h2>
+    <p class="lede">{label(
+      'Two sounds, two ways to narrow the path of the air. Switch between the plates and watch what changes at the lips and farther back in the mouth.',
+      'Du deng, du rêyên tengkirina rêya hewayê. Wêneyan biguherîne û binêre ka li lêvan û li paşiya devê çi diguhere.',
+      'دوو دەنگ، دوو ڕێگای تەسککردنی ڕێڕەوی هەوا. وێنەکان بگۆڕە و ببینە چی لە لێوەکان و لە پشتی دەمدا دەگۆڕێت.',
+    )}</p>
+  </header>
+
+  <div class="speech-display">
+    <fieldset class="sound-picker">
+      <legend>{label('Choose a sound', 'Dengekî hilbijêre', 'دەنگێک هەڵبژێرە')}</legend>
+      <div class="sound-choices">
+        {plates.map(({ id, sound, title }) => (
+          <label class="sound-choice">
+            <input class:list={['sr-only', `choose-${id}`]} type="radio" name="speech-sound" value={id} aria-controls={`speech-plate-${id}`} checked={id === 'v'} />
+            <bdi class="choice-symbol" dir="ltr">{sound}</bdi>
+            <span>{title}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    {plates.map((plate) => (
+      <figure id={`speech-plate-${plate.id}`} class:list={['plate', `plate-${plate.id}`]}>
+        <div class="drawing" aria-hidden="true">
+          <svg viewBox="0 0 340 260" focusable="false">
+            <path class="cut" d="M116 21 C111 50 102 71 83 90 C72 101 77 108 94 109 C103 110 107 118 101 127 L98 144 L115 154 C135 141 148 127 172 123 C209 115 244 124 269 142 C283 151 299 156 310 146 L310 44 C260 27 193 18 116 21 Z" />
+            <path class="contour" d="M87 102 Q96 98 100 104 M121 139 C147 115 171 105 203 107" />
+            <path class="cut" d={plate.jaw} />
+            <path class="tongue" d={plate.tongue} />
+            <path class="lip" d={plate.upperLip} />
+            <path class="tooth" d="M96 143 Q106 141 116 148 L111 160 Q105 166 98 164 L94 161 Z" />
+            <path class="lip" d={plate.lowerLip} />
+            <path class="air" d={plate.airflow} />
+            <path class="air-head" d={plate.arrow} />
+            {plate.parts.map(({ x, y, leader }, index) => (
+              <g>
+                <path class="leader" d={leader} />
+                <circle class="number-disc" cx={x} cy={y} r="12" />
+                <text class="number" x={x} y={y} text-anchor="middle" dominant-baseline="central">{index + 1}</text>
+              </g>
+            ))}
+          </svg>
+          <p class="air-key">{label('Dashed path: air flowing out', 'Xeta perçe perçe: rêya hewayê ber bi der ve', 'هێڵی پچڕپچڕ: ڕەوتی هەوا بەرەو دەرەوە')}</p>
+        </div>
+        <figcaption class="plate-caption">
+          <p class="plate-number"><span>{label('Plate', 'Wêne', 'وێنە')} <bdi dir="ltr">{plate.number}</bdi></span> <span aria-hidden="true">/</span> <span>{label('Side view', 'Dîtina ji kêlekê', 'دیمەن لە تەنیشتەوە')}</span></p>
+          <h3><bdi class="plate-symbol" dir="ltr">{plate.sound}</bdi> {plate.title}</h3>
+          <p>{plate.description}</p>
+          <ol class="parts" aria-label={label('Parts marked on the diagram', 'Beşên ku di wêneyê de hatine nîşankirin', 'بەشە نیشانکراوەکانی وێنەکە')}>
+            {plate.parts.map(({ name }) => <li>{name}</li>)}
+          </ol>
+          {'airNote' in plate && <p class="air-note">{plate.airNote}</p>}
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+  <p class="illustration-note field-source">
+    {label(
+      'Original diagrams: these are teaching illustrations, not measurements of a speaker’s mouth.',
+      'Wêneyên resen: ji bo fêrkirinê ne, ne pîvanên devê axêverekî.',
+      'وێنەکانی ئەم پێشانگایە بۆ فێرکردنن، نەک پێوانەی دەمی ئاخێوەرێک.',
+    )}
+    {' '}{label('Phonetics reference:', 'Çavkaniya dengnasiyê:', 'سەرچاوەی دەنگسازی:')}{' '}
+    <a href="https://alic.sites.unlv.edu/chapter-11-4-consonants/"><cite><bdi lang="en" dir="ltr">Chapter 11.4: Consonants</bdi></cite> (<bdi dir="ltr">UNLV</bdi>)</a>
+  </p>
+
+  <div class="evidence" aria-labelledby="speech-evidence-title">
+    <h3 id="speech-evidence-title">{label('One contrast, different sound systems', 'Cudahiyek, pergalên dengî yên cuda', 'یەک جیاوازی، سیستەمی دەنگیی جیاواز')}</h3>
+    <div>
+      <p>
+        {label('In the Northern Kurdish example', 'Di nimûneya kurdiya bakur de', 'لە نموونەی کوردیی باکووردا')}{' '}
+        <i><bdi dir="ltr" lang="kmr">vir</bdi></i> ({label('here', 'li vir', 'لێرە')}) {label('and', 'û', 'و')}{' '}
+        <i><bdi dir="ltr" lang="kmr">wir</bdi></i> ({label('there', 'li wir', 'لەوێ')}){label(
+          ', the first sound changes the meaning. Some varieties in the far southeast of the Northern Kurdish area use',
+          ' tenê dengê destpêkê diguhere û bi wî re wate jî diguhere. Hin devokên li başûrê rojhilatê herêma kurdiya bakur',
+          '، گۆڕینی دەنگی یەکەم واتاکە دەگۆڕێت. هەندێک شێوەزار لە دوورترین بەشی باشووری ڕۆژهەڵاتی ناوچەی کوردیی باکوور',
+        )}{' '}<bdi dir="ltr">[w]</bdi>{' '}{label(
+          'where other varieties distinguish the two sounds. In Central Kurdish',
+          'bi kar tînin li şûna ku her du dengan ji hev cuda bikin. Di kurdiya navîn de',
+          'بەکار دەهێنن لەو شوێنانەی شێوەزارەکانی تر هەردوو دەنگەکە لێک جیا دەکەنەوە. لە کوردیی ناوەندیدا',
+        )}{' '}<bdi dir="ltr">[w]</bdi>{' '}{label('is widespread and', 'berbelav e û', 'بەربڵاوە و')}{' '}<bdi dir="ltr">[v]</bdi>{' '}{label(
+          'has a more limited role. Brackets mark speech sounds here, not letters.',
+          'rola wê sînordartir e. Di vir de kevanên çargoşe dengan nîşan didin, ne tîpan.',
+          'ڕۆڵێکی سنووردارتری هەیە. لێرەدا کەوانە چوارگۆشەکان دەنگ پیشان دەدەن، نەک پیت.',
+        )}
+      </p>
+      <p class="field-source">
+        <a href={url(lang, '/library/8/')}><bdi dir="ltr">Erik Anonby &amp; Ergin Öpengin</bdi>{label(', ch. 8, pp. ', ', beşa 8, r. ', '، بەشی ٨، ل. ')}<bdi dir="ltr">234, 236</bdi></a>
+      </p>
+      <a class="text-link" href={url(lang, `/stories/${story.id}/`)}>{label('Read the story:', 'Çîrokê bixwîne:', 'چیرۆکەکە بخوێنەرەوە:')} <cite>{story.title[lang]}</cite></a>
+    </div>
+  </div>
+
+  <Tract {lang} />
+</section>
+
+<style>
+  .speech-exhibit {
+    border-block-start: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+  .exhibit-intro {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+    margin-block-end: clamp(1.75rem, 3.5vw, 3.5rem);
+  }
+  .speech-exhibit h2, .evidence h3 {
+    color: var(--green);
+  }
+  .sound-picker {
+    min-inline-size: 0;
+    margin: 0 0 .75rem;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    max-inline-size: 100%;
+    padding: 0;
+    margin-block-end: .5rem;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 750;
+  }
+  .sound-choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), max-content));
+    gap: .45rem;
+  }
+  .sound-choice {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    min-block-size: 44px;
+    padding: .4rem .8rem;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-size: .86rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .sound-choice:has(input:checked) {
+    background: var(--green);
+    color: var(--paper);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .sound-choice:has(input:focus-visible) {
+    outline: 3px solid var(--clay);
+    outline-offset: 3px;
+  }
+  .choice-symbol {
+    font: 480 1.4rem/1 var(--serif);
+  }
+  .plate {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    border-block-start: 3px solid var(--green);
+    background: var(--cream);
+  }
+  .plate + .plate {
+    margin-block-start: 1rem;
+  }
+  @supports selector(:has(input:checked)) {
+    @media screen {
+      .speech-display:has(.choose-v:checked) .plate-w,
+      .speech-display:has(.choose-w:checked) .plate-v {
+        display: none;
+      }
+      .plate + .plate {
+        margin-block-start: 0;
+      }
+    }
+  }
+  .drawing {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: clamp(.55rem, 2vw, 1.65rem);
+  }
+  .drawing svg {
+    inline-size: min(100%, 35rem);
+    block-size: auto;
+  }
+  .cut, .tongue, .lip, .tooth, .contour {
+    stroke: var(--deep);
+    stroke-linejoin: round;
+    stroke-width: 1.35;
+  }
+  .cut { fill: #e0d1b8; }
+  .tongue { fill: #dfab91; }
+  .lip { fill: #ca896f; }
+  .tooth { fill: var(--paper); }
+  .contour {
+    fill: none;
+    stroke-linecap: round;
+    opacity: .7;
+  }
+  .air, .air-head {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .air { stroke-dasharray: 4 5; }
+  .leader {
+    fill: none;
+    stroke: var(--deep);
+    stroke-width: 1.2;
+  }
+  .number-disc {
+    fill: var(--paper);
+    stroke: var(--green);
+    stroke-width: 1.3;
+  }
+  .number {
+    fill: var(--deep);
+    font: 780 15px var(--sans);
+  }
+  .air-key {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin-block: .1rem .5rem;
+    color: var(--green);
+    font-size: .75rem;
+    font-weight: 750;
+  }
+  .air-key::before {
+    content: '';
+    flex: none;
+    inline-size: 1.35rem;
+    border-block-start: 2px dashed currentColor;
+  }
+  .plate-caption {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: .85rem;
+    padding: clamp(1rem, 3.5vw, 3.2rem);
+    background: var(--deep);
+    color: var(--paper);
+  }
+  .plate-caption h3 {
+    font-size: clamp(1.65rem, 3.2vw, 3rem);
+    text-wrap: pretty;
+  }
+  .plate-caption p:not(.plate-number) {
+    max-inline-size: 43ch;
+  }
+  .plate-number {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    color: #f0cd8b;
+    font-size: .73rem;
+    font-weight: 750;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+  }
+  .plate-symbol {
+    color: #f0cd8b;
+  }
+  .parts {
+    display: grid;
+    gap: .2rem;
+    padding-inline-start: 1.4rem;
+    font-weight: 700;
+    font-size: .86rem;
+  }
+  .parts li::marker {
+    color: #f0cd8b;
+  }
+  .air-note {
+    font-size: .83rem;
+  }
+  .illustration-note {
+    margin-block-start: .65rem;
+    color: var(--muted);
+    font-size: .8rem;
+  }
+  .evidence {
+    display: grid;
+    gap: .85rem clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    margin-block-start: clamp(1.75rem, 4vw, 3.75rem);
+    padding-block-start: clamp(1rem, 2.5vw, 2rem);
+    border-block-start: 1px solid var(--rule);
+  }
+  .evidence h3 {
+    justify-self: start;
+    max-inline-size: 19ch;
+  }
+  .evidence p {
+    max-inline-size: 63ch;
+    font-size: .9rem;
+  }
+  .evidence .field-source { margin-block-start: .45rem; }
+  .evidence .text-link {
+    display: inline-block;
+    margin-block-start: .65rem;
+    padding-block: .3rem;
+  }
+  @media (min-width: 62rem) {
+    .plate {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .evidence {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+  }
+  @media print {
+    .sound-picker { display: none; }
+    .plate-caption {
+      background: transparent;
+      color: var(--ink);
+    }
+    .plate-symbol, .plate-number, .parts li::marker { color: var(--deep); }
+  }
+</style>

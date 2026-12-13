@@ -1,0 +1,45 @@
+---
+import type { Lang } from '../data/site';
+interface Props { lang: Lang; citation?: string }
+const { lang, citation } = Astro.props;
+const labels = {
+  en: ['Copy link','Copied','Print','Copy citation'],
+  kmr: ['Girêdanê kopî bike','Hat kopîkirin','Çap bike','Çavkaniyê kopî bike'],
+  ckb: ['بەستەر لەبەر بگرەوە','لەبەر گیرایەوە','چاپ بکە','سەرچاوە لەبەر بگرەوە'],
+}[lang];
+---
+<div class="actions no-print" hidden>
+  <button data-copy={citation ?? ''} data-success={labels[1]} aria-live="polite">{citation ? labels[3] : labels[0]}</button>
+  <button data-print>{labels[2]}</button>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach(button => {
+    const group = button.parentElement!;
+    group.hidden = false;
+    group.querySelector('[data-print]')!.addEventListener('click',() => window.print());
+    const label = button.textContent;
+    let timer: ReturnType<typeof setTimeout>;
+    button.addEventListener('click',async () => {
+      const text = [button.dataset.copy,location.href].filter(Boolean).join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = button.dataset.success!;
+        clearTimeout(timer);
+        timer = setTimeout(() => {button.textContent = label},2200);
+      } catch {
+        window.prompt(label ?? '',text);
+      }
+    });
+  });
+</script>
+<style>
+  .actions:not([hidden]) {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button {display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:.82rem;font-weight:700;min-height:40px;border:1px solid color-mix(in srgb,currentColor 30%,transparent);border-radius:30px;padding:7px 15px;transition:color .18s,background .18s}
+  button:lang(ckb) {font-size:1rem}
+  button::before {content:'';width:15px;height:15px;flex:none;background:currentColor;mask:center/contain no-repeat}
+  [data-copy]::before {mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M15 6V3H3v12h3'/%3E%3C/svg%3E")}
+  [data-print]::before {mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='2' fill='none'%3E%3Cpath d='M6 8V3h12v5M6 17H2V8h20v9h-4M7 14h10v7H7zm11-3h1'/%3E%3C/svg%3E")}
+  button:hover {color:white;background:var(--green)}
+  :global(.ink-panel) button {color:var(--paper)}
+  :global(.ink-panel) button:hover {background:var(--sun);color:var(--deep)}
+</style>

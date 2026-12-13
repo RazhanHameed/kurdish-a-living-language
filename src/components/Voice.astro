@@ -1,0 +1,330 @@
+---
+import { tr } from '../data/schema';
+import { url, type Lang } from '../data/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const copy = {
+  en: {
+    desk: 'At the dictionary desk',
+    entryTitle: 'A definition in pencil',
+    entryIntro: 'This example starts with one meaning. See how the entry changes when it accounts for everyday speech and identifies who uses the word in oral traditions.',
+    draft: 'First draft',
+    hymn: 'A devotional hymn.',
+    reveal: 'Open the revised entry',
+    close: 'Close the revised entry',
+    revised: 'Revised entry · everyday speech and oral traditions',
+    faith: 'In Êzidi religious tradition',
+    local: 'In some Muslim settings in Botan or Hekari',
+    narrative: 'A tale about princes.',
+    scope: 'Robins describes the hymn and the tale as separate uses in particular settings. Neither usage can be assumed for every speaker in those communities or regions.',
+    oralSource: 'Ch. 26, p. 649',
+    dictionaryNote: 'A dictionary can do more than give a meaning: it can mark the contexts in which that meaning is documented.',
+    dictionarySource: 'Ch. 21, p. 567',
+    writingLink: 'Explore how dictionaries record usage',
+    beyond: 'Beyond the entry',
+    performanceTitle: 'What the page cannot carry',
+    performanceIntro: 'distinguishes songs for dances or celebrations from speech shaped by melody. What matters is not just the tune but what the voice does on that occasion.',
+    separateBefore: 'These examples ask about performance; they do not identify types of ',
+    separateAfter: '.',
+    lullaby: 'A lullaby',
+    lullabyNote: 'A lullaby can help a child fall asleep and give voice to the singer’s own longing. The words alone do not tell us which syllables they lingered over or how the child responded.',
+    lament: 'A lament',
+    lamentNote: 'A lament can carry grief and keep someone in shared memory. A plain transcript can keep the words of remembrance, but it does not tell us where the voice paused, how a syllable was held or who was there to hear it.',
+    musicSource: 'Ch. 27, pp. 662–666',
+    recording: 'No performance recording is cleared for this exhibit.',
+    question: 'Think of a voice you remember. If you wrote down only its words, what would be missing: a gesture, a tune, the occasion, or who was listening?',
+    cultureLink: 'Explore how traditions are passed on',
+  },
+  kmr: {
+    desk: 'Li ser maseya ferhengê',
+    entryTitle: 'Wateyek bi qelema reş',
+    entryIntro: 'Ev mînak bi wateyekê dest pê dike. Binêre made çawa diguhere dema ku em bikaranîna rojane lê zêde dikin û dibêjin kî di kevneşopiyên devkî de peyvê bi kar tîne.',
+    draft: 'Pêşnivîsa yekem',
+    hymn: 'Straneke dînî ji bo îbadetê.',
+    reveal: 'Madeya sererastkirî veke',
+    close: 'Madeya sererastkirî bigire',
+    revised: 'Madeya sererastkirî · axaftina rojane û kevneşopiyên devkî',
+    faith: 'Di kevneşopiya olî ya Êzidiyan de',
+    local: 'Li Botan an li Hekariyê, di hin derdorên misilmanan de',
+    narrative: 'Çîrokeke li ser mîran.',
+    scope: 'Strana olî û çîroka li ser mîran du bikaranînên cuda ne ku li gorî rewşê hatine tomarkirin. Em nikarin bibêjin ku hemû axêverên wan civak an herêman peyvê bi van wateyan bi kar tînin.',
+    oralSource: 'Beşa 26, r. 649',
+    dictionaryNote: 'Ferheng dikare ji dayîna wateyê wêdetir here: dikare nîşan bide ku ew wate di kîjan rewşan de hatiye tomarkirin.',
+    dictionarySource: 'Beşa 21, r. 567',
+    writingLink: 'Binêre ferheng bikaranîna peyvan çawa qeyd dikin',
+    beyond: 'Li derveyî madeya ferhengê',
+    performanceTitle: 'Tiştên ku li ser kaxezê winda dibin',
+    performanceIntro: 'stranên ji bo govend û şahiyan ji axaftina bi melodî cuda dike. Ne tenê melodî girîng e: ya ku deng di wê rewşê de dike jî girîng e.',
+    separateBefore: 'Ev du mînak li ser awayê îcrayê ne; ne cureyên ',
+    separateAfter: ' in.',
+    lullaby: 'Lorî',
+    lullabyNote: 'Lorî dikare zarokekî bixewîne û bibe dengê hesreta kesê ku loriyê dibêje. Peyv bi tenê nîşan nadin ku kîjan kîte dirêj kirin an zarok çawa bersiv da.',
+    lament: 'Gotina şînê',
+    lamentNote: 'Gotina şînê dikare xemê der bixe û bîra kesekî di nav gel de zindî bihêle. Nivîsandina tenê peyvan nîşan nade deng li ku disekine, kîteyek çawa tê dirêjkirin an kî guhdar e.',
+    musicSource: 'Beşa 27, rr. 662–666',
+    recording: 'Ji bo vê pêşangehê destûra weşandina tomara tu îcrayekê nehatiye dayîn.',
+    question: 'Bifikire dengê ku di bîra te de maye. Heke tu tenê peyvên wî dengî binivîsî, çi kêm dimîne: tevgerek, melodî, rewşa gotinê an kî guhdar bû?',
+    cultureLink: 'Binêre kevneşopî çawa ji nifşekî derbasî nifşekî din dibin',
+  },
+  ckb: {
+    desk: 'لەسەر مێزی فەرهەنگنووس',
+    entryTitle: 'مانایەک بە قەڵەمی ڕەساس',
+    entryIntro: 'ئەم نموونەیە بە یەک مانا دەست پێ دەکات. ببینە ماددەکە چۆن دەگۆڕێت کاتێک بەکارهێنانی ڕۆژانە دەخەینە پاڵی و دەڵێین کێ لە نەریتە زارەکییەکاندا وشەکە بەکار دەهێنێت.',
+    draft: 'ڕەشنووسی یەکەم',
+    hymn: 'سرودێکی ئایینی بۆ پەرستن.',
+    reveal: 'ماددەی دەستکاریکراو بکەرەوە',
+    close: 'ماددەی دەستکاریکراو دابخە',
+    revised: 'ماددەی دەستکاریکراو · قسەی ڕۆژانە و نەریتە زارەکییەکان',
+    faith: 'لە نەریتی ئایینیی ئێزیدیدا',
+    local: 'لە هەندێک ژینگەی موسڵماناندا لە بۆتان یان هەکاری',
+    narrative: 'چیرۆکێک دەربارەی میرەکان.',
+    scope: 'سرودە ئایینییەکە و چیرۆکی میرەکان دوو بەکارهێنانی جیان کە هەر یەکەیان لە ژینگەیەکی دیاریکراودا تۆمار کراوە. ناتوانین گریمانەی ئەوە بکەین کە هەموو ئاخێوەرانی ئەو کۆمەڵ یان ناوچانە وشەکە بەم مانایانە بەکار دەهێنن.',
+    oralSource: 'بەشی ٢٦، ل. ٦٤٩',
+    dictionaryNote: 'فەرهەنگ تەنها مانا نادات؛ دەتوانێت نیشان بدات ئەو مانایە لە چ بارودۆخێکدا تۆمار کراوە.',
+    dictionarySource: 'بەشی ٢١، ل. ٥٦٧',
+    writingLink: 'ببینە فەرهەنگ چۆن بەکارهێنانی وشە تۆمار دەکات',
+    beyond: 'لە دەرەوەی ماددەی فەرهەنگ',
+    performanceTitle: 'ئەوەی لەسەر کاغەز ون دەبێت',
+    performanceIntro: 'گۆرانیی هەڵپەڕکێ و بۆنەی شادی لە قسەی بە ئاواز جیا دەکاتەوە. تەنها ئاوازەکە گرنگ نییە؛ ئەوەش گرنگە کە دەنگ لەو بۆنەیەدا چی دەکات.',
+    separateBefore: 'ئەم دوو نموونەیە باسی شێوازی ئەدا دەکەن، نەک جۆرەکانی ',
+    separateAfter: '.',
+    lullaby: 'لایەلایە',
+    lullabyNote: 'لایەلایە دەتوانێت منداڵ بخەوێنێت و هەستی دڵتەنگیی ئەو کەسەش دەرببڕێت کە دەیڵێت. وشەکان بە تەنها نیشان نادەن کام بڕگە درێژ کراوەتەوە یان منداڵ چ کاردانەوەیەکی هەبووە.',
+    lament: 'شین‌گێڕان',
+    lamentNote: 'شین‌گێڕان دەتوانێت خەم دەرببڕێت و یادی کەسێک لە نێو خەڵکدا زیندوو بهێڵێتەوە. نووسینەوەی تەنها وشەکان نیشان نادات کە دەنگ لە کوێ وەستا، بڕگەیەک چۆن درێژ کرایەوە، یان کێ گوێی دەگرت.',
+    musicSource: 'بەشی ٢٧، ل. ٦٦٢ تا ٦٦٦',
+    recording: 'مۆڵەت نییە هیچ تۆمارێکی ئەدا لەم پێشانگایەدا بڵاو بکرێتەوە.',
+    question: 'بیر لە دەنگێک بکەرەوە کە لە یادتدا ماوەتەوە. ئەگەر تەنها وشەکانی بنووسیتەوە، چی لە دەقەکەدا نامێنێت: جووڵەیەک، ئاوازێک، بۆنەکە، یان ئەوەی کێ گوێی دەگرت؟',
+    cultureLink: 'ببینە نەریت چۆن لە نەوەیەکەوە دەگوازرێتەوە بۆ نەوەیەکی تر',
+  },
+}[lang];
+const t = (en: string, kmr: string, ckb: string) => tr(en, kmr, ckb)[lang];
+---
+
+<section class="voice-plate section" aria-labelledby="voice-entry-title">
+  <div class="wrap">
+    <header class="voice-intro">
+      <p class="kicker">{copy.desk}</p>
+      <h2 id="voice-entry-title">{copy.entryTitle}</h2>
+      <p class="lede">{copy.entryIntro}</p>
+    </header>
+
+    <div class="entry-slip">
+      <div class="entry-face">
+        <p class="kicker">{copy.draft}</p>
+        <dl>
+          <dt><bdi class="headword" lang="kmr" dir="ltr">qewl</bdi></dt>
+          <dd class="draft-gloss">{copy.hymn}</dd>
+        </dl>
+      </div>
+      <details class="revision" id="voice-entry">
+        <summary>
+          <span class="reveal-label">{copy.reveal}</span>
+          <span class="close-label">{copy.close}</span>
+          <span class="fold-mark" aria-hidden="true"></span>
+        </summary>
+        <div class="revision-paper">
+          <h3>{copy.revised}</h3>
+          <p class="origin">
+            {t('According to the Kurmanji entry in', 'Li gorî madeya kurmancî ya', 'بەپێی ماددەی کورمانجیی')}
+            <a class="field-source" href="https://ku.wiktionary.org/wiki/qewl#Et%C3%AEmoloj%C3%AE"><bdi lang="kmr" dir="ltr">Wîkîferheng</bdi></a>{t(', the word comes from Arabic', 'ê, peyv ji erebî hatiye:', '، وشەکە لە عەرەبی وەرگیراوە:')}
+            <bdi dir="ltr"><bdi lang="ar-Latn" dir="ltr">qawl</bdi> <bdi lang="ar" dir="rtl">قَوْل</bdi></bdi>{t(', “saying” or “utterance.”', ' bi wateya «gotin» an «tiştekî gotî».', ' بە مانای «گوتە» یان «وتە».')}
+          </p>
+          <dl class="usages">
+            <div>
+              <dt>{t('In everyday Kurmanji', 'Di kurmanciya rojane de', 'لە کورمانجیی ڕۆژانەدا')}</dt>
+              <dd>{t('A pledge.', 'Soz.', 'بەڵێن.')} <bdi lang="kmr" dir="ltr">qewl dan</bdi> {t('means “to give one’s word.”', 'ango «soz dan».', 'واتە «بەڵێن دان».')}
+                <a class="field-source" href="https://ku.wiktionary.org/wiki/qewl#Navd%C3%AAr"><bdi lang="kmr" dir="ltr">Wîkîferheng</bdi> · {t('sense 1', 'wateya 1', 'مانای ١')}</a></dd>
+            </div>
+            <div>
+              <dt>{copy.faith}</dt>
+              <dd>{copy.hymn}</dd>
+            </div>
+            <div>
+              <dt>{copy.local}</dt>
+              <dd>{copy.narrative}</dd>
+            </div>
+          </dl>
+          <p class="source-note">{copy.scope}</p>
+        </div>
+      </details>
+      <p class="citation field-source"><a href={url(lang, '/library/26/')}><bdi dir="ltr">Christine Robins</bdi> · {copy.oralSource}</a></p>
+    </div>
+
+    <aside class="dictionary-note">
+      <p>{copy.dictionaryNote} <a href={url(lang, '/library/21/')}>{copy.dictionarySource}</a></p>
+      <div class="dictionary-links">
+        <a class="text-link" href={url(lang, '/worlds/writing/')}>{copy.writingLink}</a>
+        <a class="text-link" href={url(lang, '/encyclopedia/qewl/')}>{t('Read the encyclopedia entry:', 'Madeya ansîklopediyê bixwîne:', 'ماددەی ئینسایکڵۆپیدیا بخوێنەوە:')} <bdi lang="kmr" dir="ltr">qewl</bdi></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="performance section" aria-labelledby="voice-performance-title">
+  <div class="wrap performance-layout">
+    <header class="voice-intro">
+      <p class="kicker">{copy.beyond}</p>
+      <h2 id="voice-performance-title">{copy.performanceTitle}</h2>
+      <p class="lede"><bdi lang="fr" dir="ltr">Amy de la Bretèque</bdi> {copy.performanceIntro}</p>
+      <p class="source-note">{copy.separateBefore}<bdi lang="kmr" dir="ltr">qewl</bdi>{copy.separateAfter}</p>
+    </header>
+
+    <div class="performance-notes">
+      <dl class="performance-examples">
+        <div>
+          <dt>{copy.lullaby}</dt>
+          <dd>{copy.lullabyNote}</dd>
+        </div>
+        <div>
+          <dt>{copy.lament}</dt>
+          <dd>{copy.lamentNote}</dd>
+        </div>
+      </dl>
+      <p class="citation field-source"><a href={url(lang, '/library/27/')}><bdi lang="fr" dir="ltr">Estelle Amy de la Bretèque</bdi> · {copy.musicSource}</a></p>
+      <aside class="word-audio field-sheet" aria-labelledby="voice-audio-title">
+        <h3 id="voice-audio-title">{t('Hear a word, not a performance', 'Li peyvekê guhdarî bike, ne li îcrayekê', 'گوێ لە وشە بگرە، نەک لە ئەدا')}</h3>
+        <p>{copy.recording}</p>
+        <p>{t('The listening collection has recordings of individual words from', 'Di berhevoka guhdariyê de tomarên peyvên yek bi yek hene. Tomar ji vê projeyê ne:', 'لە کۆمەڵەی دەنگەکاندا تۆماری وشە بە وشە هەیە لەم پڕۆژەیەوە:')} <bdi lang="fr" dir="ltr">Lingua Libre</bdi>.
+          {t('They let you hear how a speaker pronounces a word on its own. They are not recordings of', 'Di wan de tu dibihîzî ku axêverek peyvekê bi tena serê wê çawa bilêv dike. Ev ne mînakên', 'لەو تۆمارانەدا دەبیستیت ئاخێوەر چۆن وشەیەک بە تەنها دەڵێت. ئەمانە تۆماری')} <bdi lang="kmr" dir="ltr">qewl</bdi>{t('.', ' in.', ' نین.')}</p>
+        <a class="text-link" href={url(lang, '/listen/')}>{t('Hear individual words', 'Li peyvên yek bi yek guhdarî bike', 'گوێ لە وشەکان دانە دانە بگرە')}</a>
+      </aside>
+    </div>
+
+    <div class="reflection">
+      <p>{copy.question}</p>
+      <a class="text-link" href={url(lang, '/worlds/culture/')}>{copy.cultureLink}</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const entry = document.getElementById('voice-entry');
+  if (entry instanceof HTMLDetailsElement) {
+    const restore = () => {
+      entry.open = new URLSearchParams(location.search).get('entry') === 'revised';
+    };
+    restore();
+    window.addEventListener('popstate', restore);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) restore();
+    });
+    entry.addEventListener('toggle', () => {
+      const next = new URL(location.href);
+      if (entry.open === (next.searchParams.get('entry') === 'revised')) return;
+      if (entry.open) next.searchParams.set('entry', 'revised');
+      else next.searchParams.delete('entry');
+      history.pushState(history.state, '', next);
+    });
+  }
+</script>
+
+<style>
+  .voice-plate, .performance {overflow-wrap:anywhere}
+  .voice-plate {
+    --plate-gold:#eac58c;
+    --plate-muted:#d1ddd5;
+    --plate-rule:#718c7f;
+    background:var(--deep);
+    color:var(--paper);
+  }
+  .voice-plate :focus-visible {outline-color:var(--plate-gold)}
+  .voice-plate :is(.kicker,.text-link) {color:var(--plate-gold)}
+  .voice-plate .lede {color:var(--plate-muted)}
+  .voice-plate a:hover {color:var(--plate-gold)}
+  .voice-intro {display:grid;align-content:start;gap:.75rem}
+  .entry-slip {
+    display:grid;
+    grid-template-columns:minmax(0, .85fr) minmax(0, 1.15fr);
+    margin-block-start:clamp(1.75rem,4vw,3.8rem);
+    border-block:1px solid var(--plate-rule);
+  }
+  .entry-face, .revision {padding:clamp(1.1rem,3vw,2.7rem)}
+  .entry-face {border-inline-end:1px solid var(--plate-rule)}
+  .headword {
+    display:inline-block;
+    margin-block:.14em .04em;
+    font:450 clamp(4.8rem,12vw,11rem)/.95 var(--serif);
+    letter-spacing:-.06em;
+  }
+  .draft-gloss {font:450 clamp(1.35rem,2.7vw,2.5rem)/1.35 var(--serif)}
+  .revision {align-self:start}
+  .revision summary {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:.8rem;
+    min-block-size:48px;
+    padding:.65rem .85rem;
+    list-style:none;
+    border:1px solid var(--plate-rule);
+    color:var(--plate-gold);
+    font-weight:750;
+  }
+  .revision summary::-webkit-details-marker {display:none}
+  .revision summary:hover {border-color:currentColor}
+  .close-label, .revision[open] .reveal-label {display:none}
+  .revision[open] .close-label {display:inline}
+  .fold-mark {display:grid;place-items:center;flex:none;inline-size:1rem}
+  .fold-mark::before, .fold-mark::after {content:'';grid-area:1/1;inline-size:.8rem;block-size:1px;background:currentColor}
+  .fold-mark::after {transform:rotate(90deg)}
+  .revision[open] .fold-mark::after {display:none}
+  .revision-paper {margin-block-start:1rem;padding:clamp(1rem,2.4vw,1.8rem);background:var(--cream);color:var(--ink)}
+  .revision-paper h3 {color:var(--deep);font-size:clamp(1.2rem,2vw,1.65rem);text-align:start;text-wrap:pretty}
+  .origin {margin-block-start:.7rem}
+  .usages {margin-block:.85rem}
+  .revision-paper .field-source {font-weight:650;color:var(--green)}
+  .revision-paper a:hover {color:var(--clay)}
+  .usages div {padding-block:.65rem;border-block-start:1px solid var(--rule)}
+  .usages div:last-child {border-block-end:1px solid var(--rule)}
+  .usages dt {color:var(--green);font-weight:750}
+  .source-note, .citation, .dictionary-note {font-size:.92rem}
+  .source-note, .performance .citation {color:var(--muted)}
+  .entry-slip > .citation {
+    grid-column:1/-1;
+    padding:.7rem clamp(1.1rem,3vw,2.7rem);
+    border-block-start:1px solid var(--plate-rule);
+    color:var(--plate-muted);
+  }
+  .entry-slip > .citation a {color:inherit}
+  .entry-slip > .citation a:hover {color:var(--plate-gold)}
+  .dictionary-note {display:grid;justify-items:start;gap:.4rem;margin-block-start:1.35rem;color:var(--plate-muted)}
+  .dictionary-links {display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+  .voice-plate .text-link, .performance .text-link {display:inline-block;align-content:center;min-block-size:44px;text-align:start}
+  .performance {background:var(--paper)}
+  .performance-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.75rem,5vw,5rem)}
+  .performance-examples {border-block-start:1px solid var(--rule)}
+  .performance-examples div {
+    padding-block:clamp(.9rem,2vw,1.45rem);
+    padding-inline-start:1.1rem;
+    border-block-end:1px solid var(--rule);
+    border-inline-start:2px solid var(--gold);
+  }
+  .performance-examples dt {margin-block-end:.3rem;color:var(--green);font:500 clamp(1.35rem,2.8vw,2rem)/1.35 var(--serif)}
+  .performance-notes .citation {margin-block:.85rem .22rem}
+  .word-audio {margin-block-start:1.35rem}
+  .word-audio h3 {margin-block-start:0}
+  .word-audio .text-link {margin-block-start:.45rem}
+  .reflection {
+    grid-column:1/-1;
+    padding-block-start:clamp(1.2rem,3vw,2.35rem);
+    border-block-start:1px solid var(--rule);
+  }
+  .reflection p {max-inline-size:34ch;margin-block-end:.7rem;color:var(--green);font:450 clamp(1.6rem,3.2vw,2.6rem)/1.23 var(--serif)}
+  .reflection p:lang(ckb) {line-height:1.5}
+  @media (max-width:48rem) {
+    .entry-slip, .performance-layout {grid-template-columns:minmax(0,1fr)}
+    .entry-face {border-inline-end:0;border-block-end:1px solid var(--plate-rule)}
+  }
+  @media print {
+    .voice-plate {--plate-gold:var(--green);--plate-muted:var(--ink);--plate-rule:var(--rule);background:white;color:var(--ink)}
+    .entry-slip, .performance-layout {display:block}
+    .entry-face {border-inline-end:0;border-block-end:1px solid var(--rule)}
+    .revision::details-content {content-visibility:visible}
+    .revision summary {display:none!important}
+    .revision-paper {margin-block-start:0;background:transparent}
+    .usages > div, .performance-examples > div {break-inside:avoid}
+    .performance-notes, .reflection {margin-block-start:1rem}
+  }
+</style>
